@@ -402,8 +402,9 @@ class ArchiveInspector:
 
 
 EXTRA_TEST_MODULES: Dict[str, List[str]] = {
-    "Type-Tiny": ["Test::Fatal"],
+    "Type-Tiny": ["Test::Fatal", "Test::Requires"],
     "YAML-LibYAML": ["Test::Base"],
+    "namespace-autoclean": ["Test::Fatal"],
 }
 
 
