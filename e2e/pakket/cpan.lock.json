@@ -2881,10 +2881,7 @@
         "runtime": [
           "Exporter-Tiny"
         ],
-        "test": [
-          "Test-Fatal",
-          "Test-Requires"
-        ]
+        "test": []
       },
       "is_xs": false,
       "provides": [
@@ -3021,7 +3018,6 @@
         "configure": [],
         "runtime": [],
         "test": [
-          "Test-Base",
           "Test-Warnings"
         ]
       },
@@ -3059,7 +3055,6 @@
           "namespace-clean"
         ],
         "test": [
-          "Test-Fatal",
           "Test-Needs"
         ]
       },
