@@ -65464,7 +65464,8 @@
           "Exporter-Tiny"
         ],
         "test": [
-          "Test-Fatal"
+          "Test-Fatal",
+          "Test-Requires"
         ]
       },
       "is_xs": false,
@@ -67752,6 +67753,7 @@
           "namespace-clean"
         ],
         "test": [
+          "Test-Fatal",
           "Test-Needs"
         ]
       },
