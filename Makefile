@@ -38,7 +38,9 @@ BAZEL_UUID_GEN := uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev
 	build-root build-smoke build-pakket build-deps-txt \
 	test-root test-smoke test-pakket test-deps-txt \
 	clean-root clean-smoke clean-pakket clean-deps-txt \
-	check-cpan-index update-cpan-index
+	check-cpan-index update-cpan-index \
+	update-lockfiles update-cpan-lockfiles \
+	update-lockfiles-tests update-lockfiles-smoke update-lockfiles-pakket update-lockfiles-deps-txt
 
 ## ----------------------------------------------------------------------
 ## Top-Level Targets
@@ -84,14 +86,34 @@ update-cpan-index:
 	$(call run_bazel,.,run,$(ROOT_FLAGS),//:cpan_indexer -- --regenerate --all --lockfile e2e/deps_txt/cpan.lock.json --lockfile e2e/pakket/cpan.lock.json --lockfile tests/cpan.lock.json)
 
 ## ----------------------------------------------------------------------
+## CPAN Lockfiles
+## ----------------------------------------------------------------------
+
+update-lockfiles: update-lockfiles-tests update-lockfiles-smoke update-lockfiles-pakket update-lockfiles-deps-txt
+
+update-cpan-lockfiles: update-lockfiles
+
+update-lockfiles-tests:
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input tests/deps.txt --output tests/cpan.lock.json)
+
+update-lockfiles-smoke:
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/smoke/deps.txt --output e2e/smoke/cpan.lock.json)
+
+update-lockfiles-pakket:
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/pakket/deps.txt --output e2e/pakket/cpan.lock.json)
+
+update-lockfiles-deps-txt:
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/deps_txt/deps.txt --output e2e/deps_txt/cpan.lock.json)
+
+## ----------------------------------------------------------------------
 ## End-to-End: Smoke Test Workspace (e2e/smoke)
 ## ----------------------------------------------------------------------
 
 build-smoke:
-	$(call run_bazel,e2e/smoke,build,,//...)
+	$(call run_bazel,e2e/smoke,build,,@cpan//... //...)
 
 test-smoke:
-	$(call run_bazel,e2e/smoke,test,,//...)
+	$(call run_bazel,e2e/smoke,test,,@cpan//... //...)
 
 clean-smoke:
 	$(call run_bazel,e2e/smoke,clean,,)
@@ -101,10 +123,10 @@ clean-smoke:
 ## ----------------------------------------------------------------------
 
 build-pakket:
-	$(call run_bazel,e2e/pakket,build,,//...)
+	$(call run_bazel,e2e/pakket,build,,@cpan//... //...)
 
 test-pakket:
-	$(call run_bazel,e2e/pakket,test,,//...)
+	$(call run_bazel,e2e/pakket,test,,@cpan//... //...)
 
 clean-pakket:
 	$(call run_bazel,e2e/pakket,clean,,)
@@ -114,10 +136,10 @@ clean-pakket:
 ## ----------------------------------------------------------------------
 
 build-deps-txt:
-	$(call run_bazel,e2e/deps_txt,build,,//...)
+	$(call run_bazel,e2e/deps_txt,build,,@cpan//... //...)
 
 test-deps-txt:
-	$(call run_bazel,e2e/deps_txt,test,,//...)
+	$(call run_bazel,e2e/deps_txt,test,,@cpan//... //...)
 
 clean-deps-txt:
 	$(call run_bazel,e2e/deps_txt,clean,,)
@@ -142,18 +164,20 @@ help:
 	@echo "  clean            Clean build outputs across all workspaces"
 	@echo "  check-cpan-index Verify that cpan-index is up to date and idempotent"
 	@echo "  update-cpan-index Regenerate all cpan-index ports with explicit lockfiles"
+	@echo "  update-lockfiles Regenerate all CPAN lockfiles across workspaces"
+	@echo "  update-cpan-lockfiles Alias for update-lockfiles"
 	@echo ""
 	@echo "Workspace-specific build targets:"
 	@echo "  build-root       Build root workspace (//...)"
-	@echo "  build-smoke      Build e2e/smoke workspace (//...)"
-	@echo "  build-pakket     Build e2e/pakket workspace (//...)"
-	@echo "  build-deps-txt   Build e2e/deps_txt workspace (//...)"
+	@echo "  build-smoke      Build e2e/smoke workspace (@cpan//... //...)"
+	@echo "  build-pakket     Build e2e/pakket workspace (@cpan//... //...)"
+	@echo "  build-deps-txt   Build e2e/deps_txt workspace (@cpan//... //...)"
 	@echo ""
 	@echo "Workspace-specific test targets:"
 	@echo "  test-root        Test root workspace (//...)"
-	@echo "  test-smoke       Test e2e/smoke workspace (//...)"
-	@echo "  test-pakket      Test e2e/pakket workspace (//...)"
-	@echo "  test-deps-txt    Test e2e/deps_txt workspace (//...)"
+	@echo "  test-smoke       Test e2e/smoke workspace (@cpan//... //...)"
+	@echo "  test-pakket      Test e2e/pakket workspace (@cpan//... //...)"
+	@echo "  test-deps-txt    Test e2e/deps_txt workspace (@cpan//... //...)"
 	@echo ""
 	@echo "Variables:"
 	@echo "  BAZEL            Bazel executable (default: bazel)"
