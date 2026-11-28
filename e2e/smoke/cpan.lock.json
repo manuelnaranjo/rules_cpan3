@@ -19,7 +19,8 @@
       "version": "1.201"
     }
   },
-  "top_level": [
-    "Algorithm-Diff"
+  "lock_version": "1.0.0",
+  "root_dependencies": [
+    "Algorithm::Diff"
   ]
 }

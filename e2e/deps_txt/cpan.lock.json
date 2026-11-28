@@ -65463,10 +65463,7 @@
         "runtime": [
           "Exporter-Tiny"
         ],
-        "test": [
-          "Test-Fatal",
-          "Test-Requires"
-        ]
+        "test": []
       },
       "is_xs": false,
       "provides": [
@@ -67064,9 +67061,7 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": [
-          "Test-Base"
-        ]
+        "test": []
       },
       "is_xs": true,
       "provides": [
@@ -67753,7 +67748,6 @@
           "namespace-clean"
         ],
         "test": [
-          "Test-Fatal",
           "Test-Needs"
         ]
       },
