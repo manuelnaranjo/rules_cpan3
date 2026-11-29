@@ -414,11 +414,14 @@ class MetaCPANClient:
         clean_version = version.lstrip("v")
         should_clauses: List[Dict[str, Any]] = [
             {"term": {"version": clean_version}},
+            {"term": {"version": f"v{clean_version}"}},
             {"term": {"name": f"{dist_name}-{clean_version}"}},
+            {"term": {"name": f"{dist_name}-v{clean_version}"}},
         ]
         base_version = re.sub(r"-TRIAL\d*$", "", clean_version, flags=re.I)
         if base_version != clean_version:
             should_clauses.append({"term": {"version": base_version}})
+            should_clauses.append({"term": {"version": f"v{base_version}"}})
 
         query = {
             "query": {
