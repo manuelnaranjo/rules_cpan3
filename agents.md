@@ -43,6 +43,7 @@ Whenever invoking Bazel commands (`build`, `test`, `run`, `cquery`, `query`, etc
   echo "Invocation ID: ${INVOCATION_ID}"
   bazel run --invocation_id=${INVOCATION_ID} //cpan/tools/resolver:resolver -- --input <path/to/deps.txt> --output <path/to/cpan.lock.json>
   ```
+- **Regenerate All Lockfiles on Generator Changes**: When changes are made to the lock generators (`cpan/tools/resolver`), **all** `cpan.lock.json` files in the repository (`tests/cpan.lock.json`, `e2e/smoke/cpan.lock.json`, `e2e/pakket/cpan.lock.json`, `e2e/deps_txt/cpan.lock.json`) must be regenerated.
 
 ## Test Patches & Manual Tests
 - **Prefer Patches Over Manual Tests**: If there's an easy fix for a test, a patch is preferred over marking tests as manual.
