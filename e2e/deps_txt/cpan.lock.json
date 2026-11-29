@@ -3125,7 +3125,9 @@
       "dependencies": {
         "build": [],
         "configure": [],
-        "runtime": [],
+        "runtime": [
+          "Class-Std"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -8094,7 +8096,9 @@
       "dependencies": {
         "build": [],
         "configure": [],
-        "runtime": [],
+        "runtime": [
+          "DateTime"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -11317,6 +11321,21 @@
       "sha256": "61d41599b481164edf9b8becabbef2d23f622a9727f6c18365e92b5782d4fa37",
       "url": "https://cpan.metacpan.org/authors/id/B/BB/BBB/File-NFSLock-1.29.tar.gz",
       "version": "1.29"
+    },
+    "File-Next": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "File::Next"
+      ],
+      "sha256": "f900cb39505eb6e168a9ca51a10b73f1bbde1914b923a09ecd72d9c02e6ec2ef",
+      "url": "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/File-Next-1.18.tar.gz",
+      "version": "1.18"
     },
     "File-PathList": {
       "dependencies": {
@@ -16325,6 +16344,21 @@
       "url": "https://cpan.metacpan.org/authors/id/S/SR/SREZIC/Image-Info-1.45.tar.gz",
       "version": "1.45"
     },
+    "Image-Magick": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": true,
+      "provides": [
+        "Image::Magick"
+      ],
+      "sha256": "dc6ee21aed560d36f36be608909344bd2e25d63ab5d959553401e02f5df28a6b",
+      "url": "https://cpan.metacpan.org/authors/id/J/JC/JCRISTY/Image-Magick-7.1.2-3.tar.gz",
+      "version": "v7.1.2"
+    },
     "Image-Scale": {
       "dependencies": {
         "build": [],
@@ -17787,9 +17821,22 @@
     },
     "Locale-CLDR": {
       "dependencies": {
-        "build": [],
-        "configure": [],
-        "runtime": [],
+        "build": [
+          "Test-Exception"
+        ],
+        "configure": [
+          "Module-Build"
+        ],
+        "runtime": [
+          "Class-Load",
+          "DateTime",
+          "DateTime-Locale",
+          "Moo",
+          "MooX-ClassAttribute",
+          "Type-Tiny",
+          "Unicode-Regex-Set",
+          "namespace-autoclean"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -17802,6 +17849,9 @@
         "Locale::CLDR::EraBoundries",
         "Locale::CLDR::LanguageMatching",
         "Locale::CLDR::LikelySubtags",
+        "Locale::CLDR::Locales::En",
+        "Locale::CLDR::Locales::En::Latn",
+        "Locale::CLDR::Locales::En::Latn::Us",
         "Locale::CLDR::Locales::Root",
         "Locale::CLDR::MeasurementSystem",
         "Locale::CLDR::NumberFormatter",
@@ -20817,6 +20867,32 @@
       "url": "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Moo-2.005005.tar.gz",
       "version": "2.005005"
     },
+    "MooX-ClassAttribute": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Exporter-Tiny",
+          "Moo",
+          "Role-Tiny"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Method::Generate::ClassAccessor",
+        "MooX::CaptainHook",
+        "MooX::CaptainHook::HandleMoose::Hack",
+        "MooX::CaptainHook::OnApplication",
+        "MooX::CaptainHook::OnApplication::Moose",
+        "MooX::CaptainHook::OnInflation",
+        "MooX::ClassAttribute",
+        "MooX::ClassAttribute::HandleMoose"
+      ],
+      "sha256": "c0b98a662ef29c9bf65f44a49c247a552e89862735a178a656813181fd0d43f3",
+      "url": "https://cpan.metacpan.org/authors/id/T/TO/TOBYINK/MooX-ClassAttribute-0.011.tar.gz",
+      "version": "0.011"
+    },
     "MooX-Cmd": {
       "dependencies": {
         "build": [],
@@ -22224,9 +22300,16 @@
     },
     "Mozilla-PublicSuffix": {
       "dependencies": {
-        "build": [],
-        "configure": [],
-        "runtime": [],
+        "build": [
+          "Module-Build"
+        ],
+        "configure": [
+          "Module-Build",
+          "URI"
+        ],
+        "runtime": [
+          "URI"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -23310,7 +23393,9 @@
     "Net-SNMP": {
       "dependencies": {
         "build": [],
-        "configure": [],
+        "configure": [
+          "Module-Build"
+        ],
         "runtime": [],
         "test": []
       },
@@ -23330,15 +23415,11 @@
         "Net::SNMP::Transport::IPv4::UDP",
         "Net::SNMP::Transport::IPv6",
         "Net::SNMP::Transport::IPv6::TCP",
-        "Net::SNMP::Transport::IPv6::UDP",
-        "Net::SNMP::Transport::TCP",
-        "Net::SNMP::Transport::TCP6",
-        "Net::SNMP::Transport::UDP",
-        "Net::SNMP::Transport::UDP6"
+        "Net::SNMP::Transport::IPv6::UDP"
       ],
-      "sha256": "2e4d0a421e632930de475f900127e6e45d459df5eea9f1c31039f6091d67c358",
-      "url": "https://cpan.metacpan.org/authors/id/D/DT/DTOWN/Net-SNMP-5.2.0.tar.gz",
-      "version": "5.2.0"
+      "sha256": "14c37bc1cbb3f3cdc7d6c13e0f27a859f14cdcfd5ea54a0467a88bc259b0b741",
+      "url": "https://cpan.metacpan.org/authors/id/D/DT/DTOWN/Net-SNMP-v6.0.1.tar.gz",
+      "version": "v6.0.1"
     },
     "Net-SSH-Perl": {
       "dependencies": {
@@ -54978,8 +55059,16 @@
     "Perl-Critic-Community": {
       "dependencies": {
         "build": [],
-        "configure": [],
-        "runtime": [],
+        "configure": [
+          "Module-Build-Tiny"
+        ],
+        "runtime": [
+          "PPI",
+          "Path-Tiny",
+          "Perl-Critic",
+          "Perl-Critic-Policy-Plicease-ProhibitArrayAssignAref",
+          "Perl-Critic-Policy-Variables-ProhibitLoopOnHash"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -55200,6 +55289,25 @@
       "sha256": "8866914ff153c9b32c176cff4daf0bc24868111784159566be7d1b8ce97baa3e",
       "url": "https://cpan.metacpan.org/authors/id/L/LA/LANCEW/Perl-Critic-Policy-Perlsecret-0.0.11.tar.gz",
       "version": "0.0.11"
+    },
+    "Perl-Critic-Policy-Plicease-ProhibitArrayAssignAref": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Perl-Critic"
+        ],
+        "test": [
+          "Perl-Critic"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "Perl::Critic::Policy::Plicease::ProhibitArrayAssignAref"
+      ],
+      "sha256": "d8b73230d2b8bf2b80104fc0a758c748b9ff37b08bf81baa73f8d709e20cfebe",
+      "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Perl-Critic-Policy-Plicease-ProhibitArrayAssignAref-100.00.tar.gz",
+      "version": "100.00"
     },
     "Perl-Critic-Policy-ValuesAndExpressions-PreventSQLInjection": {
       "dependencies": {
@@ -57668,6 +57776,23 @@
       "url": "https://cpan.metacpan.org/authors/id/V/VE/VEESH/SQL-Translator-1.66.tar.gz",
       "version": "1.66"
     },
+    "SUPER": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Sub-Identify"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "SUPER"
+      ],
+      "sha256": "685d1ee76e7f0e9006942923bf7df8b11c107132992917593dcf7397d417d39a",
+      "url": "https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/SUPER-1.20190531.tar.gz",
+      "version": "1.20190531"
+    },
     "SVG": {
       "dependencies": {
         "build": [],
@@ -59323,6 +59448,21 @@
       "url": "https://cpan.metacpan.org/authors/id/F/FR/FREW/Sub-Exporter-Progressive-0.001013.tar.gz",
       "version": "0.001013"
     },
+    "Sub-Identify": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": true,
+      "provides": [
+        "Sub::Identify"
+      ],
+      "sha256": "068d272086514dd1e842b6a40b1bedbafee63900e5b08890ef6700039defad6f",
+      "url": "https://cpan.metacpan.org/authors/id/R/RG/RGARCIA/Sub-Identify-0.14.tar.gz",
+      "version": "0.14"
+    },
     "Sub-Infix": {
       "dependencies": {
         "build": [],
@@ -60280,7 +60420,9 @@
     "Test-Compile": {
       "dependencies": {
         "build": [],
-        "configure": [],
+        "configure": [
+          "Module-Build"
+        ],
         "runtime": [],
         "test": []
       },
@@ -61158,9 +61300,15 @@
     "Test-MockModule": {
       "dependencies": {
         "build": [],
-        "configure": [],
-        "runtime": [],
-        "test": []
+        "configure": [
+          "Module-Build"
+        ],
+        "runtime": [
+          "SUPER"
+        ],
+        "test": [
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -63829,7 +63977,9 @@
     "URI-Encode": {
       "dependencies": {
         "build": [],
-        "configure": [],
+        "configure": [
+          "Module-Build"
+        ],
         "runtime": [],
         "test": []
       },
@@ -64135,6 +64285,21 @@
       "sha256": "85ddb1de88dc96e4f211ca57d9685e41ce4da0764671117dceeb0e05cad8a5b0",
       "url": "https://cpan.metacpan.org/authors/id/S/SN/SNOWHARE/Unicode-MapUTF8-1.14.tar.gz",
       "version": "1.14"
+    },
+    "Unicode-Regex-Set": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Unicode::Regex::Set"
+      ],
+      "sha256": "689bbd9d09954bf1f5ad9286eaa3badc5fafe877faa50717b9e68294b0154d0c",
+      "url": "https://cpan.metacpan.org/authors/id/S/SA/SADAHIRO/Unicode-Regex-Set-0.04.tar.gz",
+      "version": "0.04"
     },
     "Unicode-String": {
       "dependencies": {
@@ -65142,7 +65307,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Warnings"
+        ]
       },
       "is_xs": true,
       "provides": [
@@ -65179,7 +65346,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -65301,8 +65470,12 @@
       "dependencies": {
         "build": [],
         "configure": [],
-        "runtime": [],
-        "test": []
+        "runtime": [
+          "File-Next"
+        ],
+        "test": [
+          "YAML-PP"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -65324,18 +65497,11 @@
         "App::Ack::Filter::IsPath",
         "App::Ack::Filter::IsPathGroup",
         "App::Ack::Filter::Match",
-        "App::Ack::Filter::MatchGroup",
-        "App::Ack::Plugin",
-        "App::Ack::Plugin::Basic",
-        "App::Ack::Repository",
-        "App::Ack::Repository::Basic",
-        "App::Ack::Resource",
-        "App::Ack::Resource::Basic",
-        "App::Ack::Resources"
+        "App::Ack::Filter::MatchGroup"
       ],
-      "sha256": "8a6ecbf0ab9aee75faa0b8975d4a47fe002a7f3885455ae45d71e2b04db2ef9b",
-      "url": "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/ack-2.28.tar.gz",
-      "version": "2.28"
+      "sha256": "65e83cfb38a71fca725e9a14a8201ee871e629fc6b10231e1303dd3501ba563a",
+      "url": "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/ack-v3.10.0.tar.gz",
+      "version": "v3.10.0"
     },
     "aliased": {
       "dependencies": {
