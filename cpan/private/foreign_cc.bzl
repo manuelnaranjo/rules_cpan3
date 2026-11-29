@@ -263,6 +263,7 @@ fi""".format(lib_path = lib_path))
         script_lines.extend([
             "if [ ${#CC_LIB_DIRS[@]} -gt 0 ]; then",
             '    export LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LIBRARY_PATH:-}"',
+            '    export LD_LIBRARY_PATH="$NATIVE_LIBS_DIR:${LD_LIBRARY_PATH:-}"',
             "fi",
             "",
         ])
