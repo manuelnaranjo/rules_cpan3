@@ -210,6 +210,11 @@ cpan.override(
     distribution = "Alien-Sodium",
 )
 cpan.override(
+    cc_deps = ["@protobuf"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-ProtoBuf",
+)
+cpan.override(
     cc_deps = ["@gmp"],
     distribution = "Math-GMP",
 )
