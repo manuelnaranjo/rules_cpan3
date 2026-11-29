@@ -68,12 +68,35 @@ jobs:
       - name: Run Bazel tests
         run: |
           CONFIG_FLAGS=""
+          RESULTS_BASE=""
           if [ -n "${BB_TOKEN}" ]; then
             CONFIG_FLAGS="--config=rbe"
+            ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+            if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+              ENDPOINT="grpcs://${ENDPOINT}"
+            fi
+            RESULTS_BASE="https://${ENDPOINT#*://}/invocation/"
           fi
-          bazel build ${CONFIG_FLAGS} @cpan//...
-          bazel test ${CONFIG_FLAGS} @cpan//...
-          bazel test ${CONFIG_FLAGS} //...
+          run_bazel() {
+            local cmd="$1"
+            shift
+            local inv_id
+            inv_id=$(uuidgen)
+            if [ -n "${RESULTS_BASE}" ]; then
+              echo "BuildBuddy Invocation: ${RESULTS_BASE}${inv_id}"
+              echo "::group::bazel ${cmd} $*"
+              local rc=0
+              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@" >/dev/null 2>&1 || rc=$?
+              echo "::endgroup::"
+              return "${rc}"
+            else
+              echo "Invocation ID: ${inv_id}"
+              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@"
+            fi
+          }
+          run_bazel build @cpan//...
+          run_bazel test @cpan//...
+          run_bazel test //...
 
   pre-commit:
     runs-on: ubuntu-latest
