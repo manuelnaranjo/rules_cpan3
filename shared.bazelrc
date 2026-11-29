@@ -14,9 +14,13 @@ common --incompatible_enable_proto_toolchain_resolution
 build --copt=-w
 build --cxxopt=-w
 
-# When testing, only report failed tests in summary and output logs on error
+# Suppress noisy build/info logs; only show errors when running without RBE
+common --ui_event_filters=-info,-stdout,-stderr
+common --show_result=0
+
+# When testing without RBE, only report failed tests in summary and print errors
 test --test_summary=terse
-test --test_output=summary
+test --test_output=errors
 
 # keep going to catch all issues
 build --keep_going
@@ -42,3 +46,5 @@ common:rbe --remote_download_regex='.*\.log$'
 common:rbe --remote_timeout=3600
 common:rbe --remote_upload_local_results=true
 common:rbe --jobs=50
+common:rbe --ui_event_filters=-info,-stdout,-stderr,-error,-fail
+test:rbe --test_output=summary
