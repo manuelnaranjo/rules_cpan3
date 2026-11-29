@@ -108,111 +108,7 @@ def dump_yaml_subset(data: Dict[str, Any]) -> str:
 
 logger = logging.getLogger("cpan_indexer.heuristics")
 
-# Mapping of native library names to BCR modules and versions
-NATIVE_DEP_MAP: Dict[str, Dict[str, str]] = {
-    "zlib": {"bazel_dep": "zlib", "version": "1.3.1.bcr.5", "target": "@zlib"},
-    "bzip2": {"bazel_dep": "bzip2", "version": "1.0.8.bcr.4", "target": "@bzip2//:bz2"},
-    "libexpat": {"bazel_dep": "libexpat", "version": "2.7.1.bcr.1", "target": "@libexpat"},
-    "zstd": {"bazel_dep": "zstd", "version": "1.5.7.bcr.1", "target": "@zstd"},
-    "openssl": {"bazel_dep": "openssl", "version": "3.3.1.bcr.13", "target": "@openssl//:ssl"},
-    "libxml2": {"bazel_dep": "libxml2", "version": "2.15.4", "target": "@libxml2"},
-    "lz4": {"bazel_dep": "lz4", "version": "1.10.0.bcr.2", "target": "@lz4"},
-    "snappy": {"bazel_dep": "snappy", "version": "1.2.2.bcr.3", "target": "@snappy"},
-    "ncurses": {"bazel_dep": "ncurses", "version": "6.4.20221231.bcr.15", "target": "@ncurses//:ncurses"},
-    "linux-pam": {"bazel_dep": "linux-pam", "version": "1.7.3", "target": "@linux-pam"},
-    "libsodium": {"bazel_dep": "libsodium", "version": "1.0.19", "target": "@libsodium"},
-    "gmp": {"bazel_dep": "gmp", "version": "6.3.0.bcr.5", "target": "@gmp"},
-    "cmark": {"bazel_dep": "cmark", "version": "0.31.1.cpan-external.1", "target": "@cmark"},
-    "libsass": {"bazel_dep": "libsass", "version": "3.6.6.cpan-external.1", "target": "@libsass"},
-    "discount": {"bazel_dep": "discount", "version": "3.0.2.0.cpan-external.1", "target": "@discount"},
-    "libiconv": {"bazel_dep": "libiconv", "version": "1.18.cpan-external.1", "target": "@libiconv"},
-    "krb5": {"bazel_dep": "krb5", "version": "1.22.3.cpan-external.1", "target": "@krb5"},
-    "libyaml": {"bazel_dep": "libyaml", "version": "0.2.5", "target": "@libyaml"},
-    "grpc": {"bazel_dep": "grpc", "version": "1.85.4", "target": "@grpc"},
-}
 
-NATIVE_DEP_CONFIGS: List[Dict[str, Any]] = [
-    {
-        "patterns": [r"-lz\b", r"-lzlib\b", r"['\"]zlib['\"]", r"['\"]z['\"]"],
-        "target": "@zlib",
-    },
-    {
-        "patterns": [r"-lbz2\b", r"-lbzip2\b", r"['\"]bzip2['\"]", r"['\"]bz2['\"]"],
-        "target": "@bzip2//:bz2",
-    },
-    {
-        "patterns": [r"-lexpat\b", r"['\"]expat['\"]", r"['\"]libexpat['\"]"],
-        "target": "@libexpat",
-    },
-    {
-        "patterns": [r"-lzstd\b", r"['\"]zstd['\"]"],
-        "target": "@zstd",
-    },
-    {
-        "patterns": [
-            r"-lssl\b",
-            r"-lcrypto\b",
-            r"['\"]ssl['\"]",
-            r"['\"]crypto['\"]",
-            r"['\"]openssl['\"]",
-            r"\blibcrypto\b",
-            r"\blibssl\b",
-        ],
-        "target": "@openssl//:ssl",
-    },
-    {
-        "patterns": [r"-lxml2\b", r"['\"]xml2['\"]", r"['\"]libxml2['\"]"],
-        "target": "@libxml2",
-    },
-    {
-        "patterns": [r"-llz4\b", r"['\"]lz4['\"]"],
-        "target": "@lz4",
-    },
-    {
-        "patterns": [r"-lsnappy\b", r"['\"]snappy['\"]"],
-        "target": "@snappy",
-    },
-    {
-        "patterns": [r"-lncurses\b", r"['\"]ncurses['\"]"],
-        "target": "@ncurses//:ncurses",
-    },
-    {
-        "patterns": [r"-lpam\b", r"['\"]pam['\"]"],
-        "target": "@linux-pam",
-    },
-    {
-        "patterns": [r"-lsodium\b", r"['\"]sodium['\"]"],
-        "target": "@libsodium",
-    },
-    {
-        "patterns": [r"-lgmp\b", r"['\"]gmp['\"]"],
-        "target": "@gmp",
-    },
-    {
-        "patterns": [r"-lcmark\b", r"['\"]cmark['\"]"],
-        "target": "@cmark",
-    },
-    {
-        "patterns": [r"-lsass\b", r"['\"]sass['\"]", r"['\"]libsass['\"]"],
-        "target": "@libsass",
-    },
-    {
-        "patterns": [r"-ldiscount\b", r"['\"]discount['\"]"],
-        "target": "@discount",
-    },
-    {
-        "patterns": [r"-liconv\b", r"['\"]iconv['\"]"],
-        "target": "@libiconv",
-    },
-    {
-        "patterns": [r"-lkrb5\b", r"['\"]krb5['\"]"],
-        "target": "@krb5",
-    },
-    {
-        "patterns": [r"-lyaml\b", r"['\"]yaml['\"]", r"['\"]libyaml['\"]"],
-        "target": "@libyaml",
-    },
-]
 
 
 def compute_sri_hash(data: bytes) -> str:
@@ -784,21 +680,6 @@ class HeuristicsEngine:
         """Scans Makefile.PL / Build.PL and simulates execution to capture generated code."""
         makefile_pl = extract_dir / "Makefile.PL"
         build_pl = extract_dir / "Build.PL"
-
-        script_text = ""
-        if makefile_pl.exists():
-            script_text += self._safe_read_text(makefile_pl) + "\n"
-        if build_pl.exists():
-            script_text += self._safe_read_text(build_pl) + "\n"
-
-        # Search for library linking flags: -lz, -lyaml, LIBS => ..., etc.
-        for config in NATIVE_DEP_CONFIGS:
-            for pat in config["patterns"]:
-                if re.search(pat, script_text, re.IGNORECASE):
-                    target = config["target"]
-                    if target not in inspection.native_deps:
-                        inspection.native_deps.append(target)
-                    break
 
         # Attempt build system dry-run if Makefile.PL exists using a scratch copy
         if makefile_pl.exists():
@@ -1500,13 +1381,7 @@ alias(
                 dep_label = nat_target.lstrip("@").split("//")[0].split(":")[0]
                 if dep_label.startswith("cpan__"):
                     dep_label = sanitize_module_name(dep_label.removeprefix("cpan__"))
-                dep_info = NATIVE_DEP_MAP.get(dep_label)
-                if dep_info:
-                    dep_name = dep_info["bazel_dep"]
-                    if dep_name not in seen_deps:
-                        seen_deps.add(dep_name)
-                        lines.append(f'bazel_dep(name = "{dep_name}", version = "{dep_info["version"]}")')
-                elif dep_label.startswith("perl-"):
+                if dep_label.startswith("perl-"):
                     if dep_label not in seen_deps:
                         seen_deps.add(dep_label)
                         dep_ver = self._resolve_dep_version(dep_label, cpan_deps, modules_dir)
