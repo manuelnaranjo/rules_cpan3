@@ -164,6 +164,9 @@ def _cpan_dist_impl(ctx):
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl5"'.format(perl = perl_interpreter.path),
         'export PATH="$TOOLS_DIR:$PATH"',
         "",
+        "# Force Alien::Build to use system libraries and disable Alien::Build::Plugin::Download::*",
+        "export ALIEN_INSTALL_TYPE=system",
+        "",
         "# Setup PERL5LIB for dependent CPAN modules",
         "PERL5LIB_DIRS=()",
     ])
