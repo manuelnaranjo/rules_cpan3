@@ -51,6 +51,22 @@ def get_strip_prefix(url):
             return filename[:-len(ext)]
     return ""
 
+def _is_manual_test(rel_path, clean_target_name, manual_patterns):
+    if not manual_patterns:
+        return False
+    leaf = rel_path.split("/")[-1]
+    for pat in manual_patterns:
+        p = pat.strip()
+        if p.startswith(":"):
+            p = p[1:]
+        if p == "*" or p == rel_path or p == leaf or p == clean_target_name:
+            return True
+        if p.endswith("*") and (rel_path.startswith(p[:-1]) or clean_target_name.startswith(p[:-1])):
+            return True
+        if p.startswith("*") and (rel_path.endswith(p[1:]) or clean_target_name.endswith(p[1:])):
+            return True
+    return False
+
 def _find_test_files(ctx):
     t_path = ctx.path("t")
     if not t_path.exists:
@@ -118,11 +134,15 @@ def _cpan_dist_repo_impl(ctx):
             if res.return_code != 0:
                 fail("Failed to flatten archive directory {}: {}".format(single_dir, res.stderr))
 
+    for patch in ctx.attr.patches:
+        ctx.patch(patch, strip = ctx.attr.patch_strip)
+
     test_files = _find_test_files(ctx)
     test_includes = _find_test_includes(ctx)
 
     dependencies = json.decode(ctx.attr.dependencies)
     all_dists_map = json.decode(ctx.attr.all_dists)
+    manual_tests = json.decode(ctx.attr.manual_tests) if ctx.attr.manual_tests else []
 
     configure_deps = dependencies.get("configure", [])
     build_deps = dependencies.get("build", [])
@@ -158,19 +178,25 @@ def _cpan_dist_repo_impl(ctx):
         if clean_name.endswith(".t"):
             clean_name = clean_name[:-2]
         t_name = "test_" + sanitize_target_name(clean_name)
-        test_target_names.append('":%s"' % t_name)
+        is_manual = _is_manual_test(t_file, t_name, manual_tests)
+        if not is_manual:
+            test_target_names.append('":%s"' % t_name)
+        tags_str = '\n    tags = ["manual"],' if is_manual else ""
         test_blocks.append("""perl_test(
     name = "{name}",
     size = "small",
     srcs = ["@rules_cpan//cpan:test_runner.pl"],
     args = ["{src}"],
-    data = ["{src}"],
+    data = ["{src}"],{tags}
     deps = {deps},
 )""".format(
             name = t_name,
             src = t_file,
+            tags = tags_str,
             deps = json.encode(resolved_test_deps),
         ))
+
+    suite_tags = '\n    tags = ["manual"],' if not test_target_names else ""
 
     build_content = """# Auto-generated BUILD.bazel for {dist_name}
 load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
@@ -224,7 +250,7 @@ perl_library(
 {test_blocks}
 
 test_suite(
-    name = "test",
+    name = "test",{suite_tags}
     tests = [{tests_joined}],
 )
 """.format(
@@ -233,6 +259,7 @@ test_suite(
         runtime_deps = json.encode(resolved_runtime_deps),
         test_includes = json.encode(test_includes),
         test_blocks = "\n\n".join(test_blocks),
+        suite_tags = suite_tags,
         tests_joined = ", ".join(test_target_names),
     )
 
@@ -261,6 +288,18 @@ cpan_dist_repo = repository_rule(
         "is_xs": attr.bool(
             doc = "Whether distribution contains XS code.",
             default = False,
+        ),
+        "manual_tests": attr.string(
+            doc = "JSON-encoded list of manual test patterns or filenames.",
+            default = "[]",
+        ),
+        "patch_strip": attr.int(
+            doc = "Strip prefix level for patch application (default 1).",
+            default = 1,
+        ),
+        "patches": attr.label_list(
+            doc = "Patch files to apply to the distribution source.",
+            default = [],
         ),
         "provides": attr.string_list(
             doc = "Packages provided by this distribution.",

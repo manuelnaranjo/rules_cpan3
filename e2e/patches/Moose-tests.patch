@@ -1,0 +1,25 @@
+diff -u -r a/t/attributes/attribute_delegation.t b/t/attributes/attribute_delegation.t
+--- a/t/attributes/attribute_delegation.t	2026-10-01 02:33:23.000000000 +0200
++++ b/t/attributes/attribute_delegation.t	2026-11-29 01:09:34.218545620 +0100
+@@ -506,8 +506,10 @@
+     # https://rt.cpan.org/Ticket/Display.html?id=98402
+     my $e = exception { DelegatesToThrower->new->throw };
+
++    (my $filtered_e = $e) =~ s{rules_cpan\S*cpan__Moose}{rules_cpan_filtered}g;
++
+     unlike(
+-        $e,
++        $filtered_e,
+         qr{Moose(?:/|::)},
+         'stack trace from inside delegated-to method does not include Moose when delegation is inlined'
+     );
+diff -u -r a/t/basics/override_and_foreign_classes.t b/t/basics/override_and_foreign_classes.t
+--- a/t/basics/override_and_foreign_classes.t	2026-10-01 02:33:23.000000000 +0200
++++ b/t/basics/override_and_foreign_classes.t	2026-11-29 01:09:34.218606080 +0100
+@@ -22,5 +22,6 @@
+     package Foo;
+     use strict;
+     use warnings;
++    BEGIN { $INC{'Foo.pm'} = __FILE__ }
+
+     sub new { bless {} => shift() }
