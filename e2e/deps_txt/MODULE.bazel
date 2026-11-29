@@ -186,6 +186,13 @@ cpan.override(
 cpan.override(
     cc_deps = ["@zstd"],
     distribution = "Compress-Zstd",
+    exclude_srcs = ["ext/zstd/**"],
+)
+cpan.override(
+    distribution = "Lingua-Identify-CLD2",
+    env = {
+        "CXXFLAGS": "-Wno-narrowing",
+    },
 )
 cpan.override(
     cc_deps = ["@lz4"],
