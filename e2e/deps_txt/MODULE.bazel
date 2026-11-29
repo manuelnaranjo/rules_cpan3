@@ -59,6 +59,150 @@ cpan.install(
     lock = "//:cpan.lock.json",
 )
 cpan.override(
+    cc_deps = ["@zlib"],
+    configure_args = ["BUILD_ZLIB=0"],
+    distribution = "Compress-Raw-Zlib",
+    env = {
+        "BUILD_ZLIB": "0",
+    },
+    exclude_srcs = [
+        "zlib-src/**",
+    ],
+)
+cpan.override(
+    cc_deps = ["@bzip2//:bz2"],
+    configure_args = ["BUILD_BZIP2=0"],
+    distribution = "Compress-Raw-Bzip2",
+    env = {
+        "BUILD_BZIP2": "0",
+    },
+    exclude_srcs = [
+        "bzip2-src/**",
+    ],
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-AES",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-Bignum",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-Random",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-RSA",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-Verify",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-OpenSSL-X509",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Net-SSLeay",
+)
+cpan.override(
+    cc_deps = ["@linux-pam"],
+    distribution = "Authen-PAM",
+)
+cpan.override(
+    cc_deps = ["@linux-pam"],
+    distribution = "Authen-Simple-PAM",
+)
+cpan.override(
+    cc_deps = ["@krb5"],
+    distribution = "Authen-Krb5",
+)
+cpan.override(
+    cc_deps = ["@krb5"],
+    distribution = "Authen-Krb5-Admin",
+)
+cpan.override(
+    cc_deps = ["@libxml2"],
+    distribution = "XML-LibXML",
+)
+cpan.override(
+    cc_deps = ["@libexpat"],
+    distribution = "XML-SAX-Expat",
+)
+cpan.override(
+    cc_deps = ["@libexpat"],
+    distribution = "XML-Parser",
+)
+cpan.override(
+    cc_deps = ["@zstd"],
+    distribution = "Compress-Zstd",
+)
+cpan.override(
+    cc_deps = ["@lz4"],
+    distribution = "Compress-LZ4",
+)
+cpan.override(
+    cc_deps = ["@snappy"],
+    distribution = "Compress-Snappy",
+)
+cpan.override(
+    cc_deps = ["@ncurses"],
+    distribution = "Curses",
+)
+cpan.override(
+    cc_deps = ["@gmp"],
+    distribution = "Math-GMP",
+)
+cpan.override(
+    cc_deps = ["@gmp"],
+    distribution = "Math-BigInt-GMP",
+)
+cpan.override(
+    cc_deps = ["@gmp"],
+    distribution = "Math-Prime-Util-GMP",
+)
+cpan.override(
+    cc_deps = ["@cmark"],
+    distribution = "CommonMark",
+)
+cpan.override(
+    cc_deps = ["@libsass"],
+    distribution = "CSS-Sass",
+)
+cpan.override(
+    cc_deps = ["@discount"],
+    distribution = "Text-Markdown-Discount",
+)
+cpan.override(
+    cc_deps = ["@libiconv"],
+    distribution = "Text-Iconv",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "DateTime-Format-DateManip",
+)
+cpan.override(
+    distribution = "Archive-Any",
+    manual_tests = ["t/type.t"],
+)
+cpan.override(
+    distribution = "Module-Build",
+    manual_tests = [
+        "t/par.t",
+        "t/ppm.t",
+        "t/xs.t",
+    ],
+)
+cpan.override(
+    distribution = "Module-Find",
+    manual_tests = [
+        "t/05-setmoduledirs.t",
+    ],
+)
+cpan.override(
     distribution = "Moose",
     patches = ["//patches:Moose-tests.patch"],
 )

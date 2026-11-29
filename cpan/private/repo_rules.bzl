@@ -157,6 +157,8 @@ def _cpan_dist_repo_impl(ctx):
 
     resolved_build_deps = []
     for d in configure_deps + build_deps + runtime_deps + cc_deps:
+        if d == ctx.attr.dist_name:
+            continue
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_build_deps:
                 resolved_build_deps.append(d)
@@ -167,13 +169,15 @@ def _cpan_dist_repo_impl(ctx):
 
     resolved_runtime_deps = []
     for d in runtime_deps:
+        if d == ctx.attr.dist_name:
+            continue
         if d in cc_deps_set:
             continue
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_runtime_deps:
                 resolved_runtime_deps.append(d)
         elif d in all_dists_map:
-            target_label = "@" + all_dists_map[d] + "//:" + d
+            target_label = "@" + all_dists_map[d] + "//:dist"
             if target_label not in resolved_runtime_deps:
                 resolved_runtime_deps.append(target_label)
 
@@ -184,13 +188,15 @@ def _cpan_dist_repo_impl(ctx):
 
     resolved_test_deps = [":test_lib"]
     for d in test_deps_names + build_deps + configure_deps:
+        if d == ctx.attr.dist_name:
+            continue
         if d in cc_deps_set:
             continue
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_test_deps:
                 resolved_test_deps.append(d)
         elif d in all_dists_map:
-            target_label = "@" + all_dists_map[d] + "//:" + d
+            target_label = "@" + all_dists_map[d] + "//:dist"
             if target_label not in resolved_test_deps:
                 resolved_test_deps.append(target_label)
 
@@ -222,6 +228,15 @@ def _cpan_dist_repo_impl(ctx):
 
     suite_tags = '\n    tags = ["manual"],' if not test_target_names else ""
 
+    has_conflicting_file = ctx.path(ctx.attr.dist_name).exists
+    dist_alias = ""
+    if not has_conflicting_file and ctx.attr.dist_name != "dist":
+        dist_alias = """alias(
+    name = "{dist_name}",
+    actual = ":dist",
+)
+""".format(dist_name = ctx.attr.dist_name)
+
     build_content = """# Auto-generated BUILD.bazel for {dist_name}
 load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
 load("@rules_perl//perl:perl.bzl", "perl_library", "perl_test")
@@ -247,17 +262,13 @@ cpan_dist(
 
 # 2. Wrapped install directory into perl_library
 perl_library(
-    name = "{dist_name}",
+    name = "dist",
     data = {runtime_data},
     includes = ["build/lib/perl5", "build/lib/perl5/x86_64-linux-thread-multi"],
     deps = {runtime_deps},
 )
 
-alias(
-    name = "dist",
-    actual = ":{dist_name}",
-)
-
+{dist_alias}
 # Helper library providing distribution runtime and test helper sources
 perl_library(
     name = "test_lib",
@@ -270,7 +281,7 @@ perl_library(
         "MODULE.bazel",
     ] + {exclude_srcs}, allow_empty = True),
     includes = {test_includes},
-    deps = [":{dist_name}"],
+    deps = [":dist"],
 )
 
 # 3. Unit test targets for .t files in t/
@@ -282,6 +293,7 @@ test_suite(
 )
 """.format(
         dist_name = ctx.attr.dist_name,
+        dist_alias = dist_alias,
         build_deps = json.encode(resolved_build_deps),
         runtime_data = json.encode(resolved_runtime_data),
         runtime_deps = json.encode(resolved_runtime_deps),
@@ -393,7 +405,7 @@ def _cpan_hub_repo_impl(ctx):
         is_direct = dist_name in direct_set or not has_direct
         vis = '["//visibility:public"]' if is_direct else '["//visibility:private"]'
 
-        actual = "@{repo_name}//:{dist_name}".format(repo_name = repo_name, dist_name = dist_name)
+        actual = "@{repo_name}//:dist".format(repo_name = repo_name)
         actual_test = "@{repo_name}//:test".format(repo_name = repo_name)
 
         root_lines.append("""alias(

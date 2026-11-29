@@ -353,13 +353,13 @@ class BzlmodExtensionTests(unittest.TestCase):
                 if d not in resolved_runtime_deps:
                     resolved_runtime_deps.append(d)
             elif d in all_dists_map:
-                target_label = "@" + all_dists_map[d] + "//:" + d
+                target_label = "@" + all_dists_map[d] + "//:dist"
                 if target_label not in resolved_runtime_deps:
                     resolved_runtime_deps.append(target_label)
 
         self.assertNotIn("@zlib", resolved_runtime_deps)
         self.assertNotIn("@openssl//:ssl", resolved_runtime_deps)
-        self.assertEqual(resolved_runtime_deps, ["@cpan__Carp//:Carp"])
+        self.assertEqual(resolved_runtime_deps, ["@cpan__Carp//:dist"])
 
         # Simulate resolved_runtime_data logic: must include native deps for runtime .so/data
         resolved_runtime_data = [":build"]
@@ -381,13 +381,13 @@ class BzlmodExtensionTests(unittest.TestCase):
                 if d not in resolved_test_deps:
                     resolved_test_deps.append(d)
             elif d in all_dists_map:
-                target_label = "@" + all_dists_map[d] + "//:" + d
+                target_label = "@" + all_dists_map[d] + "//:dist"
                 if target_label not in resolved_test_deps:
                     resolved_test_deps.append(target_label)
 
         self.assertNotIn("@zlib", resolved_test_deps)
-        self.assertIn("@cpan__Test-More//:Test-More", resolved_test_deps)
-        self.assertIn("@cpan__ExtUtils-MakeMaker//:ExtUtils-MakeMaker", resolved_test_deps)
+        self.assertIn("@cpan__Test-More//:dist", resolved_test_deps)
+        self.assertIn("@cpan__ExtUtils-MakeMaker//:dist", resolved_test_deps)
 
     def test_unbundle_c_deps_override(self):
         """Verifies unbundling configuration (env, configure_args, exclude_srcs) in cpan.override and repo rules."""
