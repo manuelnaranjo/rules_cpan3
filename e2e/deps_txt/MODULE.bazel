@@ -205,11 +205,7 @@ cpan.override(
 )
 cpan.override(
     distribution = "Module-Build",
-    manual_tests = [
-        "t/par.t",
-        "t/ppm.t",
-        "t/xs.t",
-    ],
+    patches = ["//patches:Module-Build-check-compiler.patch"],
 )
 cpan.override(
     distribution = "Module-Find",
