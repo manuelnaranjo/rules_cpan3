@@ -48,7 +48,7 @@ cpan.override(
 )
 cpan.override(
     distribution = "Archive-Any",
-    manual_tests = ["t/type.t"],
+    patches = ["//patches:Archive-Any-type-test.patch"],
 )
 cpan.override(
     distribution = "Module-Build",

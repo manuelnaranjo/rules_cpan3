@@ -1,0 +1,8 @@
+--- a/t/type.t
++++ b/t/type.t
+@@ -18,4 +18,4 @@
+ warning_like {
+     ok( !Archive::Any->new('t/garbage.foo') );
+ }
+-qr{No handler available for type 'text/plain'}, "right warning, no type";
++qr{No handler available for type '(?:text/plain|x-system/x-unix;\s+commands text)'}, "right warning, no type";
