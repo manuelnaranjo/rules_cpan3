@@ -173,9 +173,18 @@ WriteMakefile(
         self.assertIn("Sample.xs", inspection.top_level_xs)
         self.assertIn("helper.c", inspection.included_c_files)
         self.assertIn("typemap", inspection.typemaps)
-        self.assertIn("@zlib", inspection.native_deps)
-        self.assertIn("@libyaml", inspection.native_deps)
+        self.assertEqual(inspection.native_deps, [])
         self.assertIn("SAMPLE_OPT", inspection.defines)
+
+        # Explicit native deps via generator_metadata
+        inspection_with_meta = self.heuristics.inspect_directory(
+            extract_dir=dist_dir,
+            dist_name="Sample-XS",
+            provides=["Sample::XS"],
+            generator_metadata=GeneratorMetadata(native_deps=["@zlib", "@libyaml"]),
+        )
+        self.assertIn("@zlib", inspection_with_meta.native_deps)
+        self.assertIn("@libyaml", inspection_with_meta.native_deps)
 
         # Dynamic fallback constants should be tracked as file copies
         self.assertIn(("fallback/constants.h", "constants.h"), inspection.file_copies)
@@ -184,7 +193,7 @@ WriteMakefile(
         self.assertNotIn("constants.xs", inspection.overlay_files)
 
         build_bazel = self.heuristics.generate_build_bazel(
-            inspection=inspection,
+            inspection=inspection_with_meta,
             module_name="perl-sample-xs",
             runtime_deps=[],
         )

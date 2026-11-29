@@ -27,6 +27,7 @@ def _cpan_impl(module_ctx):
             if key not in overrides:
                 overrides[key] = {
                     "build_deps": [],
+                    "cc_deps": [],
                     "configure_deps": [],
                     "manual_tests": [],
                     "patch_strip": 1,
@@ -39,6 +40,11 @@ def _cpan_impl(module_ctx):
                 overrides[key]["patch_strip"] = tag.patch_strip
             overrides[key]["manual_tests"].extend(getattr(tag, "manual_tests", []))
 
+            if hasattr(tag, "cc_deps"):
+                overrides[key]["cc_deps"].extend(getattr(tag, "cc_deps", []))
+            if hasattr(tag, "native_deps"):
+                overrides[key]["cc_deps"].extend(getattr(tag, "native_deps", []))
+
             for phase in ["configure", "build", "runtime", "test"]:
                 attr_name = phase + "_deps"
                 if hasattr(tag, attr_name):
@@ -50,6 +56,9 @@ def _cpan_impl(module_ctx):
             if hasattr(tag, "dependencies"):
                 dep_dict = getattr(tag, "dependencies", {})
                 for phase, deps in dep_dict.items():
+                    if phase in ["cc", "cc_deps", "native", "native_deps"]:
+                        overrides[key]["cc_deps"].extend(deps)
+                        continue
                     target_phase = phase if phase.endswith("_deps") else phase + "_deps"
                     if target_phase in overrides[key]:
                         overrides[key][target_phase].extend(deps)
@@ -116,6 +125,7 @@ def _cpan_impl(module_ctx):
                     manual_tests = json.encode(dist_override.get("manual_tests", dist_info.get("manual_tests", []))),
                     patches = dist_override.get("patches", []),
                     patch_strip = dist_override.get("patch_strip", 1),
+                    cc_deps = dist_override.get("cc_deps", []),
                     hub_name = hub_name,
                 )
 
@@ -136,6 +146,10 @@ override_tag = tag_class(
     attrs = {
         "build_deps": attr.string_list(
             doc = "List of build dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "cc_deps": attr.string_list(
+            doc = "List of native C/C++ target labels to inject for building and runtime data.",
             default = [],
         ),
         "configure_deps": attr.string_list(
@@ -160,6 +174,10 @@ override_tag = tag_class(
         ),
         "manual_tests": attr.string_list(
             doc = "List of test patterns or filenames to mark manual.",
+            default = [],
+        ),
+        "native_deps": attr.string_list(
+            doc = "Alias for cc_deps: list of native C/C++ target labels.",
             default = [],
         ),
         "patch_strip": attr.int(
@@ -192,6 +210,10 @@ inject_tag = tag_class(
             doc = "List of build dependencies (distributions or target labels) to inject.",
             default = [],
         ),
+        "cc_deps": attr.string_list(
+            doc = "List of native C/C++ target labels to inject for building and runtime data.",
+            default = [],
+        ),
         "configure_deps": attr.string_list(
             doc = "List of configure dependencies (distributions or target labels) to inject.",
             default = [],
@@ -214,6 +236,10 @@ inject_tag = tag_class(
         ),
         "manual_tests": attr.string_list(
             doc = "List of test patterns or filenames to mark manual.",
+            default = [],
+        ),
+        "native_deps": attr.string_list(
+            doc = "Alias for cc_deps: list of native C/C++ target labels.",
             default = [],
         ),
         "patch_strip": attr.int(

@@ -1,6 +1,7 @@
 """Custom foreign_cc build rule for CPAN distributions using hermetic perl and ape tools."""
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
+load("@rules_cc//cc:defs.bzl", "CcInfo")
 load("@rules_foreign_cc//foreign_cc:providers.bzl", "ForeignCcArtifactInfo", "ForeignCcDepsInfo")
 load("@rules_perl//perl:perl_info.bzl", "PerlInfo")
 
@@ -39,6 +40,8 @@ def _cpan_dist_impl(ctx):
 
     dep_artifacts = []
     dep_include_paths = []
+    cc_include_paths = []
+    cc_lib_paths = []
     for dep in ctx.attr.deps:
         transitive_inputs.append(dep[DefaultInfo].files)
         transitive_inputs.append(dep[DefaultInfo].default_runfiles.files)
@@ -47,6 +50,28 @@ def _cpan_dist_impl(ctx):
         if PerlInfo in dep:
             for inc in dep[PerlInfo].includes.to_list():
                 dep_include_paths.append(inc)
+        if CcInfo in dep:
+            cc_info = dep[CcInfo]
+            transitive_inputs.append(cc_info.compilation_context.headers)
+            for inc in (
+                cc_info.compilation_context.includes.to_list() +
+                cc_info.compilation_context.quote_includes.to_list() +
+                cc_info.compilation_context.system_includes.to_list()
+            ):
+                if inc not in cc_include_paths:
+                    cc_include_paths.append(inc)
+            if dep.label.workspace_root and dep.label.workspace_root not in cc_include_paths:
+                cc_include_paths.append(dep.label.workspace_root)
+            for hdr in cc_info.compilation_context.headers.to_list():
+                if hdr.dirname not in cc_include_paths:
+                    cc_include_paths.append(hdr.dirname)
+            for li in cc_info.linking_context.linker_inputs.to_list():
+                for lib in li.libraries:
+                    for lib_file in [lib.static_library, lib.pic_static_library, lib.dynamic_library, lib.interface_library]:
+                        if lib_file:
+                            transitive_inputs.append(depset([lib_file]))
+                            if lib_file.dirname not in cc_lib_paths:
+                                cc_lib_paths.append(lib_file.dirname)
 
         # Also collect directories from DefaultInfo files and runfiles
         for f in dep[DefaultInfo].files.to_list() + dep[DefaultInfo].default_runfiles.files.to_list():
@@ -58,6 +83,14 @@ def _cpan_dist_impl(ctx):
     for art in all_artifacts.to_list():
         dep_include_paths.append(art.gen_dir.path + "/lib/perl5")
         transitive_inputs.append(depset([art.gen_dir]))
+        if art.include_dir_name:
+            inc_path = art.gen_dir.path + "/" + art.include_dir_name
+            if inc_path not in cc_include_paths:
+                cc_include_paths.append(inc_path)
+        if art.lib_dir_name:
+            lib_path = art.gen_dir.path + "/" + art.lib_dir_name
+            if lib_path not in cc_lib_paths:
+                cc_lib_paths.append(lib_path)
 
     seen_paths = {}
     unique_include_paths = []
@@ -115,18 +148,57 @@ def _cpan_dist_impl(ctx):
         "PERL5LIB_DIRS=()",
     ])
 
-    for inc in unique_include_paths:
-        script_lines.append("""if [ -d "{inc}" ]; then
+    if unique_include_paths:
+        for inc in unique_include_paths:
+            script_lines.append("""if [ -d "{inc}" ]; then
     PERL5LIB_DIRS+=("$(pwd)/{inc}")
 elif [ -d "external/{inc}" ]; then
     PERL5LIB_DIRS+=("$(pwd)/external/{inc}")
 fi""".format(inc = inc))
 
+        script_lines.extend([
+            "if [ ${#PERL5LIB_DIRS[@]} -gt 0 ]; then",
+            '    export PERL5LIB="$(IFS=:; echo "${PERL5LIB_DIRS[*]}"):${PERL5LIB:-}"',
+            "fi",
+            "",
+        ])
+
+    if cc_include_paths:
+        script_lines.append("# Setup C include paths for native dependencies")
+        script_lines.append("CC_INC_DIRS=()")
+        for inc in cc_include_paths:
+            script_lines.append("""if [ -d "{inc}" ]; then
+    CC_INC_DIRS+=("$(pwd)/{inc}")
+elif [ -d "external/{inc}" ]; then
+    CC_INC_DIRS+=("$(pwd)/external/{inc}")
+fi""".format(inc = inc))
+        script_lines.extend([
+            "if [ ${#CC_INC_DIRS[@]} -gt 0 ]; then",
+            '    export CPATH="$(IFS=:; echo "${CC_INC_DIRS[*]}"):${CPATH:-}"',
+            '    export C_INCLUDE_PATH="$(IFS=:; echo "${CC_INC_DIRS[*]}"):${C_INCLUDE_PATH:-}"',
+            "fi",
+            "",
+        ])
+
+    if cc_lib_paths:
+        script_lines.append("# Setup C library paths for native dependencies")
+        script_lines.append("CC_LIB_DIRS=()")
+        for lib_path in cc_lib_paths:
+            script_lines.append("""if [ -d "{lib_path}" ]; then
+    CC_LIB_DIRS+=("$(pwd)/{lib_path}")
+elif [ -d "external/{lib_path}" ]; then
+    CC_LIB_DIRS+=("$(pwd)/external/{lib_path}")
+fi""".format(lib_path = lib_path))
+        script_lines.extend([
+            "if [ ${#CC_LIB_DIRS[@]} -gt 0 ]; then",
+            '    export LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LIBRARY_PATH:-}"',
+            '    export LD_LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LD_LIBRARY_PATH:-}"',
+            '    export DYLD_LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${DYLD_LIBRARY_PATH:-}"',
+            "fi",
+            "",
+        ])
+
     script_lines.extend([
-        "if [ ${#PERL5LIB_DIRS[@]} -gt 0 ]; then",
-        '    export PERL5LIB="$(IFS=:; echo "${PERL5LIB_DIRS[*]}"):${PERL5LIB:-}"',
-        "fi",
-        "",
         "# Non-interactive automated build flags",
         "export PERL_MM_USE_DEFAULT=1",
         "export AUTOMATED_TESTING=1",
@@ -185,10 +257,14 @@ fi""".format(inc = inc))
         dll_dir_name = "",
     )
 
+    rf = ctx.runfiles(files = [out_dir])
+    for dep in ctx.attr.deps:
+        rf = rf.merge(dep[DefaultInfo].default_runfiles)
+
     return [
         DefaultInfo(
             files = depset([out_dir]),
-            runfiles = ctx.runfiles(files = [out_dir]),
+            runfiles = rf,
         ),
         PerlInfo(
             transitive_perl_sources = depset(),

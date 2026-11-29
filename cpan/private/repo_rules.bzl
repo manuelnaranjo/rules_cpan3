@@ -149,8 +149,14 @@ def _cpan_dist_repo_impl(ctx):
     runtime_deps = dependencies.get("runtime", [])
     test_deps_names = dependencies.get("test", [])
 
+    cc_deps = list(ctx.attr.cc_deps)
+    for nd in ctx.attr.native_deps:
+        if nd not in cc_deps:
+            cc_deps.append(nd)
+    cc_deps_set = {d: True for d in cc_deps}
+
     resolved_build_deps = []
-    for d in configure_deps + build_deps + runtime_deps:
+    for d in configure_deps + build_deps + runtime_deps + cc_deps:
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_build_deps:
                 resolved_build_deps.append(d)
@@ -161,6 +167,8 @@ def _cpan_dist_repo_impl(ctx):
 
     resolved_runtime_deps = []
     for d in runtime_deps:
+        if d in cc_deps_set:
+            continue
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_runtime_deps:
                 resolved_runtime_deps.append(d)
@@ -169,8 +177,15 @@ def _cpan_dist_repo_impl(ctx):
             if target_label not in resolved_runtime_deps:
                 resolved_runtime_deps.append(target_label)
 
+    resolved_runtime_data = [":build"]
+    for d in cc_deps:
+        if d not in resolved_runtime_data:
+            resolved_runtime_data.append(d)
+
     resolved_test_deps = [":test_lib"]
     for d in test_deps_names + build_deps + configure_deps:
+        if d in cc_deps_set:
+            continue
         if d.startswith("@") or d.startswith("//") or d.startswith(":"):
             if d not in resolved_test_deps:
                 resolved_test_deps.append(d)
@@ -230,7 +245,7 @@ cpan_dist(
 # 2. Wrapped install directory into perl_library
 perl_library(
     name = "{dist_name}",
-    data = [":build"],
+    data = {runtime_data},
     includes = ["build/lib/perl5", "build/lib/perl5/x86_64-linux-thread-multi"],
     deps = {runtime_deps},
 )
@@ -265,6 +280,7 @@ test_suite(
 """.format(
         dist_name = ctx.attr.dist_name,
         build_deps = json.encode(resolved_build_deps),
+        runtime_data = json.encode(resolved_runtime_data),
         runtime_deps = json.encode(resolved_runtime_deps),
         test_includes = json.encode(test_includes),
         test_blocks = "\n\n".join(test_blocks),
@@ -281,6 +297,10 @@ cpan_dist_repo = repository_rule(
         "all_dists": attr.string(
             doc = "JSON-encoded mapping of all distribution names to repo names in this hub.",
             default = "{}",
+        ),
+        "cc_deps": attr.string_list(
+            doc = "List of native C/C++ dependencies to pass to cpan_dist and runtime data.",
+            default = [],
         ),
         "dependencies": attr.string(
             doc = "JSON-encoded dependencies dictionary from lockfile.",
@@ -301,6 +321,10 @@ cpan_dist_repo = repository_rule(
         "manual_tests": attr.string(
             doc = "JSON-encoded list of manual test patterns or filenames.",
             default = "[]",
+        ),
+        "native_deps": attr.string_list(
+            doc = "Alias for cc_deps: list of native C/C++ dependencies.",
+            default = [],
         ),
         "patch_strip": attr.int(
             doc = "Strip prefix level for patch application (default 1).",

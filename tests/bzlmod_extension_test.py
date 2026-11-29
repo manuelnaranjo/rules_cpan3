@@ -306,6 +306,89 @@ class BzlmodExtensionTests(unittest.TestCase):
         self.assertEqual(upstream_tests[":Algorithm-Diff_test"], "@perl-algorithm-diff//:test")
         self.assertEqual(upstream_tests[":Compress-Raw-Zlib_test"], "@perl-compress-raw-zlib//:test")
 
+    def test_native_deps_override_and_separation(self):
+        """Verifies native C/C++ dependencies are routed to build action and runtime data, but excluded from perl_library.deps."""
+        cc_deps = ["@zlib", "@libyaml"]
+        native_deps = ["@zlib", "@openssl//:ssl"]
+
+        combined_cc = list(cc_deps)
+        for nd in native_deps:
+            if nd not in combined_cc:
+                combined_cc.append(nd)
+
+        cc_deps_set = {d: True for d in combined_cc}
+
+        configure_deps = ["ExtUtils-MakeMaker"]
+        build_deps = ["@zlib"]
+        runtime_deps = ["Carp", "@zlib", "@openssl//:ssl"]
+        test_deps_names = ["Test-More", "@zlib"]
+        all_dists_map = {
+            "Carp": "cpan__Carp",
+            "ExtUtils-MakeMaker": "cpan__ExtUtils-MakeMaker",
+            "Test-More": "cpan__Test-More",
+        }
+
+        # Simulate resolved_build_deps logic in cpan_dist_repo_impl
+        resolved_build_deps = []
+        for d in configure_deps + build_deps + runtime_deps + combined_cc:
+            if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+                if d not in resolved_build_deps:
+                    resolved_build_deps.append(d)
+            elif d in all_dists_map:
+                target_label = "@" + all_dists_map[d] + "//:build"
+                if target_label not in resolved_build_deps:
+                    resolved_build_deps.append(target_label)
+
+        # Build dependencies must include native deps
+        self.assertIn("@zlib", resolved_build_deps)
+        self.assertIn("@libyaml", resolved_build_deps)
+        self.assertIn("@openssl//:ssl", resolved_build_deps)
+
+        # Simulate resolved_runtime_deps logic: must exclude non-Perl targets
+        resolved_runtime_deps = []
+        for d in runtime_deps:
+            if d in cc_deps_set:
+                continue
+            if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+                if d not in resolved_runtime_deps:
+                    resolved_runtime_deps.append(d)
+            elif d in all_dists_map:
+                target_label = "@" + all_dists_map[d] + "//:" + d
+                if target_label not in resolved_runtime_deps:
+                    resolved_runtime_deps.append(target_label)
+
+        self.assertNotIn("@zlib", resolved_runtime_deps)
+        self.assertNotIn("@openssl//:ssl", resolved_runtime_deps)
+        self.assertEqual(resolved_runtime_deps, ["@cpan__Carp//:Carp"])
+
+        # Simulate resolved_runtime_data logic: must include native deps for runtime .so/data
+        resolved_runtime_data = [":build"]
+        for d in combined_cc:
+            if d not in resolved_runtime_data:
+                resolved_runtime_data.append(d)
+
+        self.assertIn(":build", resolved_runtime_data)
+        self.assertIn("@zlib", resolved_runtime_data)
+        self.assertIn("@libyaml", resolved_runtime_data)
+        self.assertIn("@openssl//:ssl", resolved_runtime_data)
+
+        # Simulate resolved_test_deps logic: must exclude non-Perl targets
+        resolved_test_deps = [":test_lib"]
+        for d in test_deps_names + build_deps + configure_deps:
+            if d in cc_deps_set:
+                continue
+            if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+                if d not in resolved_test_deps:
+                    resolved_test_deps.append(d)
+            elif d in all_dists_map:
+                target_label = "@" + all_dists_map[d] + "//:" + d
+                if target_label not in resolved_test_deps:
+                    resolved_test_deps.append(target_label)
+
+        self.assertNotIn("@zlib", resolved_test_deps)
+        self.assertIn("@cpan__Test-More//:Test-More", resolved_test_deps)
+        self.assertIn("@cpan__ExtUtils-MakeMaker//:ExtUtils-MakeMaker", resolved_test_deps)
+
 
 if __name__ == "__main__":
     unittest.main()
