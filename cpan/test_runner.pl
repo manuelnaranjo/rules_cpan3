@@ -46,7 +46,7 @@ for my $mf (@manifest_candidates) {
                 if (defined $ENV{TEST_WORKSPACE} && $rpath eq "$ENV{TEST_WORKSPACE}/$test_file") {
                     $target_test = abs_path($fpath);
                     last;
-                } elsif ($rpath =~ m{\Q$test_file\E$}) {
+                } elsif ($rpath =~ m{(?:^|/)\Q$test_file\E$}) {
                     $target_test //= abs_path($fpath);
                 }
             }
@@ -63,7 +63,7 @@ if (!$target_test && $ENV{TEST_SRCDIR} && -d $ENV{TEST_SRCDIR}) {
         wanted => sub {
             if (File::Basename::basename($_) eq $target_leaf && -f $_) {
                 my $rel = File::Spec->abs2rel($_, $ENV{TEST_SRCDIR});
-                if ($rel =~ m{\Q$test_file\E$}) {
+                if ($rel =~ m{(?:^|/)\Q$test_file\E$}) {
                     $target_test = abs_path($_);
                 }
             }

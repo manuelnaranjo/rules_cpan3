@@ -3146,6 +3146,7 @@
     "Test-Base",
     "Test-Fatal",
     "Test-Needs",
+    "Test-Requires",
     "Test-Simple",
     "Test2-Suite",
     "Try-Tiny",
