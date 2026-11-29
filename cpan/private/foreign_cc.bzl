@@ -271,6 +271,8 @@ fi""".format(lib_path = lib_path))
         ])
 
     script_lines.extend([
+        "# Include output directory in PERL5LIB so post-install hooks (e.g. XML::SAX) can find just-installed modules",
+        'export PERL5LIB="$OUT_ABS/lib/perl5:${PERL5LIB:-}"',
         "# Run configure and build without running tests",
         "if [ -f Makefile.PL ]; then",
         '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{configure_args} < /dev/null'.format(
