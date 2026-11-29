@@ -723,7 +723,9 @@
     },
     "File-MMagic": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -1176,7 +1178,9 @@
     },
     "Module-Build-Tiny": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [
           "ExtUtils-Config",
           "ExtUtils-Helpers",
