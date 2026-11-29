@@ -141,6 +141,14 @@ cpan.override(
 )
 cpan.override(
     cc_deps = ["@libxml2"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-Libxml2",
+    env = {
+        "LDFLAGS": "-Wl,--no-as-needed -lm",
+    },
+)
+cpan.override(
+    cc_deps = ["@libxml2"],
     distribution = "XML-LibXML",
 )
 cpan.override(
@@ -166,6 +174,16 @@ cpan.override(
 cpan.override(
     cc_deps = ["@ncurses"],
     distribution = "Curses",
+)
+cpan.override(
+    cc_deps = ["@gmp"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-GMP",
+)
+cpan.override(
+    cc_deps = ["@libsodium"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-Sodium",
 )
 cpan.override(
     cc_deps = ["@gmp"],
