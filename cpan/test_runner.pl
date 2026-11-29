@@ -89,32 +89,49 @@ my @abs_inc = map { -d $_ ? abs_path($_) : $_ } @INC;
 
 chdir($dist_dir) or die "Failed to chdir to $dist_dir: $!\n";
 
-if (! -d "blib") {
-    eval {
-        require File::Path;
+my $target_lib;
+my $target_arch;
+eval {
+    require File::Path;
+    if (! -d "blib") {
         File::Path::make_path("blib");
-        my $target_lib = -d "build/lib/perl5" ? abs_path("build/lib/perl5") : (-d "lib" ? abs_path("lib") : undef);
-        if ($target_lib && ! -e "blib/lib") {
-            eval { symlink($target_lib, "blib/lib"); } or File::Path::make_path("blib/lib");
-        } elsif (! -d "blib/lib") {
-            File::Path::make_path("blib/lib");
-        }
-        my $target_arch;
-        if (-d "build/lib/perl5") {
-            for my $sub (glob("build/lib/perl5/*-linux* build/lib/perl5/*-thread*")) {
-                if (-d $sub) {
-                    $target_arch = abs_path($sub);
-                    last;
-                }
+    }
+    $target_lib = -d "build/lib/perl5" ? abs_path("build/lib/perl5") : (-d "lib" ? abs_path("lib") : undef);
+    if ($target_lib && ! -e "blib/lib") {
+        eval { symlink($target_lib, "blib/lib"); } or File::Path::make_path("blib/lib");
+    } elsif (! -d "blib/lib") {
+        File::Path::make_path("blib/lib");
+    }
+    if (-d "build/lib/perl5") {
+        for my $sub (glob("build/lib/perl5/*-linux* build/lib/perl5/*-thread*")) {
+            if (-d $sub) {
+                $target_arch = abs_path($sub);
+                last;
             }
         }
-        $target_arch //= $target_lib;
-        if ($target_arch && ! -e "blib/arch") {
-            eval { symlink($target_arch, "blib/arch"); } or File::Path::make_path("blib/arch");
-        } elsif (! -d "blib/arch") {
-            File::Path::make_path("blib/arch");
-        }
-    };
+    }
+    $target_arch //= $target_lib;
+    if ($target_arch && ! -e "blib/arch") {
+        eval { symlink($target_arch, "blib/arch"); } or File::Path::make_path("blib/arch");
+    } elsif (! -d "blib/arch") {
+        File::Path::make_path("blib/arch");
+    }
+};
+
+my $abs_dist = abs_path($dist_dir);
+my @blib_dirs;
+if (-d "blib/arch") {
+    push @blib_dirs, File::Spec->catdir($abs_dist, "blib", "arch");
+}
+if (-d "blib/lib") {
+    push @blib_dirs, File::Spec->catdir($abs_dist, "blib", "lib");
+}
+
+if (@blib_dirs) {
+    my %drop = map { $_ => 1 } grep { defined $_ } ($target_arch, $target_lib);
+    my @filtered = grep { !$drop{$_} } @abs_inc;
+    my %seen;
+    @abs_inc = grep { !$seen{$_}++ } (@blib_dirs, @filtered);
 }
 
 $ENV{PERL5LIB} = join(':', @abs_inc);
