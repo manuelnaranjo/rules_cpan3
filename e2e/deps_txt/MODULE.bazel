@@ -208,12 +208,6 @@ cpan.override(
     patches = ["//patches:Module-Build-check-compiler.patch"],
 )
 cpan.override(
-    distribution = "Module-Find",
-    manual_tests = [
-        "t/05-setmoduledirs.t",
-    ],
-)
-cpan.override(
     distribution = "Moose",
     patches = ["//patches:Moose-tests.patch"],
 )
