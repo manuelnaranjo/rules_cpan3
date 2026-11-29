@@ -241,6 +241,7 @@ cpan_dist(
     configure_args = {configure_args},
     env = {env},
     exclude_srcs = {exclude_srcs},
+    tools = {tools},
 )
 
 # 2. Wrapped install directory into perl_library
@@ -278,6 +279,7 @@ test_suite(
         dist_name = ctx.attr.dist_name,
         dist_alias = dist_alias,
         build_deps = json.encode(resolved_build_deps),
+        tools = json.encode(ctx.attr.tools),
         runtime_data = json.encode(resolved_runtime_data),
         runtime_deps = json.encode(resolved_runtime_deps),
         test_includes = json.encode(test_includes),
@@ -301,6 +303,10 @@ cpan_dist_repo = repository_rule(
         ),
         "cc_deps": attr.string_list(
             doc = "List of native C/C++ dependencies to pass to cpan_dist and runtime data.",
+            default = [],
+        ),
+        "tools": attr.string_list(
+            doc = "List of executable tool targets to inject into PATH during build.",
             default = [],
         ),
         "configure_args": attr.string_list(

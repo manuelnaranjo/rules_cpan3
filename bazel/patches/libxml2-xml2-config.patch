@@ -1,0 +1,41 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -160,3 +160,10 @@
+         # "testrecurse",
+     ]
+ ]
++
++cc_binary(
++    name = "xml2-config",
++    srcs = ["xml2-config.c"],
++    deps = [":xml2"],
++    visibility = ["//visibility:public"],
++)
+diff --git a/xml2-config.c b/xml2-config.c
+new file mode 100644
+--- /dev/null
++++ b/xml2-config.c
+@@ -0,0 +1,22 @@
++#include <stdio.h>
++#include <string.h>
++#include <libxml/xmlversion.h>
++
++int main(int argc, char **argv) {
++    for (int i = 1; i < argc; i++) {
++        if (strcmp(argv[i], "--version") == 0) {
++            printf("%s\n", LIBXML_DOTTED_VERSION);
++        } else if (strcmp(argv[i], "--libs") == 0) {
++            printf("-lxml2 -lm\n");
++        } else if (strcmp(argv[i], "--cflags") == 0) {
++            printf("\n");
++        } else if (strcmp(argv[i], "--prefix") == 0) {
++            printf("/usr\n");
++        } else if (strcmp(argv[i], "--exec-prefix") == 0) {
++            printf("/usr\n");
++        } else if (strcmp(argv[i], "--modules") == 0) {
++            printf("1\n");
++        }
++    }
++    return 0;
++}
