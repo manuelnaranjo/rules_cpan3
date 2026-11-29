@@ -27,6 +27,25 @@ cpan.override(
     distribution = "Moose",
     patches = ["//patches:Moose-tests.patch"],
 )
+cpan.override(
+    distribution = "Type-Tiny",
+    test_deps = [
+        "Test-Fatal",
+        "Test-Requires",
+    ],
+)
+cpan.override(
+    distribution = "namespace-autoclean",
+    test_deps = [
+        "Test-Fatal",
+    ],
+)
+cpan.override(
+    distribution = "File-ShareDir",
+    test_deps = [
+        "File-ShareDir-Install",
+    ],
+)
 use_repo(cpan, "cpan")
 
 # Pakket upstream repository
