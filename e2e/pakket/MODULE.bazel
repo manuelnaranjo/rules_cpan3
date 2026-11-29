@@ -23,6 +23,10 @@ cpan.install(
     name = "cpan",
     lock = "//:cpan.lock.json",
 )
+cpan.override(
+    distribution = "Moose",
+    patches = ["//patches:Moose-tests.patch"],
+)
 use_repo(cpan, "cpan")
 
 # Pakket upstream repository

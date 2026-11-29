@@ -124,7 +124,7 @@ my @extra_flags;
 if (open my $fh, '<', $target_test) {
     my $first_line = <$fh>;
     close $fh;
-    if (defined $first_line && $first_line =~ m{^#!\s*\S*perl\S*(?:\s+(.*?))?\s*$}) {
+    if (defined $first_line && $first_line =~ m{^#!\s*.*?\bperl\S*(?:\s+(.*?))?\s*$}) {
         my $opts = $1 // '';
         $opts =~ s/#.*//;
         for my $flag (split ' ', $opts) {
