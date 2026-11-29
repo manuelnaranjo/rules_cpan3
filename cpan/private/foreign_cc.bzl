@@ -205,6 +205,15 @@ fi""".format(lib_path = lib_path))
         "export NONINTERACTIVE_TESTING=1",
         "export NO_NETWORK_TESTING=1",
         "",
+    ])
+
+    if ctx.attr.env:
+        script_lines.append("# Custom build environment variables")
+        for k, v in sorted(ctx.attr.env.items()):
+            script_lines.append("export {}='{}'".format(k, v.replace("'", "'\\''")))
+        script_lines.append("")
+
+    script_lines.extend([
         "# Prepare build tree",
         'OUT_ABS="$(readlink -f "{out_dir}")"'.format(out_dir = out_dir.path),
         'mkdir -p "$OUT_ABS/lib/perl5"',
@@ -214,13 +223,34 @@ fi""".format(lib_path = lib_path))
         'cd "$BUILD_DIR"',
         "chmod -R u+w .",
         "",
+    ])
+
+    if ctx.attr.exclude_srcs:
+        script_lines.append("# Remove excluded sources from build directory")
+        script_lines.append("shopt -s globstar nullglob")
+        for pat in ctx.attr.exclude_srcs:
+            script_lines.append("rm -rf {}".format(pat))
+        script_lines.append("")
+
+    configure_args_str = ""
+    if ctx.attr.configure_args:
+        configure_args_str = " " + " ".join([
+            "'{}'".format(arg.replace("'", "'\\''"))
+            for arg in ctx.attr.configure_args
+        ])
+
+    script_lines.extend([
         "# Run configure and build without running tests",
         "if [ -f Makefile.PL ]; then",
-        '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none < /dev/null',
+        '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{configure_args} < /dev/null'.format(
+            configure_args = configure_args_str,
+        ),
         "    make < /dev/null",
         "    make install < /dev/null",
         "elif [ -f Build.PL ]; then",
-        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none < /dev/null',
+        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none{configure_args} < /dev/null'.format(
+            configure_args = configure_args_str,
+        ),
         "    perl ./Build < /dev/null",
         "    perl ./Build install < /dev/null",
         "elif [ -d lib ]; then",
@@ -279,16 +309,28 @@ fi""".format(lib_path = lib_path))
 cpan_dist = rule(
     implementation = _cpan_dist_impl,
     attrs = {
-        "dist_name": attr.string(
-            doc = "Distribution name (e.g. Algorithm-Diff)",
-        ),
-        "srcs": attr.label_list(
-            doc = "Source files of the CPAN distribution",
-            allow_files = True,
+        "configure_args": attr.string_list(
+            doc = "Arguments passed to Makefile.PL or Build.PL during configure phase",
+            default = [],
         ),
         "deps": attr.label_list(
             doc = "Dependent CPAN distribution libraries",
             providers = [],
+        ),
+        "dist_name": attr.string(
+            doc = "Distribution name (e.g. Algorithm-Diff)",
+        ),
+        "env": attr.string_dict(
+            doc = "Environment variables to export during build/configure phase",
+            default = {},
+        ),
+        "exclude_srcs": attr.string_list(
+            doc = "Patterns or files excluded from sources",
+            default = [],
+        ),
+        "srcs": attr.label_list(
+            doc = "Source files of the CPAN distribution",
+            allow_files = True,
         ),
         "_tools": attr.label_list(
             default = _DEFAULT_APE_TOOLS,
