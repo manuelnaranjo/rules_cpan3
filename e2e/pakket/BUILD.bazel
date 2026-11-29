@@ -30,6 +30,7 @@ perl_test(
     deps = [
         "@cpan//Compress-Raw-Zlib",
         "@cpan//Test-Simple",
+        "@cpan//YAML-LibYAML",
         "@pakket",
     ],
 )

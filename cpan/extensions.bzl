@@ -44,9 +44,9 @@ def _cpan_impl(module_ctx):
             overrides[key]["manual_tests"].extend(getattr(tag, "manual_tests", []))
 
             if hasattr(tag, "cc_deps"):
-                overrides[key]["cc_deps"].extend(getattr(tag, "cc_deps", []))
+                overrides[key]["cc_deps"].extend([str(d) for d in getattr(tag, "cc_deps", [])])
             if hasattr(tag, "native_deps"):
-                overrides[key]["cc_deps"].extend(getattr(tag, "native_deps", []))
+                overrides[key]["cc_deps"].extend([str(d) for d in getattr(tag, "native_deps", [])])
 
             if hasattr(tag, "configure_args"):
                 for arg in getattr(tag, "configure_args", []):
@@ -168,7 +168,7 @@ override_tag = tag_class(
             doc = "List of build dependencies (distributions or target labels) to inject.",
             default = [],
         ),
-        "cc_deps": attr.string_list(
+        "cc_deps": attr.label_list(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
             default = [],
         ),
@@ -208,7 +208,7 @@ override_tag = tag_class(
             doc = "List of test patterns or filenames to mark manual.",
             default = [],
         ),
-        "native_deps": attr.string_list(
+        "native_deps": attr.label_list(
             doc = "Alias for cc_deps: list of native C/C++ target labels.",
             default = [],
         ),
@@ -242,7 +242,7 @@ inject_tag = tag_class(
             doc = "List of build dependencies (distributions or target labels) to inject.",
             default = [],
         ),
-        "cc_deps": attr.string_list(
+        "cc_deps": attr.label_list(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
             default = [],
         ),
@@ -282,7 +282,7 @@ inject_tag = tag_class(
             doc = "List of test patterns or filenames to mark manual.",
             default = [],
         ),
-        "native_deps": attr.string_list(
+        "native_deps": attr.label_list(
             doc = "Alias for cc_deps: list of native C/C++ target labels.",
             default = [],
         ),
