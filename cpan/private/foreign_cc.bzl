@@ -232,9 +232,11 @@ fi""".format(inc = inc))
         ])
 
     if cc_include_paths:
-        script_lines.append("# Setup C include paths for native dependencies")
+        script_lines.append("# Setup C include paths for native dependencies (skip private/sub-headers that shadow libc)")
         script_lines.append("CC_INC_DIRS=()")
         for inc in cc_include_paths:
+            if inc.endswith("/include/private") or inc.endswith("/include/openssl"):
+                continue
             script_lines.append("""if [ -d "{inc}" ]; then
     CC_INC_DIRS+=("$(pwd)/{inc}")
 elif [ -d "external/{inc}" ]; then
