@@ -24,6 +24,35 @@ cpan.install(
     lock = "//:cpan.lock.json",
 )
 cpan.override(
+    cc_deps = ["@zlib"],
+    configure_args = ["BUILD_ZLIB=0"],
+    distribution = "Compress-Raw-Zlib",
+    env = {
+        "BUILD_ZLIB": "0",
+    },
+    exclude_srcs = [
+        "zlib-src/**",
+    ],
+)
+cpan.override(
+    distribution = "Archive-Any",
+    manual_tests = ["t/type.t"],
+)
+cpan.override(
+    distribution = "Module-Build",
+    manual_tests = [
+        "t/par.t",
+        "t/ppm.t",
+        "t/xs.t",
+    ],
+)
+cpan.override(
+    distribution = "Module-Find",
+    manual_tests = [
+        "t/05-setmoduledirs.t",
+    ],
+)
+cpan.override(
     distribution = "Moose",
     patches = ["//patches:Moose-tests.patch"],
 )

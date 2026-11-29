@@ -42,6 +42,7 @@ def _cpan_dist_impl(ctx):
     dep_include_paths = []
     cc_include_paths = []
     cc_lib_paths = []
+    native_lib_links = []
     for dep in ctx.attr.deps:
         transitive_inputs.append(dep[DefaultInfo].files)
         transitive_inputs.append(dep[DefaultInfo].default_runfiles.files)
@@ -67,6 +68,25 @@ def _cpan_dist_impl(ctx):
                     cc_include_paths.append(hdr.dirname)
             for li in cc_info.linking_context.linker_inputs.to_list():
                 for lib in li.libraries:
+                    static_lib = lib.pic_static_library if lib.pic_static_library else lib.static_library
+                    canonical_name = ""
+                    if static_lib and static_lib.basename.startswith("lib") and static_lib.basename.endswith(".a"):
+                        canonical_name = static_lib.basename[:-2]
+
+                    if static_lib:
+                        native_lib_links.append('ln -sf "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}"'.format(
+                            path = static_lib.path,
+                            basename = static_lib.basename,
+                        ))
+                        if canonical_name:
+                            native_lib_links.append('cc -shared -o "$NATIVE_LIBS_DIR/{name}.so" -Wl,--whole-archive "$(pwd)/{path}" -Wl,--no-whole-archive 2>/dev/null || true'.format(
+                                path = static_lib.path,
+                                name = canonical_name,
+                            ))
+                            native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "$NATIVE_LIBS_DIR/{name}.so" "$NATIVE_LIBS_DIR/{name}.so.1"; fi'.format(
+                                name = canonical_name,
+                            ))
+
                     for lib_file in [lib.static_library, lib.pic_static_library, lib.dynamic_library, lib.interface_library]:
                         if lib_file:
                             transitive_inputs.append(depset([lib_file]))
@@ -180,9 +200,12 @@ fi""".format(inc = inc))
             "",
         ])
 
-    if cc_lib_paths:
+    if native_lib_links or cc_lib_paths:
         script_lines.append("# Setup C library paths for native dependencies")
-        script_lines.append("CC_LIB_DIRS=()")
+        script_lines.append('NATIVE_LIBS_DIR="$BUILD_DIR/_native_libs"')
+        script_lines.append('mkdir -p "$NATIVE_LIBS_DIR"')
+        script_lines.extend(native_lib_links)
+        script_lines.append('CC_LIB_DIRS=("$NATIVE_LIBS_DIR")')
         for lib_path in cc_lib_paths:
             script_lines.append("""if [ -d "{lib_path}" ]; then
     CC_LIB_DIRS+=("$(pwd)/{lib_path}")
@@ -192,8 +215,6 @@ fi""".format(lib_path = lib_path))
         script_lines.extend([
             "if [ ${#CC_LIB_DIRS[@]} -gt 0 ]; then",
             '    export LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LIBRARY_PATH:-}"',
-            '    export LD_LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LD_LIBRARY_PATH:-}"',
-            '    export DYLD_LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${DYLD_LIBRARY_PATH:-}"',
             "fi",
             "",
         ])
@@ -258,6 +279,15 @@ fi""".format(lib_path = lib_path))
         "else",
         '    echo "Error: Neither Makefile.PL nor Build.PL found in $(pwd)" >&2',
         "    exit 1",
+        "fi",
+        "",
+        'if [ -d "$BUILD_DIR/_native_libs" ]; then',
+        '    cp -L "$BUILD_DIR/_native_libs"/* "$OUT_ABS/lib/perl5/" 2>/dev/null || true',
+        '    for arch_dir in "$OUT_ABS/lib/perl5"/*-linux* "$OUT_ABS/lib/perl5"/*-thread*; do',
+        '        if [ -d "$arch_dir" ]; then',
+        '            cp -L "$BUILD_DIR/_native_libs"/* "$arch_dir/" 2>/dev/null || true',
+        "        fi",
+        "    done",
         "fi",
     ])
 

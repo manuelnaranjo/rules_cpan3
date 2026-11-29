@@ -36,6 +36,9 @@ my @manifest_candidates = (
     "$0.runfiles_manifest",
 );
 
+my @native_lib_dirs;
+my %seen_native_lib_dirs;
+
 for my $mf (@manifest_candidates) {
     next unless defined $mf && -f $mf;
     if (open my $mfh, '<', $mf) {
@@ -43,17 +46,41 @@ for my $mf (@manifest_candidates) {
             chomp $mline;
             my ($rpath, $fpath) = split ' ', $mline, 2;
             if ($rpath && $fpath && -f $fpath) {
+                if ($fpath =~ /\.(?:so(?:\.\d+)*|dylib)$/i) {
+                    my $d = dirname($fpath);
+                    push @native_lib_dirs, $d unless $seen_native_lib_dirs{$d}++;
+                }
                 if (defined $ENV{TEST_WORKSPACE} && $rpath eq "$ENV{TEST_WORKSPACE}/$test_file") {
                     $target_test = abs_path($fpath);
-                    last;
                 } elsif ($rpath =~ m{(?:^|/)\Q$test_file\E$}) {
                     $target_test //= abs_path($fpath);
                 }
             }
         }
         close $mfh;
-        last if $target_test;
+        last;
     }
+}
+
+my @runfiles_dirs = grep { defined $_ && -d $_ } (
+    $ENV{RUNFILES_DIR},
+    $ENV{TEST_SRCDIR},
+    "$0.runfiles",
+);
+require File::Find;
+for my $rf_dir (@runfiles_dirs) {
+    eval {
+        File::Find::find({
+            wanted => sub {
+                if (-f $_ && /\.(?:so(?:\.\d+)*|dylib)$/i) {
+                    my $d = dirname($_);
+                    push @native_lib_dirs, abs_path($d) unless $seen_native_lib_dirs{$d}++;
+                }
+            },
+            no_chdir => 1,
+            follow => 1,
+        }, $rf_dir);
+    };
 }
 
 if (!$target_test && $ENV{TEST_SRCDIR} && -d $ENV{TEST_SRCDIR}) {
@@ -136,6 +163,20 @@ if (@blib_dirs) {
 
 $ENV{PERL5LIB} = join(':', @abs_inc);
 $ENV{PERL_USE_UNSAFE_INC} = 1;
+
+for my $p (@blib_dirs) {
+    push @native_lib_dirs, $p unless $seen_native_lib_dirs{$p}++;
+}
+
+if (@native_lib_dirs) {
+    my $extra_ld = join(':', @native_lib_dirs);
+    $ENV{LD_LIBRARY_PATH} = defined $ENV{LD_LIBRARY_PATH} && length($ENV{LD_LIBRARY_PATH})
+        ? "$extra_ld:$ENV{LD_LIBRARY_PATH}"
+        : $extra_ld;
+    $ENV{DYLD_LIBRARY_PATH} = defined $ENV{DYLD_LIBRARY_PATH} && length($ENV{DYLD_LIBRARY_PATH})
+        ? "$extra_ld:$ENV{DYLD_LIBRARY_PATH}"
+        : $extra_ld;
+}
 
 my @extra_flags;
 if (open my $fh, '<', $target_test) {
