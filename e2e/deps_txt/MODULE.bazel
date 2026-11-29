@@ -226,6 +226,34 @@ cpan.override(
     distribution = "DateTime-Format-DateManip",
 )
 cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Mozilla-PublicSuffix",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Test-MockModule",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Test-Distribution",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Locale-CLDR",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Pod-Snippets",
+)
+cpan.override(
+    configure_deps = ["Module-Build"],
+    distribution = "Class-Factory-Util",
+)
+cpan.override(
+    configure_deps = ["Module-Build-Tiny"],
+    distribution = "Perl-Critic-Community",
+)
+cpan.override(
     distribution = "Archive-Any",
     patches = ["//patches:Archive-Any-type-test.patch"],
 )
