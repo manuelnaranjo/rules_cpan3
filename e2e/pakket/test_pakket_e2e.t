@@ -13,8 +13,9 @@ use Pakket::Helper::Versioner;
 use Pakket::Type::Meta;
 use Pakket::Type::Package;
 
-# Verify injected BCR CPAN XS dependency
+# Verify injected BCR CPAN XS dependencies
 use Compress::Raw::Zlib;
+use YAML::XS qw(Dump Load);
 
 # Test 1: Pakket::Utils::Package canonical_name
 my $name = canonical_name("perl", "Foo-Bar", "1.2.3", 1);
@@ -58,5 +59,12 @@ ok($inf_status == Z_OK, "Compress::Raw::Zlib inflate initialization succeeded");
 my $decomp = "";
 $inf_status = $inf->inflate($out, $decomp);
 is($decomp, $in, "Compress::Raw::Zlib roundtrip decompression matches input");
+
+# Test 5: Unbundled YAML::XS (linked against BCR @libyaml) roundtrip
+my $yaml_in = { name => "Pakket", version => "3.417", unbundled => [ "zlib", "libyaml" ] };
+my $yaml_str = Dump($yaml_in);
+ok(length($yaml_str) > 0, "YAML::XS Dump serialized structure");
+my $yaml_out = Load($yaml_str);
+is($yaml_out, $yaml_in, "YAML::XS Load roundtrip matches input");
 
 done_testing();

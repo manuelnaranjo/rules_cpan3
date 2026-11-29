@@ -11,6 +11,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_foreign_cc", version = "0.15.1")
 bazel_dep(name = "ape", version = "1.1.0")
 bazel_dep(name = "zlib", version = "1.3.1.bcr.5")
+bazel_dep(name = "libyaml", version = "0.2.5")
 bazel_dep(name = "bzip2", version = "1.0.8.bcr.4")
 bazel_dep(name = "libexpat", version = "2.7.1.bcr.1")
 bazel_dep(name = "zstd", version = "1.5.7.bcr.1")
@@ -78,6 +79,20 @@ cpan.override(
     },
     exclude_srcs = [
         "bzip2-src/**",
+    ],
+)
+cpan.override(
+    cc_deps = ["@libyaml"],
+    configure_args = ["LDDLFLAGS=-shared -O3 -fstack-protector-strong -Wl,-Bstatic -Wl,--whole-archive -llibyaml -Wl,--no-whole-archive -Wl,-Bdynamic"],
+    distribution = "YAML-LibYAML",
+    exclude_srcs = [
+        "LibYAML/*er.c",
+        "LibYAML/api.c",
+        "LibYAML/config.h",
+        "LibYAML/yaml*.h",
+    ],
+    test_deps = [
+        "Test-Warnings",
     ],
 )
 cpan.override(
