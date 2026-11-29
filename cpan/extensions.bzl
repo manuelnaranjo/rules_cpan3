@@ -10,6 +10,31 @@ load(
 def _cpan_impl(module_ctx):
     seen_hubs = {}
 
+    overrides = {}
+    for mod in module_ctx.modules:
+        all_tags = []
+        if hasattr(mod.tags, "override"):
+            all_tags.extend(mod.tags.override)
+        if hasattr(mod.tags, "inject"):
+            all_tags.extend(mod.tags.inject)
+
+        for tag in all_tags:
+            dist = getattr(tag, "distribution", None)
+            if not dist:
+                continue
+            hub = getattr(tag, "hub", "cpan")
+            key = (hub, dist)
+            if key not in overrides:
+                overrides[key] = {
+                    "manual_tests": [],
+                    "patch_strip": 1,
+                    "patches": [],
+                }
+            overrides[key]["patches"].extend(getattr(tag, "patches", []))
+            if hasattr(tag, "patch_strip") and tag.patch_strip:
+                overrides[key]["patch_strip"] = tag.patch_strip
+            overrides[key]["manual_tests"].extend(getattr(tag, "manual_tests", []))
+
     for mod in module_ctx.modules:
         for install in mod.tags.install:
             hub_name = install.name
@@ -43,6 +68,7 @@ def _cpan_impl(module_ctx):
             # Declare repository for each distribution in lockfile
             for dist_name, dist_info in distributions.items():
                 repo_name = all_dists[dist_name]
+                dist_override = overrides.get((hub_name, dist_name), {})
                 cpan_dist_repo(
                     name = repo_name,
                     dist_name = dist_name,
@@ -54,6 +80,9 @@ def _cpan_impl(module_ctx):
                     provides = dist_info.get("provides", []),
                     dependencies = json.encode(dist_info.get("dependencies", {})),
                     all_dists = json.encode(all_dists),
+                    manual_tests = json.encode(dist_override.get("manual_tests", dist_info.get("manual_tests", []))),
+                    patches = dist_override.get("patches", []),
+                    patch_strip = dist_override.get("patch_strip", 1),
                     hub_name = hub_name,
                 )
 
@@ -69,8 +98,34 @@ def _cpan_impl(module_ctx):
         reproducible = True,
     )
 
+override_tag = tag_class(
+    doc = "Overrides settings for a CPAN distribution (patches, manual tests, etc.).",
+    attrs = {
+        "distribution": attr.string(
+            doc = "CPAN distribution name.",
+            mandatory = True,
+        ),
+        "hub": attr.string(
+            doc = "Name of the hub repository.",
+            default = "cpan",
+        ),
+        "manual_tests": attr.string_list(
+            doc = "List of test patterns or filenames to mark manual.",
+            default = [],
+        ),
+        "patch_strip": attr.int(
+            doc = "Strip prefix level for patch application (default 1).",
+            default = 1,
+        ),
+        "patches": attr.label_list(
+            doc = "List of patch labels to apply to the distribution source.",
+            default = [],
+        ),
+    },
+)
+
 inject_tag = tag_class(
-    doc = "Legacy tag for backwards compatibility (no-op).",
+    doc = "Injects or overrides settings for a CPAN distribution (patches, manual tests, etc.).",
     attrs = {
         "distribution": attr.string(
             doc = "CPAN distribution name.",
@@ -79,6 +134,18 @@ inject_tag = tag_class(
         "hub": attr.string(
             doc = "Name of the hub repository.",
             default = "cpan",
+        ),
+        "manual_tests": attr.string_list(
+            doc = "List of test patterns or filenames to mark manual.",
+            default = [],
+        ),
+        "patch_strip": attr.int(
+            doc = "Strip prefix level for patch application (default 1).",
+            default = 1,
+        ),
+        "patches": attr.label_list(
+            doc = "List of patch labels to apply to the distribution source.",
+            default = [],
         ),
         "target": attr.label(
             doc = "Bazel target label.",
@@ -111,5 +178,6 @@ cpan = module_extension(
     tag_classes = {
         "inject": inject_tag,
         "install": install_tag,
+        "override": override_tag,
     },
 )
