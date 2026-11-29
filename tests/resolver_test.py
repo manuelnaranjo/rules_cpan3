@@ -17,6 +17,9 @@ from cpan.tools.resolver.resolver import (
     MetaCPANClient,
     Requirement,
     ResolvedDistribution,
+    is_trial_release,
+    release_sort_key,
+    select_best_release,
 )
 
 SAMPLE_02PACKAGES = b"""File:         02packages.details.txt
@@ -306,6 +309,111 @@ class ResolverUnitTest(unittest.TestCase):
             for phase in ("build", "configure", "runtime", "test"):
                 self.assertIn(phase, deps)
                 self.assertIsInstance(deps[phase], list)
+
+    def test_trial_release_detection(self) -> None:
+        # Developer maturity
+        self.assertTrue(is_trial_release({"maturity": "developer"}))
+        self.assertFalse(is_trial_release({"maturity": "released"}))
+
+        # URL with -TRIAL
+        self.assertTrue(
+            is_trial_release(
+                {
+                    "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL1.tar.gz"
+                }
+            )
+        )
+        self.assertFalse(
+            is_trial_release(
+                {
+                    "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54.tar.gz"
+                }
+            )
+        )
+
+        # Version with _ or -TRIAL
+        self.assertTrue(is_trial_release({"version": "1.02_01"}))
+        self.assertTrue(is_trial_release({"version": "0.54-TRIAL2"}))
+        self.assertFalse(is_trial_release({"version": "0.54"}))
+
+        # Name / archive with -TRIAL
+        self.assertTrue(is_trial_release({"name": "Foo-Bar-1.0-TRIAL"}))
+        self.assertTrue(is_trial_release({"archive": "Foo-Bar-1.0-TRIAL.tar.gz"}))
+
+    def test_select_best_release_prefers_stable(self) -> None:
+        candidates = [
+            {
+                "distribution": "Math-Prime-Util-GMP",
+                "version": "0.54",
+                "name": "Math-Prime-Util-GMP-0.54-TRIAL1",
+                "maturity": "developer",
+                "status": "backpan",
+                "authorized": True,
+                "date": "2026-07-13T09:19:30",
+                "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL1.tar.gz",
+            },
+            {
+                "distribution": "Math-Prime-Util-GMP",
+                "version": "0.54",
+                "name": "Math-Prime-Util-GMP-0.54-TRIAL3",
+                "maturity": "developer",
+                "status": "backpan",
+                "authorized": True,
+                "date": "2026-08-07T08:39:02",
+                "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL3.tar.gz",
+            },
+            {
+                "distribution": "Math-Prime-Util-GMP",
+                "version": "0.54",
+                "name": "Math-Prime-Util-GMP-0.54",
+                "maturity": "released",
+                "status": "latest",
+                "authorized": True,
+                "date": "2026-08-08T01:35:53",
+                "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54.tar.gz",
+            },
+        ]
+
+        best = select_best_release(candidates, requested_version="0.54")
+        self.assertIsNotNone(best)
+        self.assertEqual(best["name"], "Math-Prime-Util-GMP-0.54")
+        self.assertEqual(best["maturity"], "released")
+        self.assertEqual(
+            best["download_url"],
+            "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54.tar.gz",
+        )
+
+    def test_select_best_release_explicit_trial_requested(self) -> None:
+        candidates = [
+            {
+                "distribution": "Math-Prime-Util-GMP",
+                "version": "0.54",
+                "name": "Math-Prime-Util-GMP-0.54",
+                "maturity": "released",
+                "status": "latest",
+                "authorized": True,
+                "date": "2026-08-08T01:35:53",
+                "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54.tar.gz",
+            },
+            {
+                "distribution": "Math-Prime-Util-GMP",
+                "version": "0.54",
+                "name": "Math-Prime-Util-GMP-0.54-TRIAL1",
+                "maturity": "developer",
+                "status": "backpan",
+                "authorized": True,
+                "date": "2026-07-13T09:19:30",
+                "download_url": "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL1.tar.gz",
+            },
+        ]
+
+        best = select_best_release(candidates, requested_version="0.54-TRIAL1")
+        self.assertIsNotNone(best)
+        self.assertEqual(best["name"], "Math-Prime-Util-GMP-0.54-TRIAL1")
+        self.assertEqual(
+            best["download_url"],
+            "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL1.tar.gz",
+        )
 
 
 if __name__ == "__main__":

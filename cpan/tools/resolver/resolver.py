@@ -188,8 +188,16 @@ class CPANIndex:
                 if dist_name == "perl" or "perl-5." in path:
                     self.core_packages.add(pkg)
                 else:
-                    self.dist_to_path[dist_name] = path
-                    self.dist_to_version[dist_name] = dist_ver
+                    existing_path = self.dist_to_path.get(dist_name)
+                    should_record = True
+                    if existing_path:
+                        existing_is_trial = "-TRIAL" in existing_path.upper()
+                        new_is_trial = "-TRIAL" in path.upper()
+                        if not existing_is_trial and new_is_trial:
+                            should_record = False
+                    if should_record:
+                        self.dist_to_path[dist_name] = path
+                        self.dist_to_version[dist_name] = dist_ver
                     self.dist_to_packages.setdefault(dist_name, set()).add(pkg)
 
         logger.info(
@@ -234,6 +242,100 @@ class CPANIndex:
         return False
 
 
+def is_trial_release(meta: Dict[str, Any]) -> bool:
+    """Checks whether release metadata represents a developer or trial release."""
+    maturity = meta.get("maturity", "")
+    if maturity == "developer":
+        return True
+
+    download_url = str(meta.get("download_url") or "")
+    if "-TRIAL" in download_url.upper():
+        return True
+
+    version = str(meta.get("version") or "")
+    if "-TRIAL" in version.upper():
+        return True
+    if re.search(r"_\d", version):
+        return True
+
+    archive = str(meta.get("archive") or "")
+    if "-TRIAL" in archive.upper():
+        return True
+
+    name = str(meta.get("name") or "")
+    if "-TRIAL" in name.upper():
+        return True
+
+    return False
+
+
+def release_sort_key(
+    meta: Dict[str, Any], requested_version: Optional[str] = None
+) -> Tuple[int, int, int, int, str, str]:
+    """Generates a sort key to deterministically select the best release candidate.
+
+    Higher values are preferred:
+    1. Exact version / archive match for explicitly requested trial versions.
+    2. Stable (non-trial) releases, unless a trial release was explicitly requested.
+    3. Status priority ('latest' > 'cpan' > 'backpan').
+    4. Authorized releases (PAUSE permissions) over unauthorized.
+    5. Release timestamp / date descending.
+    6. Download URL as a deterministic tie-breaker.
+    """
+    is_trial = is_trial_release(meta)
+
+    clean_req = requested_version.lstrip("v") if requested_version else None
+    req_trial = bool(
+        clean_req
+        and ("-TRIAL" in clean_req.upper() or re.search(r"_\d", clean_req))
+    )
+
+    exact_match_score = 0
+    if clean_req:
+        cand_version = str(meta.get("version") or "")
+        cand_name = str(meta.get("name") or "")
+        cand_archive = str(meta.get("archive") or "")
+        download_url = str(meta.get("download_url") or "")
+        if (
+            cand_version == clean_req
+            or cand_name.endswith(f"-{clean_req}")
+            or f"-{clean_req}." in cand_archive
+            or f"-{clean_req}." in download_url
+        ):
+            exact_match_score = 1
+
+    if req_trial:
+        # If user explicitly asked for a trial version, prioritize the exact trial match
+        trial_score = exact_match_score
+    else:
+        # Normal request: strictly prefer stable/non-trial
+        trial_score = 0 if is_trial else 1
+
+    status = meta.get("status", "")
+    status_priority = {
+        "latest": 3,
+        "cpan": 2,
+        "backpan": 1,
+    }
+    status_score = status_priority.get(status, 0)
+    authorized_score = 1 if meta.get("authorized") else 0
+    date_str = str(meta.get("date") or "")
+    download_url = str(meta.get("download_url") or "")
+
+    return (trial_score, exact_match_score, status_score, authorized_score, date_str, download_url)
+
+
+def select_best_release(
+    candidates: List[Dict[str, Any]], requested_version: Optional[str] = None
+) -> Optional[Dict[str, Any]]:
+    """Selects the best release candidate using deterministic release criteria."""
+    if not candidates:
+        return None
+    return max(
+        candidates, key=lambda c: release_sort_key(c, requested_version=requested_version)
+    )
+
+
 class MetaCPANClient:
     """Client for MetaCPAN bulk query APIs."""
 
@@ -267,7 +369,14 @@ class MetaCPANClient:
                     "dependency",
                     "provides",
                     "main_module",
+                    "date",
+                    "maturity",
+                    "status",
+                    "authorized",
+                    "archive",
+                    "name",
                 ],
+                "sort": [{"date": {"order": "desc"}}],
                 "size": len(chunk) * 2,
             }
 
@@ -285,11 +394,16 @@ class MetaCPANClient:
                 with urllib.request.urlopen(req, timeout=30) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                     hits = data.get("hits", {}).get("hits", [])
+                    hits_by_dist: Dict[str, List[Dict[str, Any]]] = {}
                     for hit in hits:
                         source = hit.get("_source", {})
                         dist = source.get("distribution")
                         if dist:
-                            results[dist] = source
+                            hits_by_dist.setdefault(dist, []).append(source)
+                    for dist, candidates in hits_by_dist.items():
+                        best = select_best_release(candidates)
+                        if best:
+                            results[dist] = best
             except urllib.error.URLError as err:
                 logger.warning("Bulk query failed for chunk %s: %s", chunk, err)
 
@@ -298,13 +412,22 @@ class MetaCPANClient:
     def fetch_release_exact(self, dist_name: str, version: str) -> Optional[Dict[str, Any]]:
         """Fetches release info for a specific distribution version."""
         clean_version = version.lstrip("v")
+        should_clauses: List[Dict[str, Any]] = [
+            {"term": {"version": clean_version}},
+            {"term": {"name": f"{dist_name}-{clean_version}"}},
+        ]
+        base_version = re.sub(r"-TRIAL\d*$", "", clean_version, flags=re.I)
+        if base_version != clean_version:
+            should_clauses.append({"term": {"version": base_version}})
+
         query = {
             "query": {
                 "bool": {
                     "must": [
                         {"term": {"distribution": dist_name}},
-                        {"term": {"version": clean_version}},
-                    ]
+                    ],
+                    "should": should_clauses,
+                    "minimum_should_match": 1,
                 }
             },
             "_source": [
@@ -314,8 +437,15 @@ class MetaCPANClient:
                 "checksum_sha256",
                 "dependency",
                 "provides",
+                "date",
+                "maturity",
+                "status",
+                "authorized",
+                "archive",
+                "name",
             ],
-            "size": 1,
+            "sort": [{"date": {"order": "desc"}}],
+            "size": 50,
         }
 
         url = f"{self.api_url}/release/_search"
@@ -332,8 +462,8 @@ class MetaCPANClient:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 hits = data.get("hits", {}).get("hits", [])
-                if hits:
-                    return hits[0].get("_source")
+                candidates = [h.get("_source", {}) for h in hits if h.get("_source")]
+                return select_best_release(candidates, requested_version=version)
         except urllib.error.URLError as err:
             logger.warning("Query for %s %s failed: %s", dist_name, version, err)
 
