@@ -1,0 +1,11 @@
+--- a/t/lib/MBTest.pm
++++ b/t/lib/MBTest.pm
+@@ -234,7 +234,7 @@
+   local $SIG{__WARN__} = sub {};
+
+   blib_load('Module::Build');
+-  my $mb = Module::Build->current;
++  my $mb = eval { Module::Build->current } || Module::Build->new( dist_name => 'MBTest', dist_version => '0.01', quiet => 1 );
+   $mb->verbose( 0 );
+
+   my $have_c_compiler;
