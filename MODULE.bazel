@@ -75,7 +75,14 @@ bazel_dep(name = "ape", version = "1.1.0")
 cpan = use_extension("//cpan:extensions.bzl", "cpan")
 cpan.override(
     cc_deps = ["@zlib"],
+    configure_args = ["BUILD_ZLIB=0"],
     distribution = "Compress-Raw-Zlib",
+    env = {
+        "BUILD_ZLIB": "0",
+    },
+    exclude_srcs = [
+        "zlib-src/**",
+    ],
 )
 cpan.install(
     name = "cpan",

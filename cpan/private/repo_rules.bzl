@@ -238,8 +238,11 @@ cpan_dist(
         "WORKSPACE.bazel",
         "WORKSPACE",
         "MODULE.bazel",
-    ], allow_empty = True),
+    ] + {exclude_srcs}, allow_empty = True),
     deps = {build_deps},
+    configure_args = {configure_args},
+    env = {env},
+    exclude_srcs = {exclude_srcs},
 )
 
 # 2. Wrapped install directory into perl_library
@@ -265,7 +268,7 @@ perl_library(
         "WORKSPACE.bazel",
         "WORKSPACE",
         "MODULE.bazel",
-    ], allow_empty = True),
+    ] + {exclude_srcs}, allow_empty = True),
     includes = {test_includes},
     deps = [":{dist_name}"],
 )
@@ -286,6 +289,9 @@ test_suite(
         test_blocks = "\n\n".join(test_blocks),
         suite_tags = suite_tags,
         tests_joined = ", ".join(test_target_names),
+        exclude_srcs = json.encode(list(ctx.attr.exclude_srcs)),
+        configure_args = json.encode(list(ctx.attr.configure_args)),
+        env = json.encode(dict(ctx.attr.env)),
     )
 
     ctx.file("BUILD.bazel", build_content)
@@ -302,6 +308,10 @@ cpan_dist_repo = repository_rule(
             doc = "List of native C/C++ dependencies to pass to cpan_dist and runtime data.",
             default = [],
         ),
+        "configure_args": attr.string_list(
+            doc = "Command-line arguments passed to Makefile.PL or Build.PL.",
+            default = [],
+        ),
         "dependencies": attr.string(
             doc = "JSON-encoded dependencies dictionary from lockfile.",
             default = "{}",
@@ -309,6 +319,14 @@ cpan_dist_repo = repository_rule(
         "dist_name": attr.string(
             doc = "CPAN distribution name.",
             mandatory = True,
+        ),
+        "env": attr.string_dict(
+            doc = "Environment variables exported during build/configure phase.",
+            default = {},
+        ),
+        "exclude_srcs": attr.string_list(
+            doc = "Patterns or files to exclude from distribution sources.",
+            default = [],
         ),
         "hub_name": attr.string(
             doc = "CPAN hub name.",

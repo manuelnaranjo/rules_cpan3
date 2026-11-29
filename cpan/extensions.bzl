@@ -28,7 +28,10 @@ def _cpan_impl(module_ctx):
                 overrides[key] = {
                     "build_deps": [],
                     "cc_deps": [],
+                    "configure_args": [],
                     "configure_deps": [],
+                    "env": {},
+                    "exclude_srcs": [],
                     "manual_tests": [],
                     "patch_strip": 1,
                     "patches": [],
@@ -44,6 +47,20 @@ def _cpan_impl(module_ctx):
                 overrides[key]["cc_deps"].extend(getattr(tag, "cc_deps", []))
             if hasattr(tag, "native_deps"):
                 overrides[key]["cc_deps"].extend(getattr(tag, "native_deps", []))
+
+            if hasattr(tag, "configure_args"):
+                for arg in getattr(tag, "configure_args", []):
+                    if arg not in overrides[key]["configure_args"]:
+                        overrides[key]["configure_args"].append(arg)
+
+            if hasattr(tag, "exclude_srcs"):
+                for pat in getattr(tag, "exclude_srcs", []):
+                    if pat not in overrides[key]["exclude_srcs"]:
+                        overrides[key]["exclude_srcs"].append(pat)
+
+            if hasattr(tag, "env"):
+                for k, v in getattr(tag, "env", {}).items():
+                    overrides[key]["env"][k] = v
 
             for phase in ["configure", "build", "runtime", "test"]:
                 attr_name = phase + "_deps"
@@ -126,6 +143,9 @@ def _cpan_impl(module_ctx):
                     patches = dist_override.get("patches", []),
                     patch_strip = dist_override.get("patch_strip", 1),
                     cc_deps = dist_override.get("cc_deps", []),
+                    configure_args = dist_override.get("configure_args", []),
+                    env = dist_override.get("env", {}),
+                    exclude_srcs = dist_override.get("exclude_srcs", []),
                     hub_name = hub_name,
                 )
 
@@ -152,6 +172,10 @@ override_tag = tag_class(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
             default = [],
         ),
+        "configure_args": attr.string_list(
+            doc = "List of command-line arguments to pass to Makefile.PL or Build.PL.",
+            default = [],
+        ),
         "configure_deps": attr.string_list(
             doc = "List of configure dependencies (distributions or target labels) to inject.",
             default = [],
@@ -167,6 +191,14 @@ override_tag = tag_class(
         "distribution": attr.string(
             doc = "CPAN distribution name.",
             mandatory = True,
+        ),
+        "env": attr.string_dict(
+            doc = "Dictionary of build and configure environment variables.",
+            default = {},
+        ),
+        "exclude_srcs": attr.string_list(
+            doc = "List of glob patterns or file paths to exclude from distribution sources.",
+            default = [],
         ),
         "hub": attr.string(
             doc = "Name of the hub repository.",
@@ -214,6 +246,10 @@ inject_tag = tag_class(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
             default = [],
         ),
+        "configure_args": attr.string_list(
+            doc = "List of command-line arguments to pass to Makefile.PL or Build.PL.",
+            default = [],
+        ),
         "configure_deps": attr.string_list(
             doc = "List of configure dependencies (distributions or target labels) to inject.",
             default = [],
@@ -229,6 +265,14 @@ inject_tag = tag_class(
         "distribution": attr.string(
             doc = "CPAN distribution name.",
             mandatory = False,
+        ),
+        "env": attr.string_dict(
+            doc = "Dictionary of build and configure environment variables.",
+            default = {},
+        ),
+        "exclude_srcs": attr.string_list(
+            doc = "List of glob patterns or file paths to exclude from distribution sources.",
+            default = [],
         ),
         "hub": attr.string(
             doc = "Name of the hub repository.",

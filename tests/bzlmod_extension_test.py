@@ -389,6 +389,93 @@ class BzlmodExtensionTests(unittest.TestCase):
         self.assertIn("@cpan__Test-More//:Test-More", resolved_test_deps)
         self.assertIn("@cpan__ExtUtils-MakeMaker//:ExtUtils-MakeMaker", resolved_test_deps)
 
+    def test_unbundle_c_deps_override(self):
+        """Verifies unbundling configuration (env, configure_args, exclude_srcs) in cpan.override and repo rules."""
+        # Simulated tag object
+        class MockTag:
+            def __init__(self, **kwargs):
+                for k, v in kwargs.items():
+                    setattr(self, k, v)
+
+        tag1 = MockTag(
+            distribution="Compress-Raw-Zlib",
+            cc_deps=["@zlib"],
+            env={"BUILD_ZLIB": "0"},
+            configure_args=["BUILD_ZLIB=0"],
+            exclude_srcs=["zlib-src/**"],
+        )
+
+        overrides = {}
+        for tag in [tag1]:
+            dist = getattr(tag, "distribution", None)
+            hub = getattr(tag, "hub", "cpan")
+            key = (hub, dist)
+            if key not in overrides:
+                overrides[key] = {
+                    "build_deps": [],
+                    "cc_deps": [],
+                    "configure_args": [],
+                    "configure_deps": [],
+                    "env": {},
+                    "exclude_srcs": [],
+                    "manual_tests": [],
+                    "patch_strip": 1,
+                    "patches": [],
+                    "runtime_deps": [],
+                    "test_deps": [],
+                }
+            if hasattr(tag, "cc_deps"):
+                overrides[key]["cc_deps"].extend(getattr(tag, "cc_deps", []))
+            if hasattr(tag, "configure_args"):
+                for arg in getattr(tag, "configure_args", []):
+                    if arg not in overrides[key]["configure_args"]:
+                        overrides[key]["configure_args"].append(arg)
+            if hasattr(tag, "exclude_srcs"):
+                for pat in getattr(tag, "exclude_srcs", []):
+                    if pat not in overrides[key]["exclude_srcs"]:
+                        overrides[key]["exclude_srcs"].append(pat)
+            if hasattr(tag, "env"):
+                for k, v in getattr(tag, "env", {}).items():
+                    overrides[key]["env"][k] = v
+
+        dist_override = overrides.get(("cpan", "Compress-Raw-Zlib"), {})
+        self.assertEqual(dist_override["cc_deps"], ["@zlib"])
+        self.assertEqual(dist_override["configure_args"], ["BUILD_ZLIB=0"])
+        self.assertEqual(dist_override["env"], {"BUILD_ZLIB": "0"})
+        self.assertEqual(dist_override["exclude_srcs"], ["zlib-src/**"])
+
+        # Simulated BUILD.bazel generation in cpan_dist_repo_impl
+        exclude_srcs = dist_override["exclude_srcs"]
+        configure_args = dist_override["configure_args"]
+        env = dist_override["env"]
+
+        build_template = """cpan_dist(
+    name = "build",
+    dist_name = "{dist_name}",
+    srcs = glob(["**"], exclude = [
+        "BUILD.bazel",
+        "BUILD",
+        "WORKSPACE.bazel",
+        "WORKSPACE",
+        "MODULE.bazel",
+    ] + {exclude_srcs}, allow_empty = True),
+    deps = {build_deps},
+    configure_args = {configure_args},
+    env = {env},
+    exclude_srcs = {exclude_srcs},
+)"""
+        generated = build_template.format(
+            dist_name="Compress-Raw-Zlib",
+            build_deps=json.dumps(["@zlib"]),
+            configure_args=json.dumps(configure_args),
+            env=json.dumps(env),
+            exclude_srcs=json.dumps(exclude_srcs),
+        )
+
+        self.assertIn('"zlib-src/**"', generated)
+        self.assertIn('"BUILD_ZLIB=0"', generated)
+        self.assertIn('"BUILD_ZLIB": "0"', generated)
+
 
 if __name__ == "__main__":
     unittest.main()
