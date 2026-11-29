@@ -814,6 +814,17 @@ class CPANResolver:
                                     deduced.append(mod_name)
                         if deduced:
                             dist.provides = sorted(set(deduced))
+                    if member_names and any(
+                        m == "Build.PL" or m.endswith("/Build.PL") for m in member_names
+                    ):
+                        existing_build_tools = set(
+                            dist.dependencies.get("configure", [])
+                            + dist.dependencies.get("build", [])
+                        )
+                        if not ({"Module-Build", "Module-Build-Tiny"} & existing_build_tools):
+                            if "Module-Build" in resolved and dist.name != "Module-Build":
+                                dist.dependencies["build"].append("Module-Build")
+                                dist.dependencies["build"].sort()
                 except Exception as err:
                     logger.warning("Error inspecting archive for %s: %s", dist.name, err)
 
