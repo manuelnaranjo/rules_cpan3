@@ -262,7 +262,9 @@
     },
     "Algorithm-NaiveBayes": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -320,7 +322,9 @@
     },
     "Alien-Build": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [
           "File-Which"
         ],
@@ -1145,6 +1149,7 @@
     "Apache-Session": {
       "dependencies": {
         "build": [
+          "Module-Build",
           "Test-Deep",
           "Test-Exception"
         ],
@@ -1824,7 +1829,9 @@
     },
     "Authen-Simple-PAM": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Authen-PAM",
@@ -2724,7 +2731,9 @@
     },
     "Class-Accessor-Chained": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Class-Accessor"
@@ -2866,7 +2875,9 @@
     },
     "Class-Factory-Util": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -3123,7 +3134,9 @@
     },
     "Class-Std-Fast": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Class-Std"
@@ -6807,7 +6820,9 @@
     },
     "Data-Walk": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -7841,7 +7856,9 @@
     },
     "DateTime-Format-DateManip": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Date-Manip",
@@ -8224,7 +8241,9 @@
     },
     "DateTime-Set": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "DateTime",
@@ -10361,7 +10380,9 @@
     },
     "Encode-Detect": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Module-Build"
@@ -10699,7 +10720,9 @@
     },
     "ExtUtils-CppGuess": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Capture-Tiny"
@@ -11272,7 +11295,9 @@
     },
     "File-MMagic": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -11409,7 +11434,9 @@
     },
     "File-Share": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "File-ShareDir",
@@ -11559,7 +11586,9 @@
     },
     "File-Type": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -14450,7 +14479,9 @@
     },
     "HOP-Stream": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -15758,7 +15789,9 @@
     },
     "IO-Prompt": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "TermReadKey",
@@ -17496,7 +17529,9 @@
     },
     "Lingua-Stem": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Lingua-PT-Stemmer",
@@ -20252,7 +20287,9 @@
     },
     "Module-Build-Tiny": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [
           "ExtUtils-Config",
           "ExtUtils-Helpers",
@@ -24271,7 +24308,9 @@
     },
     "Object-InsideOut": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Exception-Class"
@@ -24769,7 +24808,9 @@
     },
     "PPIx-QuoteLike": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "PPI",
@@ -25249,7 +25290,9 @@
     },
     "Parse-RecDescent": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -55373,6 +55416,7 @@
     "Perl-Critic-Policy-Variables-ProhibitUnusedVarsStricter": {
       "dependencies": {
         "build": [
+          "Module-Build",
           "PPI",
           "Perl-Critic"
         ],
@@ -56526,7 +56570,9 @@
     },
     "Pod-Snippets": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Pod-Parser"
@@ -57778,7 +57824,9 @@
     },
     "SUPER": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Sub-Identify"
@@ -58539,7 +58587,9 @@
     },
     "Snowball-Norwegian": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -58554,7 +58604,9 @@
     },
     "Snowball-Swedish": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -59089,7 +59141,9 @@
     },
     "Statistics-Test-WilcoxonRankSum": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "Carp-Assert",
@@ -59989,6 +60043,7 @@
     "Term-Bash-Completion-Generator": {
       "dependencies": {
         "build": [
+          "Module-Build",
           "Test-Block",
           "Test-Exception",
           "Test-NoWarnings",
@@ -60674,7 +60729,9 @@
     },
     "Test-Distribution": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "File-Find-Rule",
@@ -62265,7 +62322,9 @@
     },
     "Test-XML": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [
           "XML-Parser",
@@ -62925,7 +62984,9 @@
     },
     "Text-Reform": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -63368,7 +63429,9 @@
     },
     "Tie-IxHash": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
@@ -64763,7 +64826,9 @@
     },
     "XML-Entities": {
       "dependencies": {
-        "build": [],
+        "build": [
+          "Module-Build"
+        ],
         "configure": [],
         "runtime": [],
         "test": []
