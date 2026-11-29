@@ -47,6 +47,7 @@ common:rbe --remote_timeout=3600
 common:rbe --remote_upload_local_results=true
 common:rbe --jobs=50
 common:rbe --ui_event_filters=-info,-stdout,-stderr,-error,-fail
+common:verbose --ui_event_filters=+info,+stdout,+stderr,+error,+fail
 test:rbe --test_output=summary
 
 # Load any settings specific to the current user.
