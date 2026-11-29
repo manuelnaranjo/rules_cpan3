@@ -85,32 +85,15 @@ def _find_test_files(ctx):
                 test_files.append(rel)
     return test_files
 
-def _dir_has_pm(dir_path):
-    dirs_to_visit = [dir_path]
-    for _ in range(100):
-        if not dirs_to_visit:
-            break
-        curr = dirs_to_visit.pop(0)
-        for child in curr.readdir():
-            if child.is_dir:
-                dirs_to_visit.append(child)
-            elif child.basename.endswith(".pm"):
-                return True
-    return False
-
 def _find_test_includes(ctx):
     t_path = ctx.path("t")
     if not t_path.exists:
         return []
     include_dirs = ["t"]
-    t_lib = ctx.path("t/lib")
-    if t_lib.exists:
-        include_dirs.append("t/lib")
-    for child in t_path.readdir():
-        if child.is_dir:
-            rel = "t/" + child.basename
-            if rel not in include_dirs and _dir_has_pm(child):
-                include_dirs.append(rel)
+    for subdir in ["lib", "inc"]:
+        candidate = ctx.path("t/" + subdir)
+        if candidate.exists:
+            include_dirs.append("t/" + subdir)
     return include_dirs
 
 def _cpan_dist_repo_impl(ctx):
