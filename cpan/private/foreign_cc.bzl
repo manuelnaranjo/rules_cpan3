@@ -174,6 +174,11 @@ def _cpan_dist_impl(ctx):
         "# Force Alien::Build to use system libraries and disable Alien::Build::Plugin::Download::*",
         "export ALIEN_INSTALL_TYPE=system",
         "",
+        "# Allow inc::Module::Install and local config files in @INC (Perl 5.26+ compatibility)",
+        "export PERL_USE_UNSAFE_INC=1",
+        "export PERL_AUTOINSTALL=--skipdeps",
+        "export PERL_MM_USE_DEFAULT=1",
+        "",
         "# Setup PERL5LIB for dependent CPAN modules",
         "PERL5LIB_DIRS=()",
     ])
