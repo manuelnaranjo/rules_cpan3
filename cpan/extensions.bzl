@@ -26,14 +26,36 @@ def _cpan_impl(module_ctx):
             key = (hub, dist)
             if key not in overrides:
                 overrides[key] = {
+                    "build_deps": [],
+                    "configure_deps": [],
                     "manual_tests": [],
                     "patch_strip": 1,
                     "patches": [],
+                    "runtime_deps": [],
+                    "test_deps": [],
                 }
             overrides[key]["patches"].extend(getattr(tag, "patches", []))
             if hasattr(tag, "patch_strip") and tag.patch_strip:
                 overrides[key]["patch_strip"] = tag.patch_strip
             overrides[key]["manual_tests"].extend(getattr(tag, "manual_tests", []))
+
+            for phase in ["configure", "build", "runtime", "test"]:
+                attr_name = phase + "_deps"
+                if hasattr(tag, attr_name):
+                    overrides[key][attr_name].extend(getattr(tag, attr_name, []))
+
+            if hasattr(tag, "deps"):
+                overrides[key]["runtime_deps"].extend(getattr(tag, "deps", []))
+
+            if hasattr(tag, "dependencies"):
+                dep_dict = getattr(tag, "dependencies", {})
+                for phase, deps in dep_dict.items():
+                    target_phase = phase if phase.endswith("_deps") else phase + "_deps"
+                    if target_phase in overrides[key]:
+                        overrides[key][target_phase].extend(deps)
+
+            if hasattr(tag, "target") and tag.target:
+                overrides[key]["runtime_deps"].append(str(tag.target))
 
     for mod in module_ctx.modules:
         for install in mod.tags.install:
@@ -69,6 +91,17 @@ def _cpan_impl(module_ctx):
             for dist_name, dist_info in distributions.items():
                 repo_name = all_dists[dist_name]
                 dist_override = overrides.get((hub_name, dist_name), {})
+
+                base_deps = dist_info.get("dependencies", {})
+                merged_deps = {}
+                for phase in ["configure", "build", "runtime", "test"]:
+                    phase_deps = list(base_deps.get(phase, []))
+                    extra_deps = dist_override.get(phase + "_deps", [])
+                    for d in extra_deps:
+                        if d not in phase_deps:
+                            phase_deps.append(d)
+                    merged_deps[phase] = phase_deps
+
                 cpan_dist_repo(
                     name = repo_name,
                     dist_name = dist_name,
@@ -78,7 +111,7 @@ def _cpan_impl(module_ctx):
                     strip_prefix = dist_info.get("strip_prefix", ""),
                     is_xs = dist_info.get("is_xs", False),
                     provides = dist_info.get("provides", []),
-                    dependencies = json.encode(dist_info.get("dependencies", {})),
+                    dependencies = json.encode(merged_deps),
                     all_dists = json.encode(all_dists),
                     manual_tests = json.encode(dist_override.get("manual_tests", dist_info.get("manual_tests", []))),
                     patches = dist_override.get("patches", []),
@@ -99,8 +132,24 @@ def _cpan_impl(module_ctx):
     )
 
 override_tag = tag_class(
-    doc = "Overrides settings for a CPAN distribution (patches, manual tests, etc.).",
+    doc = "Overrides settings for a CPAN distribution (patches, manual tests, dependencies, etc.).",
     attrs = {
+        "build_deps": attr.string_list(
+            doc = "List of build dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "configure_deps": attr.string_list(
+            doc = "List of configure dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "dependencies": attr.string_list_dict(
+            doc = "Dictionary mapping lifecycle phase ('configure', 'build', 'runtime', 'test') to dependency lists.",
+            default = {},
+        ),
+        "deps": attr.string_list(
+            doc = "List of runtime dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
         "distribution": attr.string(
             doc = "CPAN distribution name.",
             mandatory = True,
@@ -121,12 +170,40 @@ override_tag = tag_class(
             doc = "List of patch labels to apply to the distribution source.",
             default = [],
         ),
+        "runtime_deps": attr.string_list(
+            doc = "List of runtime dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "target": attr.label(
+            doc = "Bazel target label to inject as runtime dependency.",
+            mandatory = False,
+        ),
+        "test_deps": attr.string_list(
+            doc = "List of test dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
     },
 )
 
 inject_tag = tag_class(
-    doc = "Injects or overrides settings for a CPAN distribution (patches, manual tests, etc.).",
+    doc = "Injects or overrides settings for a CPAN distribution (patches, manual tests, dependencies, etc.).",
     attrs = {
+        "build_deps": attr.string_list(
+            doc = "List of build dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "configure_deps": attr.string_list(
+            doc = "List of configure dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "dependencies": attr.string_list_dict(
+            doc = "Dictionary mapping lifecycle phase ('configure', 'build', 'runtime', 'test') to dependency lists.",
+            default = {},
+        ),
+        "deps": attr.string_list(
+            doc = "List of runtime dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
         "distribution": attr.string(
             doc = "CPAN distribution name.",
             mandatory = False,
@@ -147,9 +224,17 @@ inject_tag = tag_class(
             doc = "List of patch labels to apply to the distribution source.",
             default = [],
         ),
+        "runtime_deps": attr.string_list(
+            doc = "List of runtime dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
         "target": attr.label(
-            doc = "Bazel target label.",
+            doc = "Bazel target label to inject as runtime dependency.",
             mandatory = False,
+        ),
+        "test_deps": attr.string_list(
+            doc = "List of test dependencies (distributions or target labels) to inject.",
+            default = [],
         ),
     },
 )

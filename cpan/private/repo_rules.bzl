@@ -151,21 +151,30 @@ def _cpan_dist_repo_impl(ctx):
 
     resolved_build_deps = []
     for d in configure_deps + build_deps + runtime_deps:
-        if d in all_dists_map:
+        if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+            if d not in resolved_build_deps:
+                resolved_build_deps.append(d)
+        elif d in all_dists_map:
             target_label = "@" + all_dists_map[d] + "//:build"
             if target_label not in resolved_build_deps:
                 resolved_build_deps.append(target_label)
 
     resolved_runtime_deps = []
     for d in runtime_deps:
-        if d in all_dists_map:
+        if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+            if d not in resolved_runtime_deps:
+                resolved_runtime_deps.append(d)
+        elif d in all_dists_map:
             target_label = "@" + all_dists_map[d] + "//:" + d
             if target_label not in resolved_runtime_deps:
                 resolved_runtime_deps.append(target_label)
 
     resolved_test_deps = [":test_lib"]
     for d in test_deps_names + build_deps + configure_deps:
-        if d in all_dists_map:
+        if d.startswith("@") or d.startswith("//") or d.startswith(":"):
+            if d not in resolved_test_deps:
+                resolved_test_deps.append(d)
+        elif d in all_dists_map:
             target_label = "@" + all_dists_map[d] + "//:" + d
             if target_label not in resolved_test_deps:
                 resolved_test_deps.append(target_label)
