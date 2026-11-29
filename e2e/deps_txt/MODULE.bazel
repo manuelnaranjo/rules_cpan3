@@ -43,6 +43,12 @@ single_version_override(
 )
 
 single_version_override(
+    module_name = "libxml2",
+    patch_strip = 1,
+    patches = ["//bazel/patches:libxml2-xml2-config.patch"],
+)
+
+single_version_override(
     module_name = "linux-pam",
     patch_strip = 1,
     patches = ["//bazel/patches:linux-pam-disable-close-range.patch"],
@@ -146,10 +152,12 @@ cpan.override(
     env = {
         "LDFLAGS": "-Wl,--no-as-needed -lm",
     },
+    tools = ["@libxml2//:xml2-config"],
 )
 cpan.override(
     cc_deps = ["@libxml2"],
     distribution = "XML-LibXML",
+    tools = ["@libxml2//:xml2-config"],
 )
 cpan.override(
     cc_deps = ["@libexpat"],

@@ -37,6 +37,7 @@ def _cpan_impl(module_ctx):
                     "patches": [],
                     "runtime_deps": [],
                     "test_deps": [],
+                    "tools": [],
                 }
             overrides[key]["patches"].extend(getattr(tag, "patches", []))
             if hasattr(tag, "patch_strip") and tag.patch_strip:
@@ -47,6 +48,8 @@ def _cpan_impl(module_ctx):
                 overrides[key]["cc_deps"].extend([str(d) for d in getattr(tag, "cc_deps", [])])
             if hasattr(tag, "native_deps"):
                 overrides[key]["cc_deps"].extend([str(d) for d in getattr(tag, "native_deps", [])])
+            if hasattr(tag, "tools"):
+                overrides[key]["tools"].extend([str(d) for d in getattr(tag, "tools", [])])
 
             if hasattr(tag, "configure_args"):
                 for arg in getattr(tag, "configure_args", []):
@@ -143,6 +146,7 @@ def _cpan_impl(module_ctx):
                     patches = dist_override.get("patches", []),
                     patch_strip = dist_override.get("patch_strip", 1),
                     cc_deps = dist_override.get("cc_deps", []),
+                    tools = dist_override.get("tools", []),
                     configure_args = dist_override.get("configure_args", []),
                     env = dist_override.get("env", {}),
                     exclude_srcs = dist_override.get("exclude_srcs", []),
@@ -170,6 +174,10 @@ override_tag = tag_class(
         ),
         "cc_deps": attr.label_list(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
+            default = [],
+        ),
+        "tools": attr.label_list(
+            doc = "List of executable tool targets to inject into PATH during build.",
             default = [],
         ),
         "configure_args": attr.string_list(
@@ -244,6 +252,10 @@ inject_tag = tag_class(
         ),
         "cc_deps": attr.label_list(
             doc = "List of native C/C++ target labels to inject for building and runtime data.",
+            default = [],
+        ),
+        "tools": attr.label_list(
+            doc = "List of executable tool targets to inject into PATH during build.",
             default = [],
         ),
         "configure_args": attr.string_list(

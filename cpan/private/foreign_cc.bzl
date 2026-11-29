@@ -162,6 +162,13 @@ def _cpan_dist_impl(ctx):
         "fi",
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl"'.format(perl = perl_interpreter.path),
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl5"'.format(perl = perl_interpreter.path),
+    ])
+    for tool in ctx.files.tools:
+        script_lines.append('ln -sf "$(pwd)/{path}" "$TOOLS_DIR/{name}"'.format(
+            path = tool.path,
+            name = tool.basename,
+        ))
+    script_lines.extend([
         'export PATH="$TOOLS_DIR:$PATH"',
         "",
         "# Force Alien::Build to use system libraries and disable Alien::Build::Plugin::Download::*",
@@ -296,7 +303,7 @@ fi""".format(lib_path = lib_path))
 
     ctx.actions.run_shell(
         outputs = [out_dir],
-        inputs = depset(transitive = transitive_inputs),
+        inputs = depset(direct = ctx.files.tools, transitive = transitive_inputs),
         command = "\n".join(script_lines),
         mnemonic = "CpanDistBuild",
         progress_message = "Building CPAN distribution %{label}",
@@ -356,6 +363,12 @@ cpan_dist = rule(
         "env": attr.string_dict(
             doc = "Environment variables to export during build/configure phase",
             default = {},
+        ),
+        "tools": attr.label_list(
+            doc = "Executable tool targets to inject into PATH during build",
+            allow_files = True,
+            cfg = "exec",
+            default = [],
         ),
         "exclude_srcs": attr.string_list(
             doc = "Patterns or files excluded from sources",
