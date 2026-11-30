@@ -143,6 +143,7 @@ cpan.override(
 )
 cpan.override(
     cc_deps = ["@linux-pam"],
+    configure_args = ["LIBS=-llinux-pam"],
     distribution = "Authen-PAM",
 )
 cpan.override(
