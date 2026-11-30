@@ -127,7 +127,19 @@ cpan.override(
 )
 cpan.override(
     cc_deps = ["@openssl//:ssl"],
+    distribution = "Crypt-SMIME",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
     distribution = "Net-SSLeay",
+)
+cpan.override(
+    cc_deps = ["@openssl//:ssl"],
+    distribution = "Net-AMQP-RabbitMQ",
+)
+cpan.override(
+    cc_deps = ["@grpc"],
+    distribution = "grpc-xs",
 )
 cpan.override(
     cc_deps = ["@linux-pam"],
@@ -144,6 +156,10 @@ cpan.override(
 cpan.override(
     cc_deps = ["@krb5"],
     distribution = "Authen-Krb5-Admin",
+)
+cpan.override(
+    cc_deps = ["@krb5"],
+    distribution = "GSSAPI",
 )
 cpan.override(
     cc_deps = ["@libxml2"],
