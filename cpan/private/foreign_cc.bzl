@@ -5,6 +5,13 @@ load("@rules_cc//cc:defs.bzl", "CcInfo")
 load("@rules_foreign_cc//foreign_cc:providers.bzl", "ForeignCcArtifactInfo", "ForeignCcDepsInfo")
 load("@rules_perl//perl:perl_info.bzl", "PerlInfo")
 
+CpanToolsInfo = provider(
+    doc = "Propagates build-time executable tools across CPAN dependencies.",
+    fields = {
+        "tools": "depset of executable tool files to inject into PATH",
+    },
+)
+
 _DEFAULT_APE_TOOLS = [
     "@ape//ape:make",
     "@ape//ape:sed",
@@ -22,6 +29,21 @@ _DEFAULT_APE_TOOLS = [
     "@ape//ape:uname",
     "@ape//ape:echo",
 ]
+
+def _cpan_tools_aspect_impl(target, ctx):
+    if CpanToolsInfo in target:
+        return []
+    transitive_tools = []
+    if hasattr(ctx.rule.attr, "deps"):
+        for dep in ctx.rule.attr.deps:
+            if CpanToolsInfo in dep:
+                transitive_tools.append(dep[CpanToolsInfo].tools)
+    return [CpanToolsInfo(tools = depset(transitive = transitive_tools))]
+
+cpan_tools_aspect = aspect(
+    implementation = _cpan_tools_aspect_impl,
+    attr_aspects = ["deps"],
+)
 
 def _cpan_dist_impl(ctx):
     out_dir = ctx.actions.declare_directory(ctx.label.name)
@@ -43,6 +65,7 @@ def _cpan_dist_impl(ctx):
     cc_include_paths = []
     cc_lib_paths = []
     native_lib_links = []
+    pc_libs = {}
     for dep in ctx.attr.deps:
         transitive_inputs.append(dep[DefaultInfo].files)
         transitive_inputs.append(dep[DefaultInfo].default_runfiles.files)
@@ -79,6 +102,10 @@ def _cpan_dist_impl(ctx):
                             basename = static_lib.basename,
                         ))
                         if canonical_name:
+                            lib_flag = "-l" + canonical_name[3:]
+                            pc_libs[canonical_name] = [lib_flag]
+                            if dep.label.name and dep.label.name not in pc_libs:
+                                pc_libs[dep.label.name] = [lib_flag]
                             native_lib_links.append('cc -shared -o "$NATIVE_LIBS_DIR/{name}.so" -Wl,--whole-archive "$(pwd)/{path}" -Wl,--no-whole-archive 2>/dev/null || true'.format(
                                 path = static_lib.path,
                                 name = canonical_name,
@@ -163,7 +190,13 @@ def _cpan_dist_impl(ctx):
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl"'.format(perl = perl_interpreter.path),
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl5"'.format(perl = perl_interpreter.path),
     ])
-    for tool in ctx.files.tools:
+    transitive_tools = [depset(ctx.files.tools)]
+    for dep in ctx.attr.deps:
+        if CpanToolsInfo in dep:
+            transitive_tools.append(dep[CpanToolsInfo].tools)
+    all_tools = depset(transitive = transitive_tools)
+
+    for tool in all_tools.to_list():
         script_lines.append('ln -sf "$(pwd)/{path}" "$TOOLS_DIR/{name}"'.format(
             path = tool.path,
             name = tool.basename,
@@ -231,6 +264,34 @@ fi""".format(lib_path = lib_path))
             "if [ ${#CC_LIB_DIRS[@]} -gt 0 ]; then",
             '    export LIBRARY_PATH="$(IFS=:; echo "${CC_LIB_DIRS[*]}"):${LIBRARY_PATH:-}"',
             "fi",
+            "",
+        ])
+
+    if pc_libs:
+        script_lines.extend([
+            "# Generate pkg-config .pc files from CcInfo",
+            'PKG_CONFIG_DIR="$BUILD_DIR/_pkgconfig"',
+            'mkdir -p "$PKG_CONFIG_DIR"',
+            'PC_CFLAGS=""',
+            'for d in "${CC_INC_DIRS[@]:-}"; do',
+            '    [ -n "$d" ] && PC_CFLAGS="$PC_CFLAGS -I$d"',
+            "done",
+        ])
+        for pc_name, lib_flags in pc_libs.items():
+            flags_str = " ".join(lib_flags)
+            script_lines.append("""cat > "$PKG_CONFIG_DIR/{pc_name}.pc" <<EOF
+prefix=/usr
+libdir=$NATIVE_LIBS_DIR
+includedir=/usr/include
+
+Name: {pc_name}
+Description: Bazel CcInfo generated pkg-config for {pc_name}
+Version: 99.0.0
+Libs: -L$NATIVE_LIBS_DIR {flags}
+Cflags:$PC_CFLAGS
+EOF""".format(pc_name = pc_name, flags = flags_str))
+        script_lines.extend([
+            'export PKG_CONFIG_PATH="$PKG_CONFIG_DIR:${PKG_CONFIG_PATH:-}"',
             "",
         ])
 
@@ -310,7 +371,7 @@ fi""".format(lib_path = lib_path))
 
     ctx.actions.run_shell(
         outputs = [out_dir],
-        inputs = depset(direct = ctx.files.tools, transitive = transitive_inputs),
+        inputs = depset(transitive = transitive_inputs + [all_tools]),
         command = "\n".join(script_lines),
         mnemonic = "CpanDistBuild",
         progress_message = "Building CPAN distribution %{label}",
@@ -351,6 +412,9 @@ fi""".format(lib_path = lib_path))
         ForeignCcDepsInfo(
             artifacts = depset([this_art], transitive = dep_artifacts),
         ),
+        CpanToolsInfo(
+            tools = all_tools,
+        ),
     ]
 
 cpan_dist = rule(
@@ -362,6 +426,7 @@ cpan_dist = rule(
         ),
         "deps": attr.label_list(
             doc = "Dependent CPAN distribution libraries",
+            aspects = [cpan_tools_aspect],
             providers = [],
         ),
         "dist_name": attr.string(

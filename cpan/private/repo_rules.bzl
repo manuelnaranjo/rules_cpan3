@@ -220,6 +220,11 @@ def _cpan_dist_repo_impl(ctx):
 )
 """.format(dist_name = ctx.attr.dist_name)
 
+    tools = list(ctx.attr.tools)
+    if ctx.attr.dist_name == "ExtUtils-PkgConfig":
+        if "@pkg-config//:pkg-config" not in tools:
+            tools.append("@pkg-config//:pkg-config")
+
     build_content = """# Auto-generated BUILD.bazel for {dist_name}
 load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
 load("@rules_perl//perl:perl.bzl", "perl_library", "perl_test")
@@ -249,7 +254,7 @@ perl_library(
     name = "dist",
     data = {runtime_data},
     includes = ["build/lib/perl5", "build/lib/perl5/x86_64-linux-thread-multi"],
-    deps = {runtime_deps},
+    deps = [":build"] + {runtime_deps},
 )
 
 {dist_alias}
@@ -279,7 +284,7 @@ test_suite(
         dist_name = ctx.attr.dist_name,
         dist_alias = dist_alias,
         build_deps = json.encode(resolved_build_deps),
-        tools = json.encode(ctx.attr.tools),
+        tools = json.encode(tools),
         runtime_data = json.encode(resolved_runtime_data),
         runtime_deps = json.encode(resolved_runtime_deps),
         test_includes = json.encode(test_includes),
