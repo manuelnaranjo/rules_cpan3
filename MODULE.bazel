@@ -69,6 +69,7 @@ use_repo(uv, "uv")
 
 bazel_dep(name = "bazelrc-preset.bzl", version = "1.10.0")
 bazel_dep(name = "rules_foreign_cc", version = "0.15.1")
+bazel_dep(name = "pkg-config", version = "0.29.2.bcr.3")
 bazel_dep(name = "ape", version = "1.1.0")
 
 # CPAN dependency installation via Bzlmod module extension
