@@ -1,7 +1,7 @@
 """Custom foreign_cc build rule for CPAN distributions using hermetic perl and ape tools."""
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
-load("@rules_cc//cc:defs.bzl", "CcInfo")
+load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
 load("@rules_foreign_cc//foreign_cc:providers.bzl", "ForeignCcArtifactInfo", "ForeignCcDepsInfo")
 load("@rules_perl//perl:perl_info.bzl", "PerlInfo")
 
@@ -62,6 +62,7 @@ def _cpan_dist_impl(ctx):
 
     dep_artifacts = []
     dep_include_paths = []
+    dep_cc_infos = []
     cc_include_paths = []
     cc_lib_paths = []
     native_lib_links = []
@@ -76,6 +77,7 @@ def _cpan_dist_impl(ctx):
                 dep_include_paths.append(inc)
         if CcInfo in dep:
             cc_info = dep[CcInfo]
+            dep_cc_infos.append(cc_info)
             transitive_inputs.append(cc_info.compilation_context.headers)
             for inc in (
                 cc_info.compilation_context.includes.to_list() +
@@ -94,7 +96,7 @@ def _cpan_dist_impl(ctx):
                         canonical_name = static_lib.basename[:-2]
 
                     if static_lib:
-                        native_lib_links.append('ln -sf "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}"'.format(
+                        native_lib_links.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}"'.format(
                             path = static_lib.path,
                             basename = static_lib.basename,
                         ))
@@ -110,9 +112,18 @@ def _cpan_dist_impl(ctx):
                                 path = static_lib.path,
                                 name = canonical_name,
                             ))
-                            native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "$NATIVE_LIBS_DIR/{name}.so" "$NATIVE_LIBS_DIR/{name}.so.1"; fi'.format(
+                            native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{name}.so.1"; fi'.format(
                                 name = canonical_name,
                             ))
+                            if stripped_name.startswith("lib"):
+                                native_lib_links.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{alias}.a"'.format(
+                                    path = static_lib.path,
+                                    alias = stripped_name,
+                                ))
+                                native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{alias}.so"; fi'.format(
+                                    name = canonical_name,
+                                    alias = stripped_name,
+                                ))
 
                     for lib_file in [lib.static_library, lib.pic_static_library, lib.dynamic_library, lib.interface_library]:
                         if lib_file:
@@ -178,6 +189,8 @@ def _cpan_dist_impl(ctx):
         "# Set up hermetic tools from @ape and rules_perl",
         'TOOLS_DIR="$(mktemp -d -t cpan_tools_XXXXXX)"',
         'BUILD_DIR="$(mktemp -d -t cpan_build_XXXXXX)"',
+        'OUT_ABS="$(readlink -f "{out_dir}")"'.format(out_dir = out_dir.path),
+        'mkdir -p "$OUT_ABS/lib/perl5"',
         'cleanup() { rm -rf "$TOOLS_DIR" "$BUILD_DIR"; }',
         "trap cleanup EXIT",
         "",
@@ -252,7 +265,7 @@ fi""".format(inc = inc))
 
     if native_lib_links or cc_lib_paths:
         script_lines.append("# Setup C library paths for native dependencies")
-        script_lines.append('NATIVE_LIBS_DIR="$BUILD_DIR/_native_libs"')
+        script_lines.append('NATIVE_LIBS_DIR="$OUT_ABS/_native_libs"')
         script_lines.append('mkdir -p "$NATIVE_LIBS_DIR"')
         script_lines.extend(native_lib_links)
         script_lines.append('CC_LIB_DIRS=("$NATIVE_LIBS_DIR")')
@@ -315,9 +328,6 @@ EOF""".format(pc_name = pc_name, flags = flags_str))
 
     script_lines.extend([
         "# Prepare build tree",
-        'OUT_ABS="$(readlink -f "{out_dir}")"'.format(out_dir = out_dir.path),
-        'mkdir -p "$OUT_ABS/lib/perl5"',
-        "",
         'SRC_ROOT="$(pwd)/{src_root}"'.format(src_root = src_root),
         'cp -RL "$SRC_ROOT/." "$BUILD_DIR/"',
         'cd "$BUILD_DIR"',
@@ -362,11 +372,17 @@ EOF""".format(pc_name = pc_name, flags = flags_str))
         "    exit 1",
         "fi",
         "",
-        'if [ -d "$BUILD_DIR/_native_libs" ]; then',
-        '    cp -L "$BUILD_DIR/_native_libs"/* "$OUT_ABS/lib/perl5/" 2>/dev/null || true',
+        'if [ -d "$OUT_ABS/_native_libs" ]; then',
+        '    cp -L "$OUT_ABS/_native_libs"/* "$OUT_ABS/lib/perl5/" 2>/dev/null || true',
         '    for arch_dir in "$OUT_ABS/lib/perl5"/*-linux* "$OUT_ABS/lib/perl5"/*-thread*; do',
         '        if [ -d "$arch_dir" ]; then',
-        '            cp -L "$BUILD_DIR/_native_libs"/* "$arch_dir/" 2>/dev/null || true',
+        '            cp -L "$OUT_ABS/_native_libs"/* "$arch_dir/" 2>/dev/null || true',
+        "        fi",
+        "    done",
+        '    for share_dir in "$OUT_ABS/lib/perl5/auto/share/dist/"* "$OUT_ABS/lib/perl5"/*/auto/share/dist/*; do',
+        '        if [ -d "$share_dir" ]; then',
+        '            mkdir -p "$share_dir/lib"',
+        '            cp -L "$OUT_ABS/_native_libs"/* "$share_dir/lib/" 2>/dev/null || true',
         "        fi",
         "    done",
         "fi",
@@ -402,7 +418,7 @@ EOF""".format(pc_name = pc_name, flags = flags_str))
     for dep in ctx.attr.deps:
         rf = rf.merge(dep[DefaultInfo].default_runfiles)
 
-    return [
+    providers = [
         DefaultInfo(
             files = depset([out_dir]),
             runfiles = rf,
@@ -419,6 +435,9 @@ EOF""".format(pc_name = pc_name, flags = flags_str))
             tools = all_tools,
         ),
     ]
+    if dep_cc_infos:
+        providers.append(cc_common.merge_cc_infos(cc_infos = dep_cc_infos))
+    return providers
 
 cpan_dist = rule(
     implementation = _cpan_dist_impl,
