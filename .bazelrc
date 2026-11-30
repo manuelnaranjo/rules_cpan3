@@ -2,9 +2,6 @@
 # Import bazelrc presets
 import %workspace%/tools/preset.bazelrc
 
-# Import shared configuration across workspaces
-import %workspace%/shared.bazelrc
-
 # Don’t want to push a rules author to update their deps if not needed.
 # https://bazel.build/reference/command-line-reference#flag--check_direct_dependencies
 # https://bazelbuild.slack.com/archives/C014RARENH0/p1691158021917459?thread_ts=1691156601.420349&cid=C014RARENH0
@@ -20,5 +17,5 @@ common --registry=https://bcr.bazel.build
 # Perl rules configuration (enable XS dynamic loading)
 common --@rules_perl//perl/settings:xs=true
 
-# Load any settings specific to the current user.
-try-import %workspace%/.bazelrc.user
+# Import shared configuration across workspaces
+import %workspace%/shared.bazelrc

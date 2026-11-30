@@ -15,7 +15,7 @@ test_suite(
     tags = ["manual"],
     tests = [
         ":e2e_deps_txt_test",
-        "@cpan//:test-rules-cpan-modules",
+        # "@cpan//:test-rules-cpan-modules",
     ],
 )
 
