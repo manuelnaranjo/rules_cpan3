@@ -159,8 +159,12 @@ cpan.override(
     distribution = "Authen-Krb5-Admin",
 )
 cpan.override(
-    cc_deps = ["@krb5"],
+    cc_deps = [
+        "@krb5",
+        "@krb5//:gssapi_krb5",
+    ],
     distribution = "GSSAPI",
+    tools = ["@krb5//:krb5-config"],
 )
 cpan.override(
     cc_deps = ["@libxml2"],

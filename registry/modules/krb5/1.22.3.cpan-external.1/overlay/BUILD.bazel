@@ -683,3 +683,38 @@ cc_library(
         ":krb5support",
     ],
 )
+
+genrule(
+    name = "krb5-config",
+    outs = ["krb5-config"],
+    cmd = """cat > $@ <<'EOF'
+#!/bin/sh
+for arg in "$$@"; do
+  case "$$arg" in
+    --version)
+      echo "Kerberos 5 release 1.22.3"
+      exit 0
+      ;;
+    --vendor)
+      echo "Massachusetts Institute of Technology"
+      exit 0
+      ;;
+    --prefix|--exec-prefix)
+      echo "/usr"
+      exit 0
+      ;;
+    --cflags*)
+      echo ""
+      exit 0
+      ;;
+    --libs*)
+      echo "-lgssapi_krb5 -lkrb5 -lk5crypto -lcom_err"
+      exit 0
+      ;;
+  esac
+done
+EOF
+chmod +x $@""",
+    executable = True,
+    visibility = ["//visibility:public"],
+)
