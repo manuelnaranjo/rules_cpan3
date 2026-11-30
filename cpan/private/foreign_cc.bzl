@@ -295,17 +295,18 @@ fi""".format(lib_path = lib_path))
         ])
         for pc_name, lib_flags in pc_libs.items():
             flags_str = " ".join(lib_flags)
+            extra_vars = "vendor=MIT\n" if pc_name == "krb5" else ""
             script_lines.append("""cat > "$PKG_CONFIG_DIR/{pc_name}.pc" <<EOF
 prefix=/usr
 libdir=$NATIVE_LIBS_DIR
 includedir=/usr/include
-
+{extra_vars}
 Name: {pc_name}
 Description: Bazel CcInfo generated pkg-config for {pc_name}
 Version: 99.0.0
 Libs: -L$NATIVE_LIBS_DIR {flags}
 Cflags:$PC_CFLAGS
-EOF""".format(pc_name = pc_name, flags = flags_str))
+EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         script_lines.extend([
             'export PKG_CONFIG_PATH="$PKG_CONFIG_DIR:${PKG_CONFIG_PATH:-}"',
             "",
