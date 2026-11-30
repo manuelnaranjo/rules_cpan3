@@ -1,0 +1,17 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -128,11 +128,11 @@ WriteMakefile(
+
+         'SMIME.pod'
+           => "SMIME.mlpod\n" .
+-             "\tmlpod2pod \$< > \$\@",
++             "\ttouch \$\@",
+
+         'lib/SMIME/JA.pod'
+           => "SMIME.mlpod\n" .
+-             "\tmlpod2pod --langs=ja \$< | perl -pe 's/(\\xe5\\x90\\x8d\\xe5\\x89\\x8d)/NAME/' > \$\@",
++             "\ttouch \$\@",
+     },
+ );
+-
++
