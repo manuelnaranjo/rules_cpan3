@@ -99,8 +99,11 @@ def _cpan_dist_impl(ctx):
                             basename = static_lib.basename,
                         ))
                         if canonical_name:
-                            lib_flag = "-l" + canonical_name[3:]
+                            stripped_name = canonical_name[3:]
+                            lib_flag = "-l" + stripped_name
                             pc_libs[canonical_name] = [lib_flag]
+                            if stripped_name not in pc_libs:
+                                pc_libs[stripped_name] = [lib_flag]
                             if dep.label.name and dep.label.name not in pc_libs:
                                 pc_libs[dep.label.name] = [lib_flag]
                             native_lib_links.append('cc -shared -o "$NATIVE_LIBS_DIR/{name}.so" -Wl,--whole-archive "$(pwd)/{path}" -Wl,--no-whole-archive 2>/dev/null || true'.format(
