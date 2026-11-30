@@ -10,3 +10,5 @@ agents.local.md
 *.local.md
 __pycache__/
 docs/plans/
+bazel-remote-grpc.log
+execution_log.binpb.zst
