@@ -375,6 +375,7 @@ class MetaCPANClient:
                     "authorized",
                     "archive",
                     "name",
+                    "metadata.x_alienfile",
                 ],
                 "sort": [{"date": {"order": "desc"}}],
                 "size": len(chunk) * 2,
@@ -446,6 +447,7 @@ class MetaCPANClient:
                 "authorized",
                 "archive",
                 "name",
+                "metadata.x_alienfile",
             ],
             "sort": [{"date": {"order": "desc"}}],
             "size": 50,
@@ -720,6 +722,18 @@ class CPANResolver:
 
                     dependencies[phase].append(module)
                     new_modules_to_resolve.add(module)
+
+                # Extract x_alienfile.requires.system as build-time dependencies
+                x_alienfile = (meta.get("metadata") or {}).get("x_alienfile")
+                if isinstance(x_alienfile, dict) and "build" in self.phases:
+                    alien_requires = x_alienfile.get("requires")
+                    system_deps = alien_requires.get("system") if isinstance(alien_requires, dict) else None
+                    if isinstance(system_deps, dict):
+                        for module in system_deps:
+                            if not module or self.index.is_core_module(module):
+                                continue
+                            dependencies["build"].append(module)
+                            new_modules_to_resolve.add(module)
 
                 resolved[dist_name] = ResolvedDistribution(
                     name=dist_name,

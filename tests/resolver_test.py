@@ -415,6 +415,58 @@ class ResolverUnitTest(unittest.TestCase):
             "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54-TRIAL1.tar.gz",
         )
 
+    def test_x_alienfile_system_deps_added_to_build(self) -> None:
+        index = CPANIndex(use_cache=False)
+        index.load(
+            b"\n\n"
+            b"Alien::GMP 1.16 A/AU/AUTHOR/Alien-GMP-1.16.tar.gz\n"
+            b"Devel::CheckLib 1.16 A/AU/AUTHOR/Devel-CheckLib-1.16.tar.gz\n"
+            b"Alien::m4 0.08 A/AU/AUTHOR/Alien-m4-0.08.tar.gz\n"
+        )
+
+        metacpan = MagicMock()
+        metacpan.fetch_releases_bulk.side_effect = [
+            {
+                "Alien-GMP": {
+                    "distribution": "Alien-GMP",
+                    "version": "1.16",
+                    "download_url": "https://cpan.metacpan.org/authors/id/A/AU/AUTHOR/Alien-GMP-1.16.tar.gz",
+                    "checksum_sha256": "abc",
+                    "provides": ["Alien::GMP"],
+                    "dependency": [],
+                    "metadata": {
+                        "x_alienfile": {
+                            "requires": {
+                                "share": {"Alien::m4": "0.08"},
+                                "system": {"Devel::CheckLib": "0", "Config": "0"},
+                            }
+                        }
+                    },
+                }
+            },
+            {
+                "Devel-CheckLib": {
+                    "distribution": "Devel-CheckLib",
+                    "version": "1.16",
+                    "download_url": "https://cpan.metacpan.org/authors/id/A/AU/AUTHOR/Devel-CheckLib-1.16.tar.gz",
+                    "checksum_sha256": "def",
+                    "provides": ["Devel::CheckLib"],
+                    "dependency": [],
+                }
+            },
+        ]
+
+        inspector = MagicMock()
+        inspector.inspect_archive.return_value = ("abc", False, [])
+
+        resolver = CPANResolver(index=index, metacpan=metacpan, inspector=inspector, verify_checksums=False)
+        resolved = resolver.resolve([Requirement(name="Alien-GMP")])
+
+        self.assertIn("Alien-GMP", resolved)
+        self.assertIn("Devel-CheckLib", resolved)
+        self.assertNotIn("Alien-m4", resolved)
+        self.assertEqual(resolved["Alien-GMP"].dependencies["build"], ["Devel-CheckLib"])
+
 
 if __name__ == "__main__":
     unittest.main()

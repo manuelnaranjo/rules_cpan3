@@ -445,7 +445,8 @@
     "Alien-GMP": {
       "dependencies": {
         "build": [
-          "Alien-Build"
+          "Alien-Build",
+          "Devel-CheckLib"
         ],
         "configure": [
           "Alien-Build"
