@@ -1,0 +1,11 @@
+--- a/hints/c-linux.ncurses.h
++++ b/hints/c-linux.ncurses.h
+@@ -4,7 +4,7 @@
+
+ /* These hints thanks to <alex@bobs.com> */
+
+-#include <ncurses.h>
++#include <curses.h>
+
+ #ifdef C_PANELSUPPORT
+ #include <panel.h>

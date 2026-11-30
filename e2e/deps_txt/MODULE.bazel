@@ -210,6 +210,12 @@ cpan.override(
 cpan.override(
     cc_deps = ["@ncurses"],
     distribution = "Curses",
+    env = {
+        "CURSES_CFLAGS": "",
+        "CURSES_LDFLAGS": "-lncurses",
+        "CURSES_LIBTYPE": "ncurses",
+    },
+    patches = ["//patches:curses-ncurses-header.patch"],
 )
 cpan.override(
     cc_deps = ["@gmp"],
