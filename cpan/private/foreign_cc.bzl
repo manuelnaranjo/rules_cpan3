@@ -86,9 +86,6 @@ def _cpan_dist_impl(ctx):
                     cc_include_paths.append(inc)
             if dep.label.workspace_root and dep.label.workspace_root not in cc_include_paths:
                 cc_include_paths.append(dep.label.workspace_root)
-            for hdr in cc_info.compilation_context.headers.to_list():
-                if hdr.dirname not in cc_include_paths:
-                    cc_include_paths.append(hdr.dirname)
             for li in cc_info.linking_context.linker_inputs.to_list():
                 for lib in li.libraries:
                     static_lib = lib.pic_static_library if lib.pic_static_library else lib.static_library
@@ -235,7 +232,7 @@ fi""".format(inc = inc))
         script_lines.append("# Setup C include paths for native dependencies (skip private/sub-headers that shadow libc)")
         script_lines.append("CC_INC_DIRS=()")
         for inc in cc_include_paths:
-            if inc.endswith("/include/private") or inc.endswith("/include/openssl"):
+            if inc.endswith("/include/private") or inc.endswith("/include/openssl") or inc.endswith("/include/internal"):
                 continue
             script_lines.append("""if [ -d "{inc}" ]; then
     CC_INC_DIRS+=("$(pwd)/{inc}")
