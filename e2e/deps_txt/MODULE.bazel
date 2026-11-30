@@ -32,6 +32,7 @@ bazel_dep(name = "grpc", version = "1.85.4")
 bazel_dep(name = "libcap", version = "2.27.bcr.4")
 bazel_dep(name = "libpcap", version = "1.10.5.bcr.4")
 bazel_dep(name = "libuv", version = "1.48.0.bcr.2")
+bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
 
 single_version_override(
     module_name = "audit-userspace",
@@ -292,5 +293,9 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libuv"],
     distribution = "UV",
+)
+cpan.override(
+    cc_deps = ["@libidn"],
+    distribution = "Net-LibIDN",
 )
 use_repo(cpan, "cpan")

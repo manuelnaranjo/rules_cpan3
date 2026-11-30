@@ -1,0 +1,6 @@
+module(
+    name = "libidn",
+    version = "1.42.cpan-external.1",
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.28")

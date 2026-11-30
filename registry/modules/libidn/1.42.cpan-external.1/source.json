@@ -1,0 +1,10 @@
+{
+    "integrity": "sha256-1sGZ3NgG5P4nk2DLSwg0mg05Vg7VSP/RzK3ajN7LRyM=",
+    "strip_prefix": "libidn-1.42",
+    "url": "https://ftp.gnu.org/gnu/libidn/libidn-1.42.tar.gz",
+    "overlay": {
+        "BUILD.bazel": "sha256-Bpkb6MA5f37CFHdXz9r6Phtmh8s25afDDJXE6V9Uv6Y=",
+        "config.h": "sha256-FebijDWJCiRQUmNEWTkKcAPZ8EBx2vLzUrvAcsIZkYk=",
+        "lib/idn-int.h": "sha256-3R5lJBAgJ15IDJ8CNWatPSfK1C36xdTRucF2cy0e7eU="
+    }
+}
