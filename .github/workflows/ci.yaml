@@ -94,7 +94,19 @@ jobs:
               bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@"
             fi
           }
-          run_bazel build @cpan//...
+          if [ "${{ matrix.folder }}" = "." ]; then
+            QUERY_EXPR='kind("alias rule", //...)'
+          else
+            QUERY_EXPR='kind("alias rule", @cpan//...) union //...'
+          fi
+          QUERY_INV_ID=$(uuidgen)
+          echo "Query Invocation ID: ${QUERY_INV_ID}"
+          TARGETS=$(bazel query --invocation_id="${QUERY_INV_ID}" "${QUERY_EXPR}")
+          if [ -z "${TARGETS}" ]; then
+            echo "Error: No targets found for query '${QUERY_EXPR}'." >&2
+            exit 1
+          fi
+          run_bazel build ${TARGETS}
           run_bazel test @cpan//...
           run_bazel test //...
 
