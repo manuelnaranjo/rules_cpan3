@@ -30,6 +30,23 @@ define run_bazel
 	(cd $(1) && $(BAZEL) $(2) --invocation_id="$$INV_ID" $(BAZEL_CONFIG) $(3) $(BAZEL_FLAGS) $(4))
 endef
 
+# Macro to build only alias rule targets in a workspace
+define run_bazel_build_aliases
+	@set -e; \
+	QUERY_INV_ID=$$($(BAZEL_UUID_GEN)); \
+	echo "Invocation ID: $$QUERY_INV_ID"; \
+	echo "Running: $(BAZEL) query '$(3)' in $(1)"; \
+	TARGETS=$$(cd $(1) && $(BAZEL) query --invocation_id="$$QUERY_INV_ID" '$(3)'); \
+	if [ -z "$$TARGETS" ]; then \
+		echo "Error: No alias rule targets found in $(1)." >&2; \
+		exit 1; \
+	fi; \
+	BUILD_INV_ID=$$($(BAZEL_UUID_GEN)); \
+	echo "Invocation ID: $$BUILD_INV_ID"; \
+	echo "Running: $(BAZEL) build in $(1)"; \
+	(cd $(1) && $(BAZEL) build --invocation_id="$$BUILD_INV_ID" $(BAZEL_CONFIG) $(2) $(BAZEL_FLAGS) $$TARGETS)
+endef
+
 BAZEL_UUID_GEN := uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())'
 
 .DEFAULT_GOAL := all
@@ -71,7 +88,7 @@ format: pre-commit
 ## ----------------------------------------------------------------------
 
 build-root:
-	$(call run_bazel,.,build,$(ROOT_FLAGS),//...)
+	$(call run_bazel_build_aliases,.,$(ROOT_FLAGS),kind("alias rule", //...))
 
 test-root:
 	$(call run_bazel,.,test,$(ROOT_FLAGS),//...)
@@ -110,7 +127,7 @@ update-lockfiles-deps-txt:
 ## ----------------------------------------------------------------------
 
 build-smoke:
-	$(call run_bazel,e2e/smoke,build,,@cpan//... //...)
+	$(call run_bazel_build_aliases,e2e/smoke,,kind("alias rule", @cpan//...) union //...)
 
 test-smoke:
 	$(call run_bazel,e2e/smoke,test,,@cpan//... //...)
@@ -123,7 +140,7 @@ clean-smoke:
 ## ----------------------------------------------------------------------
 
 build-pakket:
-	$(call run_bazel,e2e/pakket,build,,@cpan//... //...)
+	$(call run_bazel_build_aliases,e2e/pakket,,kind("alias rule", @cpan//...) union //...)
 
 test-pakket:
 	$(call run_bazel,e2e/pakket,test,,@cpan//... //...)
@@ -136,7 +153,7 @@ clean-pakket:
 ## ----------------------------------------------------------------------
 
 build-deps-txt:
-	$(call run_bazel,e2e/deps_txt,build,,@cpan//... //...)
+	$(call run_bazel_build_aliases,e2e/deps_txt,,kind("alias rule", @cpan//...) union //...)
 
 test-deps-txt:
 	$(call run_bazel,e2e/deps_txt,test,,@cpan//... //...)
