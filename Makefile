@@ -184,3 +184,10 @@ help:
 	@echo "  BAZEL_FLAGS      Additional flags passed to bazel commands"
 	@echo "  BAZEL_CONFIG     Bazel config to use (default: --config=rbe if BB_TOKEN set)"
 	@echo "  PRE_COMMIT       Pre-commit executable (default: pre-commit)"
+
+.PHONY: mod-tidy
+mod-tidy:
+	$(call run_bazel,.,mod tidy,$(ROOT_FLAGS),)
+	$(call run_bazel,e2e/smoke,mod tidy,,)
+	$(call run_bazel,e2e/pakket,mod tidy,,)
+	$(call run_bazel,e2e/deps_txt,mod tidy,,)
