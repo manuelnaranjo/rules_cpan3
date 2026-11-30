@@ -101,7 +101,7 @@ jobs:
           fi
           QUERY_INV_ID=$(uuidgen)
           echo "Query Invocation ID: ${QUERY_INV_ID}"
-          TARGETS=$(bazel query --invocation_id="${QUERY_INV_ID}" "${QUERY_EXPR}")
+          TARGETS=$(bazel query --invocation_id="${QUERY_INV_ID}" --ui_event_filters=+stdout "${QUERY_EXPR}")
           if [ -z "${TARGETS}" ]; then
             echo "Error: No targets found for query '${QUERY_EXPR}'." >&2
             exit 1
