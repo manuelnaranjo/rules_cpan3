@@ -132,6 +132,7 @@ cpan.override(
 cpan.override(
     cc_deps = ["@openssl//:ssl"],
     distribution = "Net-SSLeay",
+    patches = ["//patches:net-ssleay-cpath.patch"],
 )
 cpan.override(
     cc_deps = ["@openssl//:ssl"],

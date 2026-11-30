@@ -1,0 +1,17 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -369,6 +369,14 @@ sub find_openssl_prefix {
+     if (defined $ENV{OPENSSL_PREFIX}) {
+         return $ENV{OPENSSL_PREFIX};
+     }
++    if (defined $ENV{CPATH}) {
++        for my $inc (split /:/, $ENV{CPATH}) {
++            if (-f "$inc/openssl/ssl.h") {
++                (my $prefix = $inc) =~ s{/include/?$}{};
++                return $prefix;
++            }
++        }
++    }
+
+     my @guesses = (
+ 	'/home/linuxbrew/.linuxbrew/opt/openssl/bin/openssl' => '/home/linuxbrew/.linuxbrew/opt/openssl', # LinuxBrew openssl
