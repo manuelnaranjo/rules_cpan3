@@ -1,0 +1,77 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+genrule(
+    name = "gl_headers",
+    srcs = [
+        "lib/gl/unistr.in.h",
+        "lib/gl/unitypes.in.h",
+    ],
+    outs = [
+        "lib/gl/unistr.h",
+        "lib/gl/unitypes.h",
+    ],
+    cmd = "cp $(execpath lib/gl/unistr.in.h) $(execpath lib/gl/unistr.h) && cp $(execpath lib/gl/unitypes.in.h) $(execpath lib/gl/unitypes.h)",
+)
+
+cc_library(
+    name = "idn",
+    srcs = glob(["lib/gl/*.h"]) + [
+        "config.h",
+        "lib/gl/c-ctype.c",
+        "lib/gl/c-strcasecmp.c",
+        "lib/gl/c-strncasecmp.c",
+        "lib/gl/striconv.c",
+        "lib/gl/unistr/u8-check.c",
+        "lib/gunibreak.h",
+        "lib/gunicomp.h",
+        "lib/gunidecomp.h",
+        "lib/idn-free.c",
+        "lib/idna.c",
+        "lib/nfkc.c",
+        "lib/pr29.c",
+        "lib/profiles.c",
+        "lib/punycode.c",
+        "lib/rfc3454.c",
+        "lib/rfc3454.h",
+        "lib/strerror-idna.c",
+        "lib/strerror-pr29.c",
+        "lib/strerror-punycode.c",
+        "lib/strerror-stringprep.c",
+        "lib/strerror-tld.c",
+        "lib/stringprep.c",
+        "lib/tld.c",
+        "lib/tlds.c",
+        "lib/toutf8.c",
+        "lib/version.c",
+        ":gl_headers",
+    ],
+    hdrs = [
+        "lib/idn-free.h",
+        "lib/idn-int.h",
+        "lib/idna.h",
+        "lib/pr29.h",
+        "lib/punycode.h",
+        "lib/stringprep.h",
+        "lib/tld.h",
+    ],
+    copts = [
+        "-include",
+        "stdbool.h",
+    ],
+    includes = [
+        ".",
+        "lib",
+        "lib/gl",
+    ],
+    local_defines = [
+        "HAVE_CONFIG_H",
+        "LOCALEDIR=\\\"/usr/share/locale\\\"",
+    ],
+)
+
+alias(
+    name = "libidn",
+    actual = ":idn",
+)
