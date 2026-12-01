@@ -33,6 +33,7 @@ bazel_dep(name = "libcap", version = "2.27.bcr.4")
 bazel_dep(name = "libpcap", version = "1.10.5.bcr.4")
 bazel_dep(name = "libuv", version = "1.48.0.bcr.2")
 bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
+bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
 
 single_version_override(
     module_name = "audit-userspace",
@@ -297,5 +298,18 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libidn"],
     distribution = "Net-LibIDN",
+)
+cpan.override(
+    cc_deps = [
+        "@libssh2",
+        "@openssl//:crypto",
+        "@openssl//:ssl",
+        "@zlib",
+    ],
+    configure_args = [
+        "inc=.",
+        "lib=.",
+    ],
+    distribution = "Net-SSH2",
 )
 use_repo(cpan, "cpan")
