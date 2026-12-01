@@ -34,6 +34,8 @@ bazel_dep(name = "libsass", version = "3.6.6.cpan-external.1")
 bazel_dep(name = "discount", version = "3.0.2.0.cpan-external.1")
 bazel_dep(name = "libiconv", version = "1.18.cpan-external.1")
 bazel_dep(name = "krb5", version = "1.22.3.cpan-external.1")
+bazel_dep(name = "curl", version = "8.12.0.bcr.1")
+bazel_dep(name = "gnu-gsl", version = "2.8.cpan-external.1")
 bazel_dep(name = "grpc", version = "1.85.4")
 bazel_dep(name = "libcap", version = "2.27.bcr.4")
 bazel_dep(name = "libpcap", version = "1.10.5.bcr.4")
@@ -82,6 +84,12 @@ local_path_override(
 )
 
 # CPAN dependency installation via Bzlmod module extension
+single_version_override(
+    module_name = "curl",
+    patch_strip = 1,
+    patches = ["//bazel/patches:curl-curl-config.patch"],
+)
+
 cpan = use_extension("@rules_cpan//cpan:extensions.bzl", "cpan")
 cpan.install(
     name = "cpan",
@@ -181,6 +189,39 @@ cpan.override(
 cpan.override(
     cc_deps = ["@krb5"],
     distribution = "Authen-Krb5-Admin",
+    patches = ["//patches:Authen-Krb5-Admin-krb5-config.patch"],
+    tools = ["@krb5//:krb5-config"],
+)
+cpan.override(
+    distribution = "IO-Compress-Brotli",
+    patches = ["//patches:IO-Compress-Brotli-cmake-path.patch"],
+    tools = ["@rules_foreign_cc//toolchains:current_cmake_toolchain"],
+)
+cpan.override(
+    configure_deps = ["Module-Install"],
+    distribution = "GD-Persian",
+)
+cpan.override(
+    cc_deps = ["@curl"],
+    distribution = "AnyEvent-YACurl",
+    patches = ["//patches:AnyEvent-YACurl-cpath-include.patch"],
+    tools = ["@curl//:curl-config"],
+)
+cpan.override(
+    cc_deps = ["@curl"],
+    configure_deps = ["ExtUtils-PkgConfig"],
+    distribution = "Net-Curl",
+    tools = ["@curl//:curl-config"],
+)
+cpan.override(
+    cc_deps = ["@gnu-gsl//:gsl"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Math-GSL-Alien",
+)
+cpan.override(
+    cc_deps = ["@gnu-gsl//:gsl"],
+    distribution = "Math-GSL",
+    tools = ["@gnu-gsl//:gsl-config"],
 )
 cpan.override(
     cc_deps = [

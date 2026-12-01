@@ -1,0 +1,7 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -91,3 +91,3 @@
+     my @dirs = Alien::cmake3->bin_dir;
+-    my $cmake = defined $dirs[0] ? catfile($dirs[0] , Alien::cmake3->exe) : Alien::cmake3->exe;
++    my $cmake = 'cmake';
+     "
