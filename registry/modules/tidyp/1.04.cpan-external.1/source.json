@@ -1,0 +1,8 @@
+{
+    "integrity": "sha256-XwllBBEZvtDtcKfwvjno8BYhQe6hTXf0crSfizMDqws=",
+    "strip_prefix": "tidyp-1.04",
+    "url": "https://github.com/petdance/tidyp/archive/refs/tags/1.04.tar.gz",
+    "overlay": {
+        "BUILD.bazel": "sha256-ECscPzeYuieKPIUcga3lbd4dqLFuOq4VN/gqIhGLhTw="
+    }
+}
