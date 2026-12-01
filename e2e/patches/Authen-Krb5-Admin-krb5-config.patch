@@ -1,0 +1,6 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -34,2 +34,2 @@
+ print 'checking for krb5-config ... ';
+-for my $path ( $ENV{KRB5_CONFTOOL}, '/usr/local/bin/krb5-config', '/usr/bin/krb5-config' ) {
++for my $path ( $ENV{KRB5_CONFTOOL}, (map { "$_/krb5-config" } split(/:/, $ENV{PATH} // '')), '/usr/local/bin/krb5-config', '/usr/bin/krb5-config' ) {

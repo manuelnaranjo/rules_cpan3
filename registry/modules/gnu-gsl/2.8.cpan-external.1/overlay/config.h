@@ -1,0 +1,55 @@
+#ifndef GSL_CONFIG_H
+#define GSL_CONFIG_H
+
+#define GSL_C99_INLINE 1
+#define GSL_COERCE_DBL(x) (x)
+#define DISCARD_POINTER(p) do { ; } while(p ? 0 : 0)
+#define HAVE_DECL_ACOSH 1
+#define HAVE_DECL_ASINH 1
+#define HAVE_DECL_ATANH 1
+#define HAVE_DECL_EXPM1 1
+#define HAVE_DECL_FEENABLEEXCEPT 1
+#define HAVE_DECL_FESETTRAPENABLE 0
+#define HAVE_DECL_FINITE 1
+#define HAVE_DECL_FREXP 1
+#define HAVE_DECL_HYPOT 1
+#define HAVE_DECL_ISFINITE 1
+#define HAVE_DECL_ISINF 1
+#define HAVE_DECL_ISNAN 1
+#define HAVE_DECL_LDEXP 1
+#define HAVE_DECL_LOG1P 1
+#define HAVE_DLFCN_H 1
+#define HAVE_EXIT_SUCCESS_AND_FAILURE 1
+#define HAVE_EXTENDED_PRECISION_REGISTERS 1
+#define HAVE_IEEE_COMPARISONS 1
+#define HAVE_INLINE 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIBM 1
+#define HAVE_MEMCPY 1
+#define HAVE_MEMMOVE 1
+#define HAVE_MEMORY_H 1
+#define HAVE_PRINTF_LONGDOUBLE 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRDUP 1
+#define HAVE_STRINGS_H 1
+#define HAVE_STRING_H 1
+#define HAVE_STRTOL 1
+#define HAVE_STRTOUL 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_VPRINTF 1
+#define PACKAGE "gsl"
+#define PACKAGE_BUGREPORT ""
+#define PACKAGE_NAME "gsl"
+#define PACKAGE_STRING "gsl 2.8"
+#define PACKAGE_TARNAME "gsl"
+#define PACKAGE_URL ""
+#define PACKAGE_VERSION "2.8"
+#define RELEASED
+#define RETURN_IF_NULL(x) if (!x) { return ; }
+#define STDC_HEADERS 1
+#define VERSION "2.8"
+
+#endif

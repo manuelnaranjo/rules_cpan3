@@ -1,0 +1,11 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -42,4 +42,7 @@
+     for my $include (split /\s+/, $Config{incpth}) {
+         push @all_inc, $include;
+     }
++    for my $include (split /:/, ($ENV{CPATH} // '')) {
++        push @all_inc, $include if length $include;
++    }
+
+     for my $path (@all_inc) {

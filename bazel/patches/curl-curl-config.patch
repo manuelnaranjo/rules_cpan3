@@ -1,0 +1,39 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,0 +1,8 @@
++load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++
++cc_binary(
++    name = "curl-config",
++    srcs = ["curl-config.c"],
++    deps = [":curl"],
++    visibility = ["//visibility:public"],
++)
++
+diff --git a/curl-config.c b/curl-config.c
+new file mode 100644
+--- /dev/null
++++ b/curl-config.c
+@@ -0,0 +1,21 @@
++#include <stdio.h>
++#include <string.h>
++
++int main(int argc, char **argv) {
++    for (int i = 1; i < argc; i++) {
++        if (strcmp(argv[i], "--version") == 0) {
++            printf("libcurl 8.12.0\n");
++        } else if (strcmp(argv[i], "--libs") == 0) {
++            printf("-lcurl\n");
++        } else if (strcmp(argv[i], "--cflags") == 0) {
++            printf("\n");
++        } else if (strcmp(argv[i], "--protocols") == 0) {
++            printf("HTTP\nHTTPS\n");
++        } else if (strcmp(argv[i], "--features") == 0) {
++            printf("SSL\nAsynchDNS\n");
++        } else if (strcmp(argv[i], "--prefix") == 0) {
++            printf("/usr\n");
++        }
++    }
++    return 0;
++}
