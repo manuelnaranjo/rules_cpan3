@@ -211,7 +211,9 @@ def _cpan_dist_impl(ctx):
     all_tools = depset(transitive = transitive_tools)
 
     for tool in all_tools.to_list():
-        script_lines.append('ln -sf "$(pwd)/{path}" "$TOOLS_DIR/{name}"'.format(
+        if "/share/" in tool.path or "/doc/" in tool.path:
+            continue
+        script_lines.append('if [ -x "$(pwd)/{path}" ] && [ ! -d "$(pwd)/{path}" ]; then ln -sf "$(pwd)/{path}" "$TOOLS_DIR/{name}"; fi'.format(
             path = tool.path,
             name = tool.basename,
         ))
