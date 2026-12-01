@@ -260,6 +260,7 @@ fi""".format(inc = inc))
             "if [ ${#CC_INC_DIRS[@]} -gt 0 ]; then",
             '    export CPATH="$(IFS=:; echo "${CC_INC_DIRS[*]}"):${CPATH:-}"',
             '    export C_INCLUDE_PATH="$(IFS=:; echo "${CC_INC_DIRS[*]}"):${C_INCLUDE_PATH:-}"',
+            '    export INCLUDE="$(IFS=:; echo "${CC_INC_DIRS[*]}"):${INCLUDE:-}"',
             "fi",
             "",
         ])
