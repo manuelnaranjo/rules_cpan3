@@ -35,6 +35,7 @@ bazel_dep(name = "libuv", version = "1.48.0.bcr.2")
 bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
 bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
 bazel_dep(name = "libpng", version = "1.6.59.bcr.1")
+bazel_dep(name = "libgd", version = "2.3.3.bcr.1")
 
 single_version_override(
     module_name = "audit-userspace",
@@ -46,6 +47,12 @@ single_version_override(
     module_name = "libsodium",
     patch_strip = 1,
     patches = ["//bazel/patches:libsodium-full-build.patch"],
+)
+
+single_version_override(
+    module_name = "libgd",
+    patch_strip = 1,
+    patches = ["//bazel/patches:libgd-gdlib-config.patch"],
 )
 
 single_version_override(
@@ -319,5 +326,15 @@ cpan.override(
         "@zlib",
     ],
     distribution = "Image-Scale",
+)
+cpan.override(
+    cc_deps = ["@libgd"],
+    configure_args = [
+        "--ignore_missing_gd",
+        "--lib_gd_path=.",
+        "--options=PNG",
+    ],
+    distribution = "GD",
+    tools = ["@libgd//:gdlib-config"],
 )
 use_repo(cpan, "cpan")
