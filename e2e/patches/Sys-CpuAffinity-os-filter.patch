@@ -1,0 +1,16 @@
+--- a/Build.PL
++++ b/Build.PL
+@@ -109,6 +109,13 @@
+    ### STEP 1: Try to compile each .xs file in ./contrib/ ###
+    if (!glob("contrib/fail/*.xs") && ! -f 'lib/Sys/CpuAffinity.xs') {
+      foreach my $contrib_file (glob("contrib/*.xs")) {
++       my $os = $self->config('osname') || $^O;
++       next if $contrib_file =~ /freebsd/ && $os !~ /freebsd/i;
++       next if $contrib_file =~ /irix/ && $os !~ /irix/i;
++       next if $contrib_file =~ /solaris/ && $os !~ /solaris|sunos/i;
++       next if $contrib_file =~ /linux/ && $os !~ /linux/i;
++       next if $contrib_file =~ /cpusetGetCPUCount/ && $os !~ /irix/i;
++       next if $contrib_file =~ /pthread_affinity_np/ && $os !~ /netbsd/i;
+        mkdir 'lib/xs' unless -d 'lib/xs';
+        my $xs_file = $contrib_file;
+        $xs_file =~ s!contrib!lib/xs!;

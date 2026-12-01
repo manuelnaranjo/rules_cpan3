@@ -1,0 +1,10 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -70,7 +70,6 @@
+     my @cflags = split /\n/, $cflags;
+
+     $self->{CCFLAGS} .= ' -Wall';                # Flag all warnings
+-    $self->{CCFLAGS} .= ' -std=c89';             # Compile according to C89 standard
+
+     # Need this define for localtime_r(), except on FreeBSD
+     if ($^O ne 'freebsd') {

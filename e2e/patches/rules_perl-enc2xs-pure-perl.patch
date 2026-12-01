@@ -1,0 +1,15 @@
+--- a/perl/repo.bzl
++++ b/perl/repo.bzl
+@@ -42,5 +42,12 @@
+         stripPrefix = ctx.attr.strip_prefix,
+     )
+
++    enc2xs_path = ctx.path("bin/enc2xs")
++    if enc2xs_path.exists:
++        enc2xs_content = ctx.read(enc2xs_path)
++        sh_wrapper = "#!/bin/sh\nexec \"$(dirname \"$0\")\"/perl -x \"$0\" \"$@\"\n"
++        if enc2xs_content.startswith(sh_wrapper):
++            ctx.file("bin/enc2xs", enc2xs_content[len(sh_wrapper):], executable = True)
++
+     # The flags XS modules must be compiled with live in %Config, not in
+     # config.h (see PerlRuntimeInfo.ccflags); MakeMaker applies them to every

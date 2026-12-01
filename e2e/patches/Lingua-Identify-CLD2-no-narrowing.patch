@@ -1,0 +1,23 @@
+--- a/Build.PL
++++ b/Build.PL
+@@ -1,4 +1,12 @@
+ #!/usr/bin/perl -w
+ use strict;
+ use Module::Build::WithXSpp;
++
++if (open my $fh, '<', 'src/myconversions.cc') {
++  local $/;
++  my $content = <$fh>;
++  close $fh;
++  if ($content !~ /dTHX;/ && $content =~ s/(language_to_hash\([^)]*\)\s*\{\r?\n|languages_to_array\([^)]*\)\s*\{\r?\n|scalar_to_language\([^)]*\)\s*\{\r?\n)/$1    dTHX;\n/g) {
++    if (open my $out, '>', 'src/myconversions.cc') { print $out $content; close $out; }
++  }
++}
+@@ -14,7 +22,7 @@
+     'ExtUtils::Typemap::Basic'       => '0.04',
+   },
+   early_includes => [qw()],
+-  extra_compiler_flags => [ "-Isrc/cld2/internal", "-Isrc/cld2/public", "-Icld2/internal", "-Icld2/public" ],
++  extra_compiler_flags => [ "-Isrc/cld2/internal", "-Isrc/cld2/public", "-Icld2/internal", "-Icld2/public", "-Wno-narrowing" ],
+   #extra_linker_flags   => [ (defined($additional_link_dir) ? "-L$additional_link_dir" : ()), "-lcld2_full" ],
+ );

@@ -6,6 +6,12 @@ bazel_dep(name = "llvm", version = "0.8.27")
 register_toolchains("@llvm//toolchain:all")
 
 bazel_dep(name = "rules_perl", version = "2.1.0")
+single_version_override(
+    module_name = "rules_perl",
+    patch_strip = 1,
+    patches = ["//patches:rules_perl-enc2xs-pure-perl.patch"],
+)
+
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_foreign_cc", version = "0.15.1")
@@ -210,12 +216,19 @@ cpan.override(
     cc_deps = ["@zstd"],
     distribution = "Compress-Zstd",
     exclude_srcs = ["ext/zstd/**"],
+    patches = ["//patches:Compress-Zstd-system-zstd.patch"],
 )
 cpan.override(
     distribution = "Lingua-Identify-CLD2",
-    env = {
-        "CXXFLAGS": "-Wno-narrowing",
-    },
+    patches = ["//patches:Lingua-Identify-CLD2-no-narrowing.patch"],
+)
+cpan.override(
+    distribution = "Devel-QuickCover",
+    patches = ["//patches:Devel-QuickCover-remove-c89.patch"],
+)
+cpan.override(
+    distribution = "Sys-CpuAffinity",
+    patches = ["//patches:Sys-CpuAffinity-os-filter.patch"],
 )
 cpan.override(
     cc_deps = ["@lz4"],
