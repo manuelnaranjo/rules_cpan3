@@ -699,7 +699,7 @@ Statistics-CaseResampling 0.18
 Statistics-Descriptive 3.0801
 Statistics-Distributions 1.02
 Statistics-EfficiencyCI 0.07
-Statistics-R 0.34
+# Statistics-R 0.34 (requires R runtime in PATH)
 Statistics-Regression 0.15
 Statistics-Test-WilcoxonRankSum 0.0.7
 Storable 3.41

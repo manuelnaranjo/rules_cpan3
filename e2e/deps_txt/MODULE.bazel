@@ -37,6 +37,8 @@ bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
 bazel_dep(name = "libpng", version = "1.6.59.bcr.1")
 bazel_dep(name = "libgd", version = "2.3.3.bcr.1")
 bazel_dep(name = "tidyp", version = "1.04.cpan-external.1")
+bazel_dep(name = "graphviz", version = "14.0.0.bcr.3")
+bazel_dep(name = "rules_java", version = "9.9.0")
 
 single_version_override(
     module_name = "audit-userspace",
@@ -341,5 +343,21 @@ cpan.override(
 cpan.override(
     cc_deps = ["@tidyp"],
     distribution = "HTML-Tidy",
+)
+cpan.override(
+    distribution = "Alien-cmake3",
+    tools = ["@rules_foreign_cc//toolchains:current_cmake_toolchain"],
+)
+cpan.override(
+    distribution = "Data-MessagePack-Stream",
+    tools = ["@rules_foreign_cc//toolchains:current_cmake_toolchain"],
+)
+cpan.override(
+    distribution = "GraphViz",
+    tools = ["@graphviz//:dot"],
+)
+cpan.override(
+    distribution = "Inline-Java",
+    tools = ["@rules_java//toolchains:current_java_runtime"],
 )
 use_repo(cpan, "cpan")
