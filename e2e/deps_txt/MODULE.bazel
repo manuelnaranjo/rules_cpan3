@@ -36,6 +36,7 @@ bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
 bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
 bazel_dep(name = "libpng", version = "1.6.59.bcr.1")
 bazel_dep(name = "libgd", version = "2.3.3.bcr.1")
+bazel_dep(name = "tidyp", version = "1.04.cpan-external.1")
 
 single_version_override(
     module_name = "audit-userspace",
@@ -336,5 +337,9 @@ cpan.override(
     ],
     distribution = "GD",
     tools = ["@libgd//:gdlib-config"],
+)
+cpan.override(
+    cc_deps = ["@tidyp"],
+    distribution = "HTML-Tidy",
 )
 use_repo(cpan, "cpan")

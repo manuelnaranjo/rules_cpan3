@@ -1,0 +1,13 @@
+{
+    "homepage": "https://github.com/petdance/tidyp",
+    "maintainers": [
+        {
+            "github": "manuelnaranjo",
+            "name": "rules_cpan maintainers"
+        }
+    ],
+    "versions": [
+        "1.04.cpan-external.1"
+    ],
+    "yanked_versions": {}
+}
