@@ -18,7 +18,7 @@
      $self;
  }
 
-@@ -37,12 +37,6 @@
+@@ -37,11 +37,5 @@
  sub ACTION_build {
      my $self = shift;
      $self->ACTION_ppport_h() unless -e 'ppport.h';

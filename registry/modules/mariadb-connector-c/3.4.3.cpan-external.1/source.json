@@ -9,7 +9,7 @@
     },
     "patch_strip": 1,
     "patches": {
-        "mysql8_compat.patch": "sha256-QC6/IEbCXud/NQ2glGfDhZ1GGqbVMGOQJPTyradE/yA="
+        "mysql8_compat.patch": "sha256-W9OLrJTwrXKgFvvEXCBj0oxdDQHM4YAab33KE+JcSG0="
     },
     "strip_prefix": "mariadb-connector-c-3.4.3",
     "url": "https://github.com/mariadb-corporation/mariadb-connector-c/archive/refs/tags/v3.4.3.tar.gz"
