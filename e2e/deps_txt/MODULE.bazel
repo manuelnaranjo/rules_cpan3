@@ -457,6 +457,7 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libmaxminddb"],
     distribution = "MaxMind-DB-Reader-XS",
+    env = {"CFLAGS": "-Dmmdb_uint128_t='unsigned __int128'"},
 )
 cpan.override(
     cc_deps = ["@unixodbc//:odbc"],
