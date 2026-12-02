@@ -37,6 +37,8 @@ cc_library(
     ],
     deps = [
         "@bzip2//:bz2",
+        "@libjpeg_turbo//:jpeg",
+        "@libpng",
         "@libxml2",
         "@zlib",
     ],
