@@ -16,7 +16,21 @@ extern "C" {
 #define MagickLibAddendum  "-13"
 #define MagickLibInterface  10
 #define MagickLibMinInterface  10
-#define MagickPlatform "x86_64-pc-linux-gnu"
+#if defined(__aarch64__) || defined(_M_ARM64)
+#  if defined(__APPLE__)
+#    define MagickPlatform "arm64-apple-darwin"
+#  else
+#    define MagickPlatform "aarch64-unknown-linux-gnu"
+#  endif
+#elif defined(__x86_64__) || defined(_M_X64)
+#  if defined(__APPLE__)
+#    define MagickPlatform "x86_64-apple-darwin"
+#  else
+#    define MagickPlatform "x86_64-pc-linux-gnu"
+#  endif
+#else
+#  define MagickPlatform "unknown"
+#endif
 #define MagickppLibVersionText  "7.1.2"
 #define MagickppLibVersionNumber  5:0:0
 #define MagickppLibAddendum  "-13"
