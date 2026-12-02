@@ -1,28 +1,47 @@
 diff --git a/BUILD.bazel b/BUILD.bazel
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -1,0 +1,8 @@
+@@ -1,0 +1,19 @@
++load("@awk.bzl//awk:awk.bzl", "awk")
 +load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++
++awk(
++    name = "curl_version_h",
++    out = "curl_version.h",
++    program = '/version = "/ { gsub(/.*version = "|".*/, ""); sub(/\\.bcr\\..*/, ""); printf "#define CURL_VERSION_STR \\"%s\\"\\n", $0; exit }',
++    src = "MODULE.bazel",
++)
 +
 +cc_binary(
 +    name = "curl-config",
-+    srcs = ["curl-config.c"],
++    srcs = [
++        "curl-config.c",
++        ":curl_version_h",
++    ],
 +    deps = [":curl"],
 +    visibility = ["//visibility:public"],
 +)
 +
+diff --git a/MODULE.bazel b/MODULE.bazel
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -8,2 +8,3 @@
+ bazel_dep(name = "rules_cc",
++bazel_dep(name = "awk.bzl", version = "0.2.3")
+
 diff --git a/curl-config.c b/curl-config.c
 new file mode 100644
 --- /dev/null
 +++ b/curl-config.c
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,22 @@
 +#include <stdio.h>
 +#include <string.h>
++#include "curl_version.h"
 +
 +int main(int argc, char **argv) {
 +    for (int i = 1; i < argc; i++) {
 +        if (strcmp(argv[i], "--version") == 0) {
-+            printf("libcurl 8.12.0\n");
++            printf("libcurl %s\n", CURL_VERSION_STR);
 +        } else if (strcmp(argv[i], "--libs") == 0) {
 +            printf("-lcurl\n");
 +        } else if (strcmp(argv[i], "--cflags") == 0) {
