@@ -1,0 +1,145 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "mysqlclient",
+    srcs = [
+        "sql-common/errmsg.cc",
+        "sql-common/my_time.cc",
+        "sql-common/net_serv.cc",
+        "sql-common/pack.cc",
+        "sql-common/sql_string.cc",
+    ] + glob(
+        [
+            "libmysql/*.cc",
+            "libmysql/*.c",
+            "sql-common/client*.cc",
+            "mysys/*.cc",
+            "mysys/*.c",
+            "strings/*.cc",
+            "strings/*.c",
+            "vio/*.cc",
+            "vio/*.c",
+        ],
+        allow_empty = True,
+        exclude = [
+            "**/*_win*",
+            "**/*win32*",
+            "**/my_windac*",
+            "**/my_winerr*",
+            "**/my_winfile*",
+            "**/my_winthread*",
+            "**/my_wincond*",
+            "mysys/my_kdk*",
+            "libmysql/libmysql_exports*",
+            "vio/viotest*",
+            "vio/vioshm.cc",
+            "vio/viopipe.cc",
+            "libmysql/mysql_trace.cc",
+            "libmysql/test_trace_plugin.cc",
+            "mysys/kqueue_timers.cc",
+            "mysys/my_getpwnam.cc",
+            "mysys/my_largepage.cc",
+            "strings/*dump*.cc",
+            "**/*_test.cc",
+            "**/*_test.c",
+        ],
+    ),
+    hdrs = glob(
+        [
+            "include/**/*.h",
+            "libs/**/*.h",
+            "libs/**/*.hpp",
+            "vio/*.h",
+            "sql/**/*.h",
+            "sql-common/*.h",
+            "mysys/*.h",
+            "strings/*.h",
+            "libmysql/*.h",
+        ],
+        allow_empty = True,
+    ),
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DMYSQL_CLIENT",
+        "-DHAVE_UNIX_DNS_SRV=1",
+        "-include",
+        "sys/time.h",
+        "-Wno-deprecated-declarations",
+        "-Wno-unused-result",
+    ],
+    cxxopts = [
+        "-std=c++20",
+        "-Wno-missing-template-arg-list-after-template-kw",
+    ],
+    includes = [
+        ".",
+        "include",
+        "libs",
+        "sql-common",
+    ],
+    linkopts = [
+        "-lpthread",
+        "-ldl",
+        "-lm",
+        "-lresolv",
+    ],
+    deps = [
+        "@lz4",
+        "@openssl//:crypto",
+        "@openssl//:ssl",
+        "@zlib",
+        "@zstd",
+    ],
+)
+
+alias(
+    name = "libmysqlclient",
+    actual = ":mysqlclient",
+)
+
+genrule(
+    name = "mysql_config",
+    outs = ["mysql_config"],
+    cmd = """cat > $@ <<'EOF'
+#!/bin/sh
+for arg in "$$@"; do
+  case "$$arg" in
+    --version)
+      echo "8.4.3"
+      exit 0
+      ;;
+    --cflags|--include)
+      echo ""
+      exit 0
+      ;;
+    --libs|--libs_r)
+      echo "-lmysqlclient -lssl -lcrypto -lz -lzstd -llz4 -ldl -lpthread -lm"
+      exit 0
+      ;;
+    --port)
+      echo "3306"
+      exit 0
+      ;;
+    --socket)
+      echo "/tmp/mysql.sock"
+      exit 0
+      ;;
+    --plugindir)
+      echo "/usr/lib/mysql/plugin"
+      exit 0
+      ;;
+    --variable=pkgincludedir)
+      echo "/usr/include/mysql"
+      exit 0
+      ;;
+    *)
+      ;;
+  esac
+done
+echo "8.4.3"
+EOF
+chmod +x $@""",
+    executable = True,
+)

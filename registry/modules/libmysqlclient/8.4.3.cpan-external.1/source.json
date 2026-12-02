@@ -1,0 +1,11 @@
+{
+    "integrity": "sha256-K5acQH8iweTaJKQxXyrePqtpBxXPBhCA7xTokobr+Fw=",
+    "overlay": {
+        "BUILD.bazel": "sha256-9ZAHrpO8+SjpIH3nVriDoVW5VDCFkMoPyq5ETP5Cafc=",
+        "include/my_config.h": "sha256-PWiRiVemLYuFGqyoM6dItT5w5Y7pnW0/4MfV1Y5zrGA=",
+        "include/mysql_version.h": "sha256-s2b1Qtda/V/YvuHXFv2yUKpJU6mXrXIBbYKgImrkY9g=",
+        "include/mysqld_error.h": "sha256-WGQ7noG8SM1k8kAjouEZNGKWdFIoaIW0k+8S5oRXndA="
+    },
+    "strip_prefix": "mysql-server-mysql-8.4.3",
+    "url": "https://github.com/mysql/mysql-server/archive/refs/tags/mysql-8.4.3.tar.gz"
+}
