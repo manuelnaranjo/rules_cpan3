@@ -5,10 +5,7 @@ package(default_visibility = ["//visibility:public"])
 cc_library(
     name = "mysqlclient",
     srcs = [
-        "sql-common/errmsg.cc",
-        "sql-common/my_time.cc",
         "sql-common/net_serv.cc",
-        "sql-common/pack.cc",
         "sql-common/sql_string.cc",
     ] + glob(
         [
