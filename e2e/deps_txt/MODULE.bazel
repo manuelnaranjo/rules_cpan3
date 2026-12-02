@@ -230,8 +230,13 @@ cpan.override(
     tools = ["@gnu-gsl//:gsl-config"],
 )
 cpan.override(
-    cc_deps = ["@librdkafka"],
+    cc_deps = [
+        "@librdkafka",
+        "@openssl//:crypto",
+        "@openssl//:ssl",
+    ],
     distribution = "Net-Kafka",
+    patches = ["//patches:Net-Kafka-link-openssl.patch"],
 )
 cpan.override(
     cc_deps = ["@zookeeper"],

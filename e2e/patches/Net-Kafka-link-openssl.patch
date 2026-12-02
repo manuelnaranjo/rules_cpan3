@@ -1,0 +1,12 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -40,7 +40,8 @@ WriteMakefile(
+     LICENSE       => 'perl',
+     VERSION_FROM  => 'lib/Net/Kafka.pm',
+     ABSTRACT_FROM => 'lib/Net/Kafka.pm',
+-    LIBS          => [ "-lrdkafka -lpthread" ],
++    LIBS          => [ "-lrdkafka -lssl -lcrypto -lpthread" ],
++    dynamic_lib   => { OTHERLDFLAGS => '-Wl,--no-as-needed' },
+     OBJECT        => '$(O_FILES)',
+     TYPEMAPS      => ['typemap'],
+     PREREQ_PM           => {
