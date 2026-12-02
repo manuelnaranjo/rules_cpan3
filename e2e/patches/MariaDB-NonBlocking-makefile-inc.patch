@@ -1,0 +1,10 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -133,7 +133,7 @@
+ foreach my $maybe_inc ( shellwords($cflags) ) {
+     next unless $maybe_inc =~ m/\B-I(\S+)/;
+     my $inc = $1;
+-    $makemaker_inc .= $inc;
++    $makemaker_inc .= " -I$inc";
+ }
+ $ccflags .= ' ' . $cflags;

@@ -1,0 +1,9 @@
+{
+    "integrity": "sha256-8hBQFEXOIb9ge6Ue+MEl4Q4i3/3/7Dd2RkYt9fAZFew=",
+    "overlay": {
+        "BUILD.bazel": "sha256-PJ/Da1yGdGR9pMehhWq6MoV2uGae16ChU72nUN8nhPQ=",
+        "include/config.h": "sha256-eWGM6yqhA6wwQy7Iyhbz4xrAUi7nOYZkkTSqOUxVVvM="
+    },
+    "strip_prefix": "unixODBC-2.3.12",
+    "url": "https://www.unixodbc.org/unixODBC-2.3.12.tar.gz"
+}
