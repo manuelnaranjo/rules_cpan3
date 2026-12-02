@@ -1,0 +1,71 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+_ZK_HEADERS = [
+    "proto.h",
+    "recordio.h",
+    "winconfig.h",
+    "zookeeper.h",
+    "zookeeper_log.h",
+    "zookeeper_version.h",
+]
+
+genrule(
+    name = "zookeeper_prefixed_headers",
+    srcs = ["include/" + h for h in _ZK_HEADERS],
+    outs = ["zookeeper/" + h for h in _ZK_HEADERS],
+    cmd = "mkdir -p $(@D)/zookeeper && cp $(SRCS) $(@D)/zookeeper/",
+)
+
+cc_library(
+    name = "zookeeper_mt",
+    srcs = [
+        "generated/zookeeper.jute.c",
+        "src/hashtable/hashtable.c",
+        "src/hashtable/hashtable_itr.c",
+        "src/mt_adaptor.c",
+        "src/recordio.c",
+        "src/zk_hashtable.c",
+        "src/zk_log.c",
+        "src/zookeeper.c",
+    ],
+    hdrs = [
+        "config.h",
+        "generated/zookeeper.jute.h",
+        "src/hashtable/hashtable.h",
+        "src/hashtable/hashtable_itr.h",
+        "src/hashtable/hashtable_private.h",
+        "src/zk_adaptor.h",
+        "src/zk_hashtable.h",
+    ] + [":zookeeper_prefixed_headers"] + ["include/" + h for h in _ZK_HEADERS],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DTHREADED",
+        "-DUSE_STATIC_LIB",
+        "-Wno-deprecated-declarations",
+        "-Wno-format",
+        "-Wno-pointer-sign",
+        "-Wno-unused-function",
+        "-Wno-unused-variable",
+    ],
+    includes = [
+        ".",
+        "generated",
+        "include",
+    ],
+    linkopts = select({
+        "@platforms//os:linux": [
+            "-lm",
+            "-lpthread",
+        ],
+        "//conditions:default": [
+            "-lpthread",
+        ],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "zookeeper",
+    actual = ":zookeeper_mt",
+    visibility = ["//visibility:public"],
+)

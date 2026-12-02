@@ -38,6 +38,8 @@ bazel_dep(name = "libmysqlclient", version = "8.4.3.cpan-external.1")
 bazel_dep(name = "imagemagick", version = "7.1.2-13.cpan-external.1")
 bazel_dep(name = "krb5", version = "1.22.3.cpan-external.1")
 bazel_dep(name = "curl", version = "8.12.0.bcr.1")
+bazel_dep(name = "librdkafka", version = "2.15.0")
+bazel_dep(name = "zookeeper", version = "3.4.14.cpan-external.1")
 bazel_dep(name = "awk.bzl", version = "0.2.3")
 bazel_dep(name = "gnu-gsl", version = "2.8.cpan-external.1")
 bazel_dep(name = "grpc", version = "1.85.4")
@@ -226,6 +228,15 @@ cpan.override(
     cc_deps = ["@gnu-gsl//:gsl"],
     distribution = "Math-GSL",
     tools = ["@gnu-gsl//:gsl-config"],
+)
+cpan.override(
+    cc_deps = ["@librdkafka"],
+    distribution = "Net-Kafka",
+)
+cpan.override(
+    cc_deps = ["@zookeeper"],
+    distribution = "Net-ZooKeeper",
+    manual_tests = ["t/35_log.t"],
 )
 cpan.override(
     cc_deps = [
