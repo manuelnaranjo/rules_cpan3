@@ -1,0 +1,11 @@
+module(
+    name = "libmysqlclient",
+    version = "8.4.3.cpan-external.1",
+    compatibility_level = 1,
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.14")
+bazel_dep(name = "zlib", version = "1.3.1.bcr.5")
+bazel_dep(name = "openssl", version = "3.3.1.bcr.13")
+bazel_dep(name = "zstd", version = "1.5.7.bcr.1")
+bazel_dep(name = "lz4", version = "1.10.0.bcr.2")

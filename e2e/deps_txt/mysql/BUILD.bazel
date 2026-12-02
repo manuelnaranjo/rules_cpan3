@@ -1,0 +1,38 @@
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+string_flag(
+    name = "provider",
+    build_setting_default = "libmysqlclient",
+    values = [
+        "libmysqlclient",
+        "mariadb-connector-c",
+    ],
+)
+
+config_setting(
+    name = "use_libmysqlclient",
+    flag_values = {":provider": "libmysqlclient"},
+)
+
+config_setting(
+    name = "use_mariadb_connector_c",
+    flag_values = {":provider": "mariadb-connector-c"},
+)
+
+alias(
+    name = "mysqlclient",
+    actual = select({
+        ":use_mariadb_connector_c": "@mariadb-connector-c//:mariadb",
+        "//conditions:default": "@libmysqlclient//:libmysqlclient",
+    }),
+)
+
+alias(
+    name = "mysql_config",
+    actual = select({
+        ":use_mariadb_connector_c": "@mariadb-connector-c//:mysql_config",
+        "//conditions:default": "@libmysqlclient//:mysql_config",
+    }),
+)
