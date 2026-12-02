@@ -47,6 +47,8 @@ cc_library(
         "-DSHLIBEXT=\\\".so\\\"",
         "-DUNIXODBC_SOURCE=1",
         "-DSTRICT_ODBC_ERROR=1",
+        "-DLTDL=1",
+        "-DLT_OBJDIR=\\\".libs/\\\"",
         "-DLT_SCOPE=extern",
     ],
     includes = [
