@@ -1,0 +1,9 @@
+{
+    "integrity": "sha256-sU96D+zovTTH//pGA55WOsU2dgfGElF6p703MGr70c0=",
+    "strip_prefix": "zookeeper-3.4.14/zookeeper-client/zookeeper-client-c",
+    "url": "https://archive.apache.org/dist/zookeeper/zookeeper-3.4.14/zookeeper-3.4.14.tar.gz",
+    "overlay": {
+        "BUILD.bazel": "sha256-aWetH2G5oG7Xyn95B9TFsmmalBFDBdYTLtUhu9bV/JQ=",
+        "config.h": "sha256-J4K0kAy4Rnu1gMXIt/q+hXznG1xpeOjCimviCAq9mO8="
+    }
+}
