@@ -7,6 +7,3 @@ common --@rules_perl//perl/settings:xs=true
 
 # Import shared configuration from repo root
 import %workspace%/../../shared.bazelrc
-
-# Use OpenSSL in curl so librdkafka doesn't pull in BoringSSL
-common --@curl//:ssl_lib=openssl
