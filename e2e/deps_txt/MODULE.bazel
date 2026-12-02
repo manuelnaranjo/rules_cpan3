@@ -33,6 +33,8 @@ bazel_dep(name = "cmark", version = "0.31.1.cpan-external.1")
 bazel_dep(name = "libsass", version = "3.6.6.cpan-external.1")
 bazel_dep(name = "discount", version = "3.0.2.0.cpan-external.1")
 bazel_dep(name = "libiconv", version = "1.18.cpan-external.1")
+bazel_dep(name = "mariadb-connector-c", version = "3.4.3.cpan-external.1")
+bazel_dep(name = "imagemagick", version = "7.1.2-13.cpan-external.1")
 bazel_dep(name = "krb5", version = "1.22.3.cpan-external.1")
 bazel_dep(name = "curl", version = "8.12.0.bcr.1")
 bazel_dep(name = "awk.bzl", version = "0.2.3")
@@ -414,5 +416,14 @@ cpan.override(
 cpan.override(
     distribution = "Inline-Java",
     tools = ["@rules_java//toolchains:current_java_runtime"],
+)
+cpan.override(
+    cc_deps = ["@mariadb-connector-c//:mariadb"],
+    distribution = "DBD-mysql",
+    tools = ["@mariadb-connector-c//:mysql_config"],
+)
+cpan.override(
+    cc_deps = ["@imagemagick//:MagickCore"],
+    distribution = "Image-Magick",
 )
 use_repo(cpan, "cpan")

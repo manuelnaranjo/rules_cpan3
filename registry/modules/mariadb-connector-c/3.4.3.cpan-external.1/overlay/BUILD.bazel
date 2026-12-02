@@ -1,0 +1,132 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "mariadb",
+    srcs = [
+        "libmariadb/get_password.c",
+        "libmariadb/ma_alloc.c",
+        "libmariadb/ma_array.c",
+        "libmariadb/ma_charset.c",
+        "libmariadb/ma_client_plugin.c",
+        "libmariadb/ma_compress.c",
+        "libmariadb/ma_context.c",
+        "libmariadb/ma_decimal.c",
+        "libmariadb/ma_default.c",
+        "libmariadb/ma_dtoa.c",
+        "libmariadb/ma_errmsg.c",
+        "libmariadb/ma_hashtbl.c",
+        "libmariadb/ma_init.c",
+        "libmariadb/ma_io.c",
+        "libmariadb/ma_list.c",
+        "libmariadb/ma_ll2str.c",
+        "libmariadb/ma_loaddata.c",
+        "libmariadb/ma_net.c",
+        "libmariadb/ma_password.c",
+        "libmariadb/ma_pvio.c",
+        "libmariadb/ma_stmt_codec.c",
+        "libmariadb/ma_string.c",
+        "libmariadb/ma_time.c",
+        "libmariadb/ma_tls.c",
+        "libmariadb/mariadb_async.c",
+        "libmariadb/mariadb_charset.c",
+        "libmariadb/mariadb_dyncol.c",
+        "libmariadb/mariadb_lib.c",
+        "libmariadb/mariadb_rpl.c",
+        "libmariadb/mariadb_stmt.c",
+        "libmariadb/mysql8_compat.c",
+        "libmariadb/secure/openssl.c",
+        "libmariadb/secure/openssl_crypt.c",
+        "plugins/auth/caching_sha2_pw.c",
+        "plugins/auth/my_auth.c",
+        "plugins/auth/old_password.c",
+        "plugins/pvio/pvio_socket.c",
+    ],
+    hdrs = glob(["include/**/*.h"]),
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DLIBMARIADB",
+        "-DHAVE_PTHREAD_H=1",
+        "-include",
+        "pthread.h",
+        "-DENABLED_LOCAL_INFILE=0",
+        "-DLOCAL_INFILE_MODE_OFF=0",
+        "-DLOCAL_INFILE_MODE_ON=1",
+        "-DLOCAL_INFILE_MODE_AUTO=2",
+        "-DMARIADB_MACHINE_TYPE=\\\"x86_64\\\"",
+        "-DMARIADB_SYSTEM_TYPE=\\\"Linux\\\"",
+        "-Wno-deprecated-declarations",
+    ],
+    includes = ["include"],
+    linkopts = [
+        "-ldl",
+        "-lpthread",
+        "-lm",
+    ],
+    deps = [
+        "@openssl//:crypto",
+        "@openssl//:ssl",
+        "@zlib",
+    ],
+)
+
+alias(
+    name = "mysqlclient",
+    actual = ":mariadb",
+)
+
+alias(
+    name = "mariadb-connector-c",
+    actual = ":mariadb",
+)
+
+genrule(
+    name = "mysql_config",
+    outs = ["mysql_config"],
+    cmd = """cat > $@ <<'EOF'
+#!/bin/sh
+for arg in "$$@"; do
+  case "$$arg" in
+    --version)
+      echo "10.8.8-MariaDB"
+      exit 0
+      ;;
+    --cflags|--include)
+      echo ""
+      exit 0
+      ;;
+    --libs|--libs_r)
+      echo "-lmariadb -lssl -lcrypto -lz -ldl -lpthread -lm"
+      exit 0
+      ;;
+    --port)
+      echo "3306"
+      exit 0
+      ;;
+    --socket)
+      echo "/run/mysqld/mysqld.sock"
+      exit 0
+      ;;
+    --plugindir)
+      echo "/usr/lib/mariadb/plugin"
+      exit 0
+      ;;
+    --variable=pkgincludedir)
+      echo "/usr/include/mariadb"
+      exit 0
+      ;;
+    *)
+      ;;
+  esac
+done
+echo "10.8.8-MariaDB"
+EOF
+chmod +x $@""",
+    executable = True,
+)
+
+alias(
+    name = "mariadb_config",
+    actual = ":mysql_config",
+)

@@ -1,0 +1,10 @@
+{
+    "integrity": "sha256-Nhe//kl2kP/ltzEifQJtsRUOE43bEpSBoeICRC5VhRI=",
+    "overlay": {
+        "BUILD.bazel": "sha256-pqeUY4C8xlndos/l78jWNi9GfIe/r1hy4/KruFWRipE=",
+        "MagickCore/magick-baseconfig.h": "sha256-6zwdAWrgc2t2CtEaBgG3uKQ3zp3NGlA2yDPccqZX6rA=",
+        "MagickCore/version.h": "sha256-hBv6NVS385JC4vKMmT+fMWIOivOtF9Wi1wy69YJLSO4="
+    },
+    "strip_prefix": "ImageMagick-7.1.2-13",
+    "url": "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-13.tar.gz"
+}

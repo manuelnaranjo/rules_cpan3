@@ -1,0 +1,28 @@
+--- a/include/mysql.h
++++ b/include/mysql.h
+@@ -894,6 +894,25 @@
+
+ #define HAVE_MYSQL_REAL_CONNECT
+
++/* MySQL 8.x compatibility for DBD::mysql >= 5.0 */
++#ifndef MYSQL_OPT_COMPRESSION_ALGORITHMS
++#define MYSQL_OPT_COMPRESSION_ALGORITHMS 9901
++#endif
++#ifndef MYSQL_OPT_GET_SERVER_PUBLIC_KEY
++#define MYSQL_OPT_GET_SERVER_PUBLIC_KEY 9902
++#endif
++#ifndef MYSQL_OPT_SSL_MODE
++#define MYSQL_OPT_SSL_MODE 9903
++#endif
++#ifndef SSL_MODE_DISABLED
++#define SSL_MODE_DISABLED 1
++#define SSL_MODE_PREFERRED 2
++#define SSL_MODE_REQUIRED 3
++#define SSL_MODE_VERIFY_CA 4
++#define SSL_MODE_VERIFY_IDENTITY 5
++#endif
++unsigned long STDCALL mysql_real_escape_string_quote(MYSQL *mysql, char *to, const char *from, unsigned long length, char quote);
++my_bool STDCALL mysql_stmt_bind_named_param(MYSQL_STMT *stmt, MYSQL_BIND *bnd, unsigned n_params, const char **names);
+
+ #ifdef	__cplusplus
+ }

@@ -1,0 +1,84 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "MagickCore-7.Q16HDRI",
+    srcs = glob(
+        [
+            "MagickCore/*.c",
+            "coders/*.c",
+            "filters/*.c",
+        ],
+        exclude = [
+            "coders/x.c",
+            "coders/xwd.c",
+            "coders/dps.c",
+        ],
+    ),
+    hdrs = glob([
+        "MagickCore/*.h",
+        "coders/*.h",
+    ]),
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DMAGICKCORE_HDRI_ENABLE=1",
+        "-DMAGICKCORE_QUANTUM_DEPTH=16",
+        "-include",
+        "stddef.h",
+        "-Wno-deprecated-declarations",
+        "-Wno-unused-result",
+    ],
+    includes = ["."],
+    linkopts = [
+        "-lpthread",
+        "-lm",
+        "-ldl",
+    ],
+    deps = [
+        "@bzip2//:bz2",
+        "@libxml2",
+        "@zlib",
+    ],
+)
+
+cc_library(
+    name = "MagickWand",
+    srcs = glob(["MagickWand/*.c"]),
+    hdrs = glob(["MagickWand/*.h"]),
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DMAGICKCORE_HDRI_ENABLE=1",
+        "-DMAGICKCORE_QUANTUM_DEPTH=16",
+        "-include",
+        "stddef.h",
+    ],
+    includes = ["."],
+    deps = [":MagickCore"],
+)
+
+cc_binary(
+    name = "magick",
+    srcs = ["utilities/magick.c"],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-DMAGICKCORE_HDRI_ENABLE=1",
+        "-DMAGICKCORE_QUANTUM_DEPTH=16",
+        "-include",
+        "stddef.h",
+    ],
+    deps = [
+        ":MagickCore",
+        ":MagickWand",
+    ],
+)
+
+alias(
+    name = "MagickCore",
+    actual = ":MagickCore-7.Q16HDRI",
+)
+
+alias(
+    name = "imagemagick",
+    actual = ":MagickCore-7.Q16HDRI",
+)
