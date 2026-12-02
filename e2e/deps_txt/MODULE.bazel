@@ -45,6 +45,8 @@ bazel_dep(name = "gnu-gsl", version = "2.8.cpan-external.1")
 bazel_dep(name = "grpc", version = "1.85.4")
 bazel_dep(name = "libcap", version = "2.27.bcr.4")
 bazel_dep(name = "libpcap", version = "1.10.5.bcr.4")
+bazel_dep(name = "libmaxminddb", version = "1.12.2")
+bazel_dep(name = "unixodbc", version = "2.3.12.cpan-external.1")
 bazel_dep(name = "libuv", version = "1.48.0.bcr.2")
 bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
 bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
@@ -442,5 +444,23 @@ cpan.override(
 cpan.override(
     cc_deps = ["@imagemagick//:MagickCore"],
     distribution = "Image-Magick",
+)
+cpan.override(
+    cc_deps = ["@mariadb-connector-c//:mariadb"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-libmariadbclient",
+)
+cpan.override(
+    distribution = "MariaDB-NonBlocking",
+    patches = ["//patches:MariaDB-NonBlocking-makefile-inc.patch"],
+)
+cpan.override(
+    cc_deps = ["@libmaxminddb"],
+    distribution = "MaxMind-DB-Reader-XS",
+)
+cpan.override(
+    cc_deps = ["@unixodbc//:odbc"],
+    distribution = "DBD-ODBC",
+    tools = ["@unixodbc//:odbc_config"],
 )
 use_repo(cpan, "cpan")
