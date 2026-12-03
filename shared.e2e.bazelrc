@@ -8,3 +8,6 @@ common --@rules_perl//perl/settings:xs=true
 
 # Import shared configuration from repo root
 import %workspace%/../../shared.bazelrc
+
+# Use OpenSSL for curl (needed by librdkafka)
+build --@curl//:ssl_lib=openssl
