@@ -1,0 +1,18 @@
+--- a/src/descriptorloader.h
++++ b/src/descriptorloader.h
+@@ -47,7 +47,13 @@
+ class DescriptorLoader {
+     class CollectMultiFileErrors : public google::protobuf::compiler::MultiFileErrorCollector {
+     public:
+-        virtual void AddError(const std::string &filename, int line, int column, const std::string &message);
+-        virtual void AddWarning(const std::string &filename, int line, int column, const std::string &message);
++        void AddError(const std::string &filename, int line, int column, const std::string &message);
++        void AddWarning(const std::string &filename, int line, int column, const std::string &message);
++        void RecordError(absl::string_view filename, int line, int column, absl::string_view message) override {
++            AddError(std::string(filename), line, column, std::string(message));
++        }
++        void RecordWarning(absl::string_view filename, int line, int column, absl::string_view message) override {
++            AddWarning(std::string(filename), line, column, std::string(message));
++        }
+ 
+         void maybe_croak();

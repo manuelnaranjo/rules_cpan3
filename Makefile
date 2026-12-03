@@ -70,7 +70,7 @@ all: pre-commit build test
 ci: pre-commit build test
 
 # Build all workspaces: root and end-to-end suites
-build: build-root build-smoke build-pakket build-deps-txt
+build: clean build-root build-smoke build-pakket build-deps-txt
 
 # Test all workspaces: root and end-to-end suites
 test: test-root test-smoke test-pakket test-deps-txt

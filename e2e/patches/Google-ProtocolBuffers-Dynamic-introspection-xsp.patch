@@ -1,0 +1,14 @@
+--- a/xsp/introspection.xsp
++++ b/xsp/introspection.xsp
+@@ -127,1 +127,1 @@
+-    int label();
++    int label() %code{% RETVAL = THIS->is_required() ? google::protobuf::FieldDescriptor::LABEL_REQUIRED : (THIS->is_repeated() ? google::protobuf::FieldDescriptor::LABEL_REPEATED : google::protobuf::FieldDescriptor::LABEL_OPTIONAL); %};
+@@ -210,1 +210,1 @@
+-    bool is_synthetic() const;
++    bool is_synthetic() const %code{% PERL_UNUSED_VAR(THIS); RETVAL = false; %};
+@@ -244,1 +244,1 @@
+-           const std::string &name = value_descriptor->name();
++           std::string name(value_descriptor->name());
+@@ -257,1 +257,1 @@
+-            const std::string &name = value_descriptor->name();
++            std::string name(value_descriptor->name());

@@ -1,0 +1,11 @@
+--- a/src/dynamic.cpp
++++ b/src/dynamic.cpp
+@@ -380,7 +380,7 @@
+ 
+     for (unordered_set<const FileDescriptor *>::iterator it = files.begin(), en = files.end(); it != en; ++it) {
+         const FileDescriptor *file = *it;
+-        const string &file_package = file->package();
++        string file_package(file->package());
+         bool is_exact = false;
+ 
+         if (pb_package_or_prefix == file_package) {
