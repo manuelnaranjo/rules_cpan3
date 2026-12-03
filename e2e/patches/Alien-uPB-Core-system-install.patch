@@ -1,0 +1,8 @@
+--- a/inc/AU/Build.pm
++++ b/inc/AU/Build.pm
+@@ -1,4 +1,5 @@
+ package AU::Build;
++sub alien_check_installed_version { '0.23' }
+ 
+ use strict;
+ use warnings;

@@ -478,6 +478,7 @@ cpan.override(
 cpan.override(
     cc_deps = ["@upb-core//:upb"],
     distribution = "Alien-uPB-Core",
+    patches = ["//patches:Alien-uPB-Core-system-install.patch"],
 )
 cpan.override(
     cc_deps = ["@upb-core//:upb"],
@@ -486,5 +487,6 @@ cpan.override(
 cpan.override(
     cc_deps = ["@cyrus-sasl//:sasl"],
     distribution = "Authen-SASL-XS",
+    patches = ["//patches:Authen-SASL-XS-cyrus-sasl-2.1.28.patch"],
 )
 use_repo(cpan, "cpan")
