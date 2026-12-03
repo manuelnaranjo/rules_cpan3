@@ -1,0 +1,12 @@
+--- a/XS.xs
++++ b/XS.xs
+@@ -49,6 +49,9 @@
+ 
+ #else
+ 
++#ifndef SASL2
++#define SASL2 1
++#endif
+ #include <sasl.h>
+ 
+ #endif
