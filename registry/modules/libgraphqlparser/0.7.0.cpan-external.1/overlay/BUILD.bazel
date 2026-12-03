@@ -1,35 +1,40 @@
+load("@aspect_bazel_lib//lib:run_binary.bzl", "run_binary")
+load("@aspect_rules_py//py:defs.bzl", "py_binary")
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 package(default_visibility = ["//visibility:public"])
 
-genrule(
+py_binary(
+    name = "generate_ast_bin",
+    srcs = ["generate_ast.py"] + glob(["ast/*.py"]),
+    main = "generate_ast.py",
+)
+
+run_binary(
     name = "generate_ast",
-    srcs = glob(["ast/**"]),
+    srcs = ["ast/ast.ast"],
     outs = [
+        "Ast.cpp",
         "Ast.h",
         "AstVisitor.h",
-        "Ast.cpp",
-        "c/GraphQLAst.h",
-        "c/GraphQLAst.cpp",
-        "c/GraphQLAstForEachConcreteType.h",
-        "JsonVisitor.h.inc",
         "JsonVisitor.cpp.inc",
+        "JsonVisitor.h.inc",
+        "c/GraphQLAst.cpp",
+        "c/GraphQLAst.h",
+        "c/GraphQLAstForEachConcreteType.h",
     ],
-    cmd = """
-TMP_AST=$$(mktemp -d)
-cp -r $$(dirname $(execpath ast/ast.py))/* $$TMP_AST/
-python3 -m lib2to3 -w -n --no-diffs $$TMP_AST >/dev/null 2>&1
-AST_FILE=$(execpath ast/ast.ast)
-python3 $$TMP_AST/ast.py cxx $$AST_FILE > $(execpath Ast.h)
-python3 $$TMP_AST/ast.py cxx_visitor $$AST_FILE > $(execpath AstVisitor.h)
-python3 $$TMP_AST/ast.py cxx_impl $$AST_FILE > $(execpath Ast.cpp)
-python3 $$TMP_AST/ast.py c $$AST_FILE > $(execpath c/GraphQLAst.h)
-python3 $$TMP_AST/ast.py c_impl $$AST_FILE > $(execpath c/GraphQLAst.cpp)
-python3 $$TMP_AST/ast.py c_visitor_impl $$AST_FILE > $(execpath c/GraphQLAstForEachConcreteType.h)
-python3 $$TMP_AST/ast.py cxx_json_visitor_header $$AST_FILE > $(execpath JsonVisitor.h.inc)
-python3 $$TMP_AST/ast.py cxx_json_visitor_impl $$AST_FILE > $(execpath JsonVisitor.cpp.inc)
-rm -rf $$TMP_AST
-""",
+    args = [
+        "$(execpath ast/ast.ast)",
+        "$(execpath Ast.h)",
+        "$(execpath AstVisitor.h)",
+        "$(execpath Ast.cpp)",
+        "$(execpath c/GraphQLAst.h)",
+        "$(execpath c/GraphQLAst.cpp)",
+        "$(execpath c/GraphQLAstForEachConcreteType.h)",
+        "$(execpath JsonVisitor.h.inc)",
+        "$(execpath JsonVisitor.cpp.inc)",
+    ],
+    tool = ":generate_ast_bin",
 )
 
 cc_library(
