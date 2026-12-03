@@ -13,7 +13,7 @@
 +    if (open my $out, '>', 'src/myconversions.cc') { print $out $content; close $out; }
 +  }
 +}
-@@ -14,7 +22,7 @@
+@@ -14,6 +22,6 @@
      'ExtUtils::Typemap::Basic'       => '0.04',
    },
    early_includes => [qw()],
