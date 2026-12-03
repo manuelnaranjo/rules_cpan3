@@ -1,0 +1,9 @@
+{
+    "integrity": "sha256-fM/Gq9Ae1nwaCSSzU+Um8bdmsh9C1FYu5jWo6/xbs4w=",
+    "overlay": {
+        "BUILD.bazel": "sha256-SSLIm794+VJ8rMnAhCaF+kgppMgMRaFGKeHyRSAtdW4=",
+        "include/config.h": "sha256-Tc5cNXVYtqn2noTI0ha4YoAwXXYNB5CnBTIPp8AIAxI="
+    },
+    "strip_prefix": "cyrus-sasl-2.1.28",
+    "url": "https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz"
+}

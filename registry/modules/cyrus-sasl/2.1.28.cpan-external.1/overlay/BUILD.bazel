@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "sasl",
+    srcs = glob(
+        [
+            "lib/*.c",
+            "common/*.c",
+        ],
+        allow_empty = True,
+        exclude = [
+            "lib/windlopen.c",
+            "lib/getsubopt.c",
+            "lib/snprintf.c",
+            "lib/getnameinfo.c",
+            "lib/getaddrinfo.c",
+        ],
+    ),
+    hdrs = glob(
+        [
+            "include/*.h",
+            "lib/*.h",
+            "common/*.h",
+        ],
+        allow_empty = True,
+    ),
+    copts = [
+        "-DHAVE_CONFIG_H=1",
+        "-DLIBSASL_EXPORTS=1",
+        "-DPLUGINDIR=\\\"/usr/lib/sasl2\\\"",
+        "-DCONFIGDIR=\\\"/etc/sasl2\\\"",
+        "-D_GNU_SOURCE",
+        "-w",
+    ],
+    includes = [
+        "common",
+        "include",
+        "lib",
+    ],
+    linkopts = ["-ldl"],
+)

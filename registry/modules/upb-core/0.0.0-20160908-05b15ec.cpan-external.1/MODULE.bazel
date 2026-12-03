@@ -1,0 +1,7 @@
+module(
+    name = "upb-core",
+    version = "0.0.0-20160908-05b15ec.cpan-external.1",
+    compatibility_level = 0,
+)
+
+bazel_dep(name = "rules_cc", version = "0.1.1")
