@@ -183,6 +183,10 @@ cpan.override(
 cpan.override(
     cc_deps = ["@grpc"],
     distribution = "grpc-xs",
+    patches = [
+        "//patches:grpc-xs-skip-checklib.patch",
+        "//patches:grpc-xs-credentials.patch",
+    ],
 )
 cpan.override(
     cc_deps = ["@linux-pam"],

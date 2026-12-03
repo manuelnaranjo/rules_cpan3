@@ -32,7 +32,7 @@ cc_library(
             "libltdl/libltdl/*.h",
         ],
         allow_empty = True,
-    ),
+    ) + ["unixodbc.h"],
     copts = [
         "-DHAVE_CONFIG_H=1",
         "-DHAVE_UNISTD_H=1",
@@ -69,8 +69,8 @@ cc_library(
 )
 
 genrule(
-    name = "odbc_config",
-    outs = ["odbc_config_bin"],
+    name = "odbc_config_gen",
+    outs = ["odbc_config"],
     cmd = """cat > $@ <<'EOF'
 #!/bin/sh
 for arg in "$$@"; do
@@ -79,8 +79,47 @@ for arg in "$$@"; do
       echo "2.3.12"
       exit 0
       ;;
-    --cflags|--include-prefix)
+    --cflags)
+      OLD_IFS="$$IFS"
+      IFS=:
+      for d in $$CPATH; do
+        if [ -f "$$d/sql.h" ]; then
+          echo "-I$$d -I$$(dirname $$d)"
+          exit 0
+        fi
+      done
+      IFS="$$OLD_IFS"
       echo ""
+      exit 0
+      ;;
+    --include-prefix)
+      OLD_IFS="$$IFS"
+      IFS=:
+      for d in $$CPATH; do
+        if [ -f "$$d/sql.h" ]; then
+          echo "$$d"
+          exit 0
+        fi
+      done
+      IFS="$$OLD_IFS"
+      echo ""
+      exit 0
+      ;;
+    --prefix)
+      OLD_IFS="$$IFS"
+      IFS=:
+      for d in $$CPATH; do
+        if [ -f "$$d/sql.h" ]; then
+          dirname "$$d"
+          exit 0
+        fi
+      done
+      IFS="$$OLD_IFS"
+      echo "/usr"
+      exit 0
+      ;;
+    --lib-prefix)
+      echo "$${LD_LIBRARY_PATH%%:*}"
       exit 0
       ;;
     --libs)
