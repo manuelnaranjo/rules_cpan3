@@ -47,6 +47,9 @@ bazel_dep(name = "libcap", version = "2.27.bcr.4")
 bazel_dep(name = "libpcap", version = "1.10.5.bcr.4")
 bazel_dep(name = "libmaxminddb", version = "1.12.2")
 bazel_dep(name = "unixodbc", version = "2.3.12.cpan-external.1")
+bazel_dep(name = "libgraphqlparser", version = "0.7.0.cpan-external.1")
+bazel_dep(name = "upb-core", version = "0.0.0-20160908-05b15ec.cpan-external.1")
+bazel_dep(name = "cyrus-sasl", version = "2.1.28.cpan-external.1")
 bazel_dep(name = "libuv", version = "1.48.0.bcr.2")
 bazel_dep(name = "libidn", version = "1.42.cpan-external.1")
 bazel_dep(name = "libssh2", version = "1.11.1.bcr.2")
@@ -463,5 +466,21 @@ cpan.override(
     cc_deps = ["@unixodbc//:odbc"],
     distribution = "DBD-ODBC",
     tools = ["@unixodbc//:odbc_config"],
+)
+cpan.override(
+    cc_deps = ["@libgraphqlparser//:graphqlparser"],
+    distribution = "Parser-GraphQL-XS",
+)
+cpan.override(
+    cc_deps = ["@upb-core//:upb"],
+    distribution = "Alien-uPB-Core",
+)
+cpan.override(
+    cc_deps = ["@upb-core//:upb"],
+    distribution = "Google-ProtocolBuffers-Dynamic",
+)
+cpan.override(
+    cc_deps = ["@cyrus-sasl//:sasl"],
+    distribution = "Authen-SASL-XS",
 )
 use_repo(cpan, "cpan")

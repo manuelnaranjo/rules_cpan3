@@ -1,0 +1,8 @@
+{
+    "integrity": "sha256-Y9rgGPlw3Cvc5DHLr7+gvT5rELugeLuZejwaQIlKo1w=",
+    "overlay": {
+        "BUILD.bazel": "sha256-FB/hOWWmUrtJ2IE5lxqzN4waeLWNyEhfoEXZhjhwy98="
+    },
+    "strip_prefix": "libgraphqlparser-0.7.0",
+    "url": "https://github.com/graphql/libgraphqlparser/archive/refs/tags/v0.7.0.tar.gz"
+}

@@ -1,0 +1,89 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+genrule(
+    name = "generate_ast",
+    srcs = glob(["ast/**"]),
+    outs = [
+        "Ast.h",
+        "AstVisitor.h",
+        "Ast.cpp",
+        "c/GraphQLAst.h",
+        "c/GraphQLAst.cpp",
+        "c/GraphQLAstForEachConcreteType.h",
+        "JsonVisitor.h.inc",
+        "JsonVisitor.cpp.inc",
+    ],
+    cmd = """
+TMP_AST=$$(mktemp -d)
+cp -r $$(dirname $(execpath ast/ast.py))/* $$TMP_AST/
+python3 -m lib2to3 -w -n --no-diffs $$TMP_AST >/dev/null 2>&1
+AST_FILE=$(execpath ast/ast.ast)
+python3 $$TMP_AST/ast.py cxx $$AST_FILE > $(execpath Ast.h)
+python3 $$TMP_AST/ast.py cxx_visitor $$AST_FILE > $(execpath AstVisitor.h)
+python3 $$TMP_AST/ast.py cxx_impl $$AST_FILE > $(execpath Ast.cpp)
+python3 $$TMP_AST/ast.py c $$AST_FILE > $(execpath c/GraphQLAst.h)
+python3 $$TMP_AST/ast.py c_impl $$AST_FILE > $(execpath c/GraphQLAst.cpp)
+python3 $$TMP_AST/ast.py c_visitor_impl $$AST_FILE > $(execpath c/GraphQLAstForEachConcreteType.h)
+python3 $$TMP_AST/ast.py cxx_json_visitor_header $$AST_FILE > $(execpath JsonVisitor.h.inc)
+python3 $$TMP_AST/ast.py cxx_json_visitor_impl $$AST_FILE > $(execpath JsonVisitor.cpp.inc)
+rm -rf $$TMP_AST
+""",
+)
+
+cc_library(
+    name = "graphqlparser_internal",
+    srcs = glob(
+        [
+            "*.cpp",
+            "*.c",
+            "*.hpp",
+            "*.hh",
+            "c/*.cpp",
+            "c/*.c",
+        ],
+        allow_empty = True,
+        exclude = [
+            "**/*test*",
+            "dump_json_ast.cpp",
+        ],
+    ) + [
+        ":Ast.cpp",
+        ":c/GraphQLAst.cpp",
+    ],
+    hdrs = glob(
+        [
+            "*.h",
+            "*.hpp",
+            "*.hh",
+            "c/*.h",
+        ],
+        allow_empty = True,
+    ) + [
+        ":Ast.h",
+        ":AstVisitor.h",
+        ":JsonVisitor.cpp.inc",
+        ":JsonVisitor.h.inc",
+        ":c/GraphQLAst.h",
+        ":c/GraphQLAstForEachConcreteType.h",
+    ],
+    includes = ["."],
+)
+
+cc_library(
+    name = "graphqlparser",
+    hdrs = glob(
+        [
+            "*.h",
+            "c/*.h",
+        ],
+        allow_empty = True,
+    ) + [
+        ":Ast.h",
+        ":AstVisitor.h",
+        ":c/GraphQLAst.h",
+    ],
+    include_prefix = "graphqlparser",
+    deps = [":graphqlparser_internal"],
+)

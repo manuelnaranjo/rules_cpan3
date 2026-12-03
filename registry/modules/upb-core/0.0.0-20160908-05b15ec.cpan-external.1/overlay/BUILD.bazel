@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "upb",
+    srcs = glob(
+        [
+            "upb/*.c",
+            "upb/pb/*.c",
+            "upb/json/*.c",
+            "upb/bindings/stdc/*.c",
+        ],
+        allow_empty = True,
+        exclude = [
+            "**/*test*",
+            "upb/pb/compile_decoder_x64.c",
+        ],
+    ),
+    hdrs = glob(
+        [
+            "upb/*.h",
+            "upb/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = ["."],
+)
