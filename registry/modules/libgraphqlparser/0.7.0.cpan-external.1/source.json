@@ -1,7 +1,8 @@
 {
     "integrity": "sha256-Y9rgGPlw3Cvc5DHLr7+gvT5rELugeLuZejwaQIlKo1w=",
     "overlay": {
-        "BUILD.bazel": "sha256-FB/hOWWmUrtJ2IE5lxqzN4waeLWNyEhfoEXZhjhwy98="
+        "BUILD.bazel": "sha256-mxCsb/9pZTsHx6p14dkMzPXFyZiy12b01qZv4MDhvhk=",
+        "generate_ast.py": "sha256-a3niQ1aV1aO52LiD8J1Nz6giBEIJ7XXbjN34VwSZ1qA="
     },
     "strip_prefix": "libgraphqlparser-0.7.0",
     "url": "https://github.com/graphql/libgraphqlparser/archive/refs/tags/v0.7.0.tar.gz"
