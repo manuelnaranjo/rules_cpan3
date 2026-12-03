@@ -1,0 +1,22 @@
+--- a/src/sourcetree.h
++++ b/src/sourcetree.h
+@@ -14,6 +14,9 @@
+     OverlaySourceTree(MemorySourceTree *memory, google::protobuf::compiler::SourceTree *fallback);
+ 
+     virtual google::protobuf::io::ZeroCopyInputStream *Open(const std::string &filename);
++    google::protobuf::io::ZeroCopyInputStream *Open(absl::string_view filename) override {
++        return Open(std::string(filename));
++    }
+     virtual std::string GetLastErrorMessage();
+ 
+ private:
+@@ -25,6 +28,9 @@
+ public:
+     void AddFile(const std::string &filename, const char *data, size_t len);
+     virtual google::protobuf::io::ZeroCopyInputStream *Open(const std::string &filename);
++    google::protobuf::io::ZeroCopyInputStream *Open(absl::string_view filename) override {
++        return Open(std::string(filename));
++    }
+ 
+ private:
+     UMS_NS::unordered_map<std::string, std::string> sources;

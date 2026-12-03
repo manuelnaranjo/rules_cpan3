@@ -1,0 +1,7 @@
+--- a/xsp/dynamic.xsp
++++ b/xsp/dynamic.xsp
+@@ -3,2 +3,4 @@
+ %{
++#undef Poison
++#undef Copy
+ #include "dynamic.h"

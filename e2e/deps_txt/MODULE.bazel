@@ -483,6 +483,20 @@ cpan.override(
 cpan.override(
     cc_deps = ["@upb-core//:upb"],
     distribution = "Google-ProtocolBuffers-Dynamic",
+    patches = [
+        "//patches:Google-ProtocolBuffers-Dynamic-protobuf35.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-mapper.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-descriptorloader-h.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-descriptorloader-cpp.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-sourcetree.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-dynamic.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-gpb-mapping.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-dynamic-pkg.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-introspection.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-xsp.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-introspection-xsp.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-dynamic-h.patch",
+    ],
 )
 cpan.override(
     cc_deps = ["@cyrus-sasl//:sasl"],

@@ -1,0 +1,43 @@
+--- a/src/descriptorloader.cpp
++++ b/src/descriptorloader.cpp
+@@ -30,37 +30,8 @@
+ #endif
+ 
+ namespace {
+-    void PerlLogHandler(LogLevel level, const char *filename, int line,
+-                        const std::string &message) {
+-        const char *level_str = NULL;
+-
+-        switch (level) {
+-        case LOGLEVEL_WARNING:
+-            level_str = "";
+-            break;
+-        case LOGLEVEL_ERROR:
+-            level_str = " error";
+-            break;
+-        case LOGLEVEL_FATAL:
+-            level_str = " fatal error";
+-            break;
+-        default:
+-            return;
+-        }
+-
+-        warn("protobuf%s: %s [%s:%d]", level_str, message.c_str(), filename, line);
+-    }
+-
+     class CaptureWarnings {
+     public:
+-        CaptureWarnings() {
+-            previous = SetLogHandler(PerlLogHandler);
+-        }
+-
+-        ~CaptureWarnings() {
+-            SetLogHandler(previous);
+-        }
+-
+-    private:
+-        LogHandler *previous;
++        CaptureWarnings() {}
++        ~CaptureWarnings() {}
+     };
+ }

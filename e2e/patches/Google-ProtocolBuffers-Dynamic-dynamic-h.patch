@@ -1,0 +1,10 @@
+--- a/src/dynamic.h
++++ b/src/dynamic.h
+@@ -1,5 +1,7 @@
+ #ifndef _GPD_XS_DYNAMIC_INCLUDED
+ #define _GPD_XS_DYNAMIC_INCLUDED
++#undef Poison
++#undef Copy
+ 
+ #include "perl_compatibility.h"
+ #include "descriptorloader.h"

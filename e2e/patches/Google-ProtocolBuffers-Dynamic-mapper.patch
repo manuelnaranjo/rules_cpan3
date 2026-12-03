@@ -1,0 +1,9 @@
+--- a/src/mapper.cpp
++++ b/src/mapper.cpp
+@@ -1,4 +1,6 @@
+ #include "mapper.h"
++#undef Poison
++#undef Copy
+ #include "dynamic.h"
+ 
+ #include <upb/pb/encoder.h>

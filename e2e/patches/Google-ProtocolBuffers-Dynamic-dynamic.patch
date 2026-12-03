@@ -1,0 +1,227 @@
+--- a/src/dynamic.cpp
++++ b/src/dynamic.cpp
+@@ -308,7 +308,7 @@
+     }
+ 
+     void copy_and_bind_field(pTHX_ const char *name, const string &name_prefix, const string &name_suffix, const string &perl_package, MapperField *mapperfield) {
+-        string temp_name = name_prefix + mapperfield->name() + name_suffix;
++        string temp_name = name_prefix + std::string(mapperfield->name()) + name_suffix;
+ 
+         if (mapperfield->is_extension()) {
+             for (int i = 0, max = temp_name.size(); i < max; ++i)
+@@ -344,8 +344,8 @@
+     void push_method_def(ServiceDef *service_def, const MethodDescriptor *descriptor, const MessageDef *input_message, const MessageDef *output_message) {
+         service_def->add_method(
+             MethodDef(
+-                descriptor->name(),
+-                descriptor->full_name(),
++                std::string(descriptor->name()),
++                std::string(descriptor->full_name()),
+                 service_def,
+                 input_message,
+                 output_message,
+@@ -408,26 +408,26 @@
+ 
+         for (int i = 0, max = file->message_type_count(); i < max; ++i) {
+             const Descriptor *descriptor = file->message_type(i);
+-            if (descriptor_map.find(descriptor->full_name()) != descriptor_map.end())
++            if (descriptor_map.find(std::string(descriptor->full_name())) != descriptor_map.end())
+                 continue;
+ 
+-            map_message_recursive(aTHX_ descriptor, perl_package + "::" + descriptor->name(), options);
++            map_message_recursive(aTHX_ descriptor, perl_package + "::" + std::string(descriptor->name()), options);
+         }
+ 
+         for (int i = 0, max = file->enum_type_count(); i < max; ++i) {
+             const EnumDescriptor *descriptor = file->enum_type(i);
+-            if (mapped_enums.find(descriptor->full_name()) != mapped_enums.end())
++            if (mapped_enums.find(std::string(descriptor->full_name())) != mapped_enums.end())
+                 continue;
+ 
+-            map_enum(aTHX_ descriptor, perl_package + "::" + descriptor->name(), options);
++            map_enum(aTHX_ descriptor, perl_package + "::" + std::string(descriptor->name()), options);
+         }
+ 
+         for (int i = 0, max = file->service_count(); i < max; ++i) {
+             const ServiceDescriptor *descriptor = file->service(i);
+-            if (mapped_services.find(descriptor->full_name()) != mapped_services.end())
++            if (mapped_services.find(std::string(descriptor->full_name())) != mapped_services.end())
+                 continue;
+ 
+-            map_service(aTHX_ descriptor, perl_package + "::" + descriptor->name(), options);
++            map_service(aTHX_ descriptor, perl_package + "::" + std::string(descriptor->name()), options);
+         }
+     }
+ }
+@@ -472,18 +472,18 @@
+ void Dynamic::map_message_recursive(pTHX_ const Descriptor *descriptor, const string &perl_package, const MappingOptions &options) {
+     for (int i = 0, max = descriptor->nested_type_count(); i < max; ++i) {
+         const Descriptor *inner = descriptor->nested_type(i);
+-        if (descriptor_map.find(inner->full_name()) != descriptor_map.end())
++        if (descriptor_map.find(std::string(inner->full_name())) != descriptor_map.end())
+             continue;
+ 
+-        map_message_recursive(aTHX_ inner, perl_package + "::" + inner->name(), options);
++        map_message_recursive(aTHX_ inner, perl_package + "::" + std::string(inner->name()), options);
+     }
+ 
+     for (int i = 0, max = descriptor->enum_type_count(); i < max; ++i) {
+         const EnumDescriptor *inner = descriptor->enum_type(i);
+-        if (mapped_enums.find(inner->full_name()) != mapped_enums.end())
++        if (mapped_enums.find(std::string(inner->full_name())) != mapped_enums.end())
+             continue;
+ 
+-        map_enum(aTHX_ inner, perl_package + "::" + inner->name(), options);
++        map_enum(aTHX_ inner, perl_package + "::" + std::string(inner->name()), options);
+     }
+ 
+     map_message(aTHX_ descriptor, perl_package, options);
+@@ -503,9 +503,9 @@
+ 
+ void Dynamic::map_message_prefix_recursive(pTHX_ const Descriptor *descriptor, const string &perl_package_prefix, const MappingOptions &options, unordered_set<std::string> &recursed_names) {
+ 	// avoid recursion loop
+-	if (recursed_names.find(descriptor->full_name()) != recursed_names.end())
++	if (recursed_names.find(std::string(descriptor->full_name())) != recursed_names.end())
+ 		return;
+-	recursed_names.insert(descriptor->full_name());
++	recursed_names.insert(std::string(descriptor->full_name()));
+ 
+ 	for (int i = 0, max = descriptor->field_count(); i < max; ++i) {
+ 		const FieldDescriptor *field = descriptor->field(i);
+@@ -517,9 +517,9 @@
+ 		}
+ 		case FieldDescriptor::Type::TYPE_ENUM: {
+ 			const EnumDescriptor *enumm = field->enum_type();
+-			if (mapped_enums.find(enumm->full_name()) == mapped_enums.end()) {
++			if (mapped_enums.find(std::string(enumm->full_name())) == mapped_enums.end()) {
+ 				std::string perl_package =
+-					pbname_to_package(aTHX_ enumm->full_name(), perl_package_prefix);
++					pbname_to_package(aTHX_ std::string(enumm->full_name()), perl_package_prefix);
+ 				map_enum(aTHX_ enumm, perl_package, options);
+ 			}
+                 }
+@@ -531,9 +531,9 @@
+ 
+ 	}
+ 
+-	if (descriptor_map.find(descriptor->full_name()) == descriptor_map.end()) {
++	if (descriptor_map.find(std::string(descriptor->full_name())) == descriptor_map.end()) {
+ 		std::string perl_package =
+-			pbname_to_package(aTHX_ descriptor->full_name(), perl_package_prefix);
++			pbname_to_package(aTHX_ std::string(descriptor->full_name()), perl_package_prefix);
+ 		map_message(aTHX_ descriptor, perl_package, options);
+ 	}
+ }
+@@ -569,9 +569,9 @@
+     bool define_perl_names = !options.no_redefine_perl_names || gv_stashpvn(perl_package.data(), perl_package.size(), 0) == NULL;
+ 
+     if (define_perl_names)
+-        check_package(aTHX_ perl_package, descriptor->full_name());
+-    if (descriptor_map.find(descriptor->full_name()) != descriptor_map.end())
+-        croak("Message '%s' has already been mapped", descriptor->full_name().c_str());
++        check_package(aTHX_ perl_package, std::string(descriptor->full_name()));
++    if (descriptor_map.find(std::string(descriptor->full_name())) != descriptor_map.end())
++        croak("Message '%s' has already been mapped", std::string(descriptor->full_name()).c_str());
+     if (options.use_bigints)
+         load_module(PERL_LOADMOD_NOIMPORT, newSVpvs("Math::BigInt"), NULL);
+     HV *stash = gv_stashpvn(perl_package.data(), perl_package.size(), GV_ADD);
+@@ -583,7 +583,7 @@
+     Mapper *mapper = new Mapper(aTHX_ this, message_def, gpd_descriptor, stash, options);
+ 
+     // the map owns the reference from Mapper constructor, and is unreffed in ~Dynamic
+-    descriptor_map[message_def->full_name()] = mapper;
++    descriptor_map[std::string(message_def->full_name())] = mapper;
+     mark_package(aTHX_ perl_package, options.stack_trace);
+     pending.push_back(mapper);
+ 
+@@ -715,11 +715,11 @@
+     bool define_perl_names = !options.no_redefine_perl_names || gv_stashpvn(perl_package.data(), perl_package.size(), 0) == NULL;
+ 
+     if (define_perl_names)
+-        check_package(aTHX_ perl_package, descriptor->full_name());
+-    if (mapped_enums.find(descriptor->full_name()) != mapped_enums.end())
+-        croak("Enum '%s' has already been mapped", descriptor->full_name().c_str());
+-
+-    mapped_enums.insert(descriptor->full_name());
++        check_package(aTHX_ perl_package, std::string(descriptor->full_name()));
++    if (mapped_enums.find(std::string(descriptor->full_name())) != mapped_enums.end())
++        croak("Enum '%s' has already been mapped", std::string(descriptor->full_name()).c_str());
++
++    mapped_enums.insert(std::string(descriptor->full_name()));
+     mark_package(aTHX_ perl_package, options.stack_trace);
+ 
+     if (define_perl_names)
+@@ -736,13 +736,13 @@
+ 
+         // due to an implementation quirk, some special names such as STDERR
+         // are not looked up in stash, and need to be fully qualified
+-        if (is_in_main(value->name())) {
+-            newCONSTSUB(stash, (perl_package + "::" + value->name()).c_str(),
++        if (is_in_main(std::string(value->name()))) {
++            newCONSTSUB(stash, (perl_package + "::" + std::string(value->name())).c_str(),
+                         newSVuv(value->number()));
+-        } else if (is_special_sub(value->name())) {
+-            bind_special_constant(aTHX_ value->name(), perl_package, value->number());
++        } else if (is_special_sub(std::string(value->name()))) {
++            bind_special_constant(aTHX_ std::string(value->name()), perl_package, value->number());
+         } else {
+-            newCONSTSUB(stash, value->name().c_str(),
++            newCONSTSUB(stash, std::string(value->name()).c_str(),
+                         newSVuv(value->number()));
+         }
+     }
+@@ -755,11 +755,11 @@
+     bool define_perl_names = !options.no_redefine_perl_names || gv_stashpvn(perl_package.data(), perl_package.size(), 0) == NULL;
+ 
+     if (define_perl_names)
+-        check_package(aTHX_ perl_package, descriptor->full_name());
+-    if (mapped_services.find(descriptor->full_name()) != mapped_services.end())
+-        croak("Service '%s' has already been mapped", descriptor->full_name().c_str());
+-
+-    mapped_services.insert(descriptor->full_name());
++        check_package(aTHX_ perl_package, std::string(descriptor->full_name()));
++    if (mapped_services.find(std::string(descriptor->full_name())) != mapped_services.end())
++        croak("Service '%s' has already been mapped", std::string(descriptor->full_name()).c_str());
++
++    mapped_services.insert(std::string(descriptor->full_name()));
+     mark_package(aTHX_ perl_package, options.stack_trace);
+ 
+     if (define_perl_names)
+@@ -767,7 +767,7 @@
+ }
+ 
+ void Dynamic::bind_service(pTHX_ const string &perl_package, const ServiceDescriptor *descriptor, const MappingOptions &options) {
+-    ServiceDef *service_def = new ServiceDef(descriptor->full_name());
++    ServiceDef *service_def = new ServiceDef(std::string(descriptor->full_name()));
+ 
+     switch (options.client_services) {
+     case MappingOptions::Noop:
+@@ -805,13 +805,13 @@
+ 
+     for (int i = 0, max = descriptor->method_count(); i < max; ++i) {
+         const MethodDescriptor *method = descriptor->method(i);
+-        string full_method = "/" + descriptor->full_name() + "/" + method->name().c_str();
++        string full_method = "/" + std::string(descriptor->full_name()) + "/" + std::string(method->name()).c_str();
+         const Descriptor *input = method->input_type(), *output = method->output_type();
+         const MessageDef *input_def = def_builder.GetMessageDef(input);
+         const MessageDef *output_def = def_builder.GetMessageDef(output);
+         MethodMapper *mapper = new MethodMapper(aTHX_ this, full_method, input_def, output_def, method->client_streaming(), method->server_streaming());
+ 
+-        copy_and_bind(aTHX_ "grpc_xs_call_service_passthrough", method->name().c_str(), perl_package, mapper);
++        copy_and_bind(aTHX_ "grpc_xs_call_service_passthrough", std::string(method->name()).c_str(), perl_package, mapper);
+ 
+         pending_methods.push_back(mapper);
+         push_method_def(service_def, method, input_def, output_def);
+@@ -830,10 +830,10 @@
+ }
+ 
+ const Mapper *Dynamic::find_mapper(const MessageDef *message_def) const {
+-    unordered_map<string, const Mapper *>::const_iterator item = descriptor_map.find(message_def->full_name());
++    unordered_map<string, const Mapper *>::const_iterator item = descriptor_map.find(std::string(message_def->full_name()));
+ 
+     if (item == descriptor_map.end())
+-        croak("Unknown type '%s'", message_def->full_name());
++        croak("Unknown type '%s'", std::string(message_def->full_name()));
+ 
+     return item->second;
+ }
