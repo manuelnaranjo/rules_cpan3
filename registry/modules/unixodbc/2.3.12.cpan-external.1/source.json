@@ -1,7 +1,7 @@
 {
     "integrity": "sha256-8hBQFEXOIb9ge6Ue+MEl4Q4i3/3/7Dd2RkYt9fAZFew=",
     "overlay": {
-        "BUILD.bazel": "sha256-rgAy0BfLIcfoyAXzdOmEDsmya+zuDCmoT3F3vulM5qI=",
+        "BUILD.bazel": "sha256-RuTB201Rlx7oI9jRpRpNdxoQ0w/ZRcoAne7kRsqC0Kw=",
         "include/config.h": "sha256-eWGM6yqhA6wwQy7Iyhbz4xrAUi7nOYZkkTSqOUxVVvM="
     },
     "strip_prefix": "unixODBC-2.3.12",
