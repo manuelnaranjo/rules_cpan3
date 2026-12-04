@@ -275,7 +275,7 @@ def _cpan_xs_implementation(ctx):
         output = dyn_lib
     else:
         output = ctx.actions.declare_file(output_loc)
-        _copy_file(ctx, dyn_lib, output, is_windows)
+        ctx.actions.symlink(output = output, target_file = dyn_lib)
 
     output_dir = paths.dirname(output_loc)
     copied_libs = []
