@@ -390,6 +390,9 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         '            cp -L "$OUT_ABS/_native_libs"/* "$share_dir/lib/" 2>/dev/null || true',
         "        fi",
         "    done",
+        '    for so_dir in $(find "$OUT_ABS/lib/perl5" "$OUT_ABS/blib/arch" -type f \\( -name "*.so" -o -name "*.dylib" -o -name "*.bundle" \\) -exec dirname {} \\; 2>/dev/null | sort -u); do',
+        '        cp -L "$OUT_ABS/_native_libs"/* "$so_dir/" 2>/dev/null || true',
+        "    done",
         "fi",
     ])
 
