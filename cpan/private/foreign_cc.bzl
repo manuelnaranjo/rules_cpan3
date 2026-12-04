@@ -2,6 +2,7 @@
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
+load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@rules_foreign_cc//foreign_cc:providers.bzl", "ForeignCcArtifactInfo", "ForeignCcDepsInfo")
 load("@rules_perl//perl:perl_info.bzl", "PerlInfo")
 
@@ -267,10 +268,25 @@ fi""".format(inc = inc))
             "",
         ])
 
+    cc_toolchain = find_cc_toolchain(ctx)
+    feature_configuration = cc_common.configure_features(
+        ctx = ctx,
+        cc_toolchain = cc_toolchain,
+        requested_features = ctx.features,
+        unsupported_features = ctx.disabled_features,
+    )
+    dynamic_runtime_libs = cc_toolchain.dynamic_runtime_lib(feature_configuration = feature_configuration)
+    transitive_inputs.append(dynamic_runtime_libs)
+
     if native_lib_links or cc_lib_paths:
         script_lines.append("# Setup C library paths for native dependencies")
         script_lines.append('NATIVE_LIBS_DIR="$OUT_ABS/_native_libs"')
         script_lines.append('mkdir -p "$NATIVE_LIBS_DIR"')
+        for rt_lib in dynamic_runtime_libs.to_list():
+            script_lines.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}" 2>/dev/null || true'.format(
+                path = rt_lib.path,
+                basename = rt_lib.basename,
+            ))
         script_lines.extend(native_lib_links)
         script_lines.append('CC_LIB_DIRS=("$NATIVE_LIBS_DIR")')
         for lib_path in cc_lib_paths:
@@ -394,6 +410,11 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         '        cp -L "$OUT_ABS/_native_libs"/* "$so_dir/" 2>/dev/null || true',
         "    done",
         "fi",
+        "if command -v patchelf >/dev/null 2>&1; then",
+        '    find "$OUT_ABS/lib/perl5" "$OUT_ABS/blib/arch" -type f -name "*.so" 2>/dev/null | while read -r so_file; do',
+        "        patchelf --set-rpath '$ORIGIN' \"$so_file\" 2>/dev/null || true",
+        "    done",
+        "fi",
     ])
 
     ctx.actions.run_shell(
@@ -485,5 +506,9 @@ cpan_dist = rule(
             cfg = "exec",
         ),
     },
-    toolchains = ["@rules_perl//perl:toolchain_type"],
+    fragments = ["cpp"],
+    toolchains = [
+        "@rules_perl//perl:toolchain_type",
+        "@rules_cc//cc:toolchain_type",
+    ],
 )
