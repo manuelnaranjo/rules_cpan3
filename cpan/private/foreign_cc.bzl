@@ -110,6 +110,10 @@ def _cpan_dist_impl(ctx):
                             label_pc_name = dep.label.name.split("/")[-1]
                             if label_pc_name and label_pc_name not in pc_libs:
                                 pc_libs[label_pc_name] = [lib_flag]
+                            native_lib_links.append('cc -shared -o "$NATIVE_LIBS_DIR/{name}.so" -Wl,--whole-archive "$(pwd)/{path}" -Wl,--no-whole-archive 2>/dev/null || true'.format(
+                                path = static_lib.path,
+                                name = canonical_name,
+                            ))
                             native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{name}.so.1"; fi'.format(
                                 name = canonical_name,
                             ))
@@ -118,11 +122,10 @@ def _cpan_dist_impl(ctx):
                                     path = static_lib.path,
                                     alias = stripped_name,
                                 ))
-                    if lib.dynamic_library:
-                        native_lib_links.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}"'.format(
-                            path = lib.dynamic_library.path,
-                            basename = lib.dynamic_library.basename,
-                        ))
+                                native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{alias}.so"; fi'.format(
+                                    name = canonical_name,
+                                    alias = stripped_name,
+                                ))
 
                     for lib_file in [lib.static_library, lib.pic_static_library, lib.dynamic_library, lib.interface_library]:
                         if lib_file:
@@ -375,38 +378,24 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         'if [ "$(uname -s)" = "Darwin" ]; then',
         '    RPATH_FLAG="-Wl,-rpath,@loader_path"',
         '    RUN_PATH_VAL="@loader_path"',
-        '    EXTRA_LD_FLAGS="$RPATH_FLAG"',
+        '    RPATH_MAKE_FLAG="-Wl,-rpath,@loader_path"',
+        '    RUN_PATH_MAKE_VAL="@loader_path"',
         "else",
         "    RPATH_FLAG='-Wl,-rpath,$ORIGIN'",
         "    RUN_PATH_VAL='$ORIGIN'",
-        '    EXTRA_LD_FLAGS="$RPATH_FLAG"',
-        '    if [ -d "${NATIVE_LIBS_DIR:-}" ]; then',
-        "        shopt -s nullglob",
-        "        GROUP_LIBS=()",
-        '        for a_file in "$NATIVE_LIBS_DIR"/*.a; do',
-        '            [ -f "$a_file" ] && GROUP_LIBS+=("$a_file")',
-        "        done",
-        "        if [ ${#GROUP_LIBS[@]} -gt 0 ]; then",
-        '            EXTRA_LD_FLAGS="$EXTRA_LD_FLAGS -Wl,--start-group ${GROUP_LIBS[*]} -Wl,--end-group"',
-        "        fi",
-        "        RT_LIBS=()",
-        '        for so_file in "$NATIVE_LIBS_DIR"/libc++.so* "$NATIVE_LIBS_DIR"/libc++abi.so* "$NATIVE_LIBS_DIR"/libunwind.so* "$NATIVE_LIBS_DIR"/libstdc++.so*; do',
-        '            [ -f "$so_file" ] && RT_LIBS+=("$so_file")',
-        "        done",
-        "        if [ ${#RT_LIBS[@]} -gt 0 ]; then",
-        '            EXTRA_LD_FLAGS="$EXTRA_LD_FLAGS -Wl,--as-needed ${RT_LIBS[*]}"',
-        "        fi",
-        "    fi",
+        "    RPATH_MAKE_FLAG='-Wl,-rpath,$$ORIGIN'",
+        "    RUN_PATH_MAKE_VAL='$$ORIGIN'",
         "fi",
         "# Run configure and build without running tests",
         "if [ -f Makefile.PL ]; then",
         '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{configure_args} < /dev/null'.format(
             configure_args = configure_args_str,
         ),
-        '    make LD_RUN_PATH="$RUN_PATH_VAL" OTHERLDFLAGS="$EXTRA_LD_FLAGS" < /dev/null',
-        '    make LD_RUN_PATH="$RUN_PATH_VAL" OTHERLDFLAGS="$EXTRA_LD_FLAGS" install < /dev/null',
+        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$RPATH_MAKE_FLAG" < /dev/null',
+        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$RPATH_MAKE_FLAG" install < /dev/null',
         "elif [ -f Build.PL ]; then",
-        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none --extra_linker_flags="$EXTRA_LD_FLAGS"{configure_args} < /dev/null'.format(
+        '    export LD_RUN_PATH="$RUN_PATH_VAL"',
+        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none{configure_args} < /dev/null'.format(
             configure_args = configure_args_str,
         ),
         "    perl ./Build < /dev/null",
