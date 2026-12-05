@@ -101,6 +101,30 @@ single_version_override(
     patches = ["//bazel/patches:curl-curl-config.patch"],
 )
 
+single_version_override(
+    module_name = "gmp",
+    patch_strip = 1,
+    patches = ["//bazel/patches:gmp-shared.patch"],
+)
+
+single_version_override(
+    module_name = "zstd",
+    patch_strip = 1,
+    patches = ["//bazel/patches:zstd-shared.patch"],
+)
+
+single_version_override(
+    module_name = "libssh2",
+    patch_strip = 1,
+    patches = ["//bazel/patches:libssh2-shared.patch"],
+)
+
+single_version_override(
+    module_name = "librdkafka",
+    patch_strip = 1,
+    patches = ["//bazel/patches:librdkafka-shared.patch"],
+)
+
 cpan = use_extension("@rules_cpan//cpan:extensions.bzl", "cpan")
 cpan.install(
     name = "cpan",
@@ -212,20 +236,16 @@ cpan.override(
     ],
 )
 cpan.override(
-    cc_deps = ["@linux-pam"],
-    configure_args = ["LIBS=-llinux-pam"],
+    cc_deps = ["@linux-pam//:pam_shared"],
     distribution = "Authen-PAM",
 )
 cpan.override(
-    cc_deps = ["@linux-pam"],
+    cc_deps = ["@linux-pam//:pam_shared"],
     distribution = "Authen-Simple-PAM",
 )
 cpan.override(
     cc_deps = ["@krb5"],
     distribution = "Authen-Krb5",
-    manual_tests = [
-        "t/00-compile.t",
-    ],
 )
 cpan.override(
     cc_deps = ["@krb5"],
@@ -260,7 +280,7 @@ cpan.override(
     distribution = "GD-Persian",
 )
 cpan.override(
-    cc_deps = ["@curl"],
+    cc_deps = ["@curl//:curl_shared_import"],
     distribution = "AnyEvent-YACurl",
     manual_tests = [
         "t/AnyEvent-YACurl.t",
@@ -269,58 +289,9 @@ cpan.override(
     tools = ["@curl//:curl-config"],
 )
 cpan.override(
-    cc_deps = ["@curl"],
+    cc_deps = ["@curl//:curl_shared_import"],
     configure_deps = ["ExtUtils-PkgConfig"],
     distribution = "Net-Curl",
-    manual_tests = [
-        "t/00-info.t",
-        "t/01-constants.t",
-        "t/02-methods.t",
-        "t/03-cookies.t",
-        "t/40-callback-opensocket.t",
-        "t/50-crash-lastref.t",
-        "t/51-crash-destroy-with-callbacks.t",
-        "t/52-alter-base.t",
-        "t/53-crash-destroy-with-callbacks-multi.t",
-        "t/54-crash-getinfo-slist.t",
-        "t/55-crash-reset.t",
-        "t/60-multi-wait.t",
-        "t/61-multi-wait-other.t",
-        "t/70-escape-unescape.t",
-        "t/cleanup-easy-outlives-multi.t",
-        "t/compat-00constants.t",
-        "t/compat-01basic.t",
-        "t/compat-02callbacks.t",
-        "t/compat-04abort-test.t",
-        "t/compat-05progress.t",
-        "t/compat-08ssl.t",
-        "t/compat-09times.t",
-        "t/compat-10errbuf.t",
-        "t/compat-14duphandle.t",
-        "t/compat-15duphandle-callback.t",
-        "t/compat-18twinhandles.t",
-        "t/compat-19multi.t",
-        "t/compat-20undefined_subs.t",
-        "t/compat-21write-to-scalar.t",
-        "t/old-01basic.t",
-        "t/old-02-form.t",
-        "t/old-02callbacks.t",
-        "t/old-04abort-test.t",
-        "t/old-05progress.t",
-        "t/old-08ssl.t",
-        "t/old-09times.t",
-        "t/old-10errbuf.t",
-        "t/old-14duphandle.t",
-        "t/old-15duphandle-callback.t",
-        "t/old-18twinhandles.t",
-        "t/old-19multi.t",
-        "t/old-20undefined_subs.t",
-        "t/old-21write-to-scalar.t",
-        "t/old-22sendrecv.t",
-        "t/old-23socket-action.t",
-        "t/old-24-multi-refcount.t",
-        "t/old-25xrefinfo.t",
-    ],
     tools = ["@curl//:curl-config"],
 )
 cpan.override(
@@ -339,6 +310,7 @@ cpan.override(
 cpan.override(
     cc_deps = [
         "@librdkafka",
+        "@librdkafka//:rdkafka_shared_import",
         "@openssl//:crypto",
         "@openssl//:ssl",
     ],
@@ -356,16 +328,6 @@ cpan.override(
         "@krb5//:gssapi_krb5",
     ],
     distribution = "GSSAPI",
-    manual_tests = [
-        "t/1constants.t",
-        "t/2status.t",
-        "t/checkoids.t",
-        "t/importnames.t",
-        "t/indicatemechs.t",
-        "t/inquire_cred.t",
-        "t/test.t",
-        "t/zbugfixes.t",
-    ],
     tools = ["@krb5//:krb5-config"],
 )
 cpan.override(
@@ -394,7 +356,7 @@ cpan.override(
     distribution = "XML-Parser",
 )
 cpan.override(
-    cc_deps = ["@zstd"],
+    cc_deps = ["@zstd//:zstd_shared_import"],
     distribution = "Compress-Zstd",
     exclude_srcs = ["ext/zstd/**"],
     manual_tests = [
@@ -414,9 +376,24 @@ cpan.override(
     patches = ["//patches:Devel-QuickCover-remove-c89.patch"],
 )
 cpan.override(
+    distribution = "DBI",
+    patches = ["//patches:DBI-skip-changes2pm.patch"],
+)
+cpan.override(
+    distribution = "Crypt-Sodium-Nitrate",
+    patches = ["//patches:Crypt-Sodium-Nitrate-shared-lib.patch"],
+)
+cpan.override(
+    distribution = "Statistics-Test-WilcoxonRankSum",
+    manual_tests = [
+        "t/02.compute_ranks.t",
+    ],
+)
+cpan.override(
     distribution = "Sys-CpuAffinity",
     manual_tests = [
         "t/10-exercise.t",
+        "t/12-32cpus.t",
     ],
     patches = ["//patches:Sys-CpuAffinity-os-filter.patch"],
 )
@@ -439,7 +416,7 @@ cpan.override(
     patches = ["//patches:curses-ncurses-header.patch"],
 )
 cpan.override(
-    cc_deps = ["@gmp"],
+    cc_deps = ["@gmp//:gmp_shared_import"],
     configure_deps = ["PkgConfig"],
     distribution = "Alien-GMP",
     manual_tests = [
@@ -463,15 +440,15 @@ cpan.override(
     ],
 )
 cpan.override(
-    cc_deps = ["@gmp"],
+    cc_deps = ["@gmp//:gmp_shared_import"],
     distribution = "Math-GMP",
 )
 cpan.override(
-    cc_deps = ["@gmp"],
+    cc_deps = ["@gmp//:gmp_shared_import"],
     distribution = "Math-BigInt-GMP",
 )
 cpan.override(
-    cc_deps = ["@gmp"],
+    cc_deps = ["@gmp//:gmp_shared_import"],
     distribution = "Math-Prime-Util-GMP",
 )
 cpan.override(
@@ -543,7 +520,7 @@ cpan.override(
 )
 cpan.override(
     cc_deps = [
-        "@libssh2",
+        "@libssh2//:libssh2_shared_import",
         "@openssl//:crypto",
         "@openssl//:ssl",
         "@zlib",
@@ -637,58 +614,13 @@ cpan.override(
 cpan.override(
     cc_deps = ["//mysql:mysqlclient"],
     distribution = "DBD-mysql",
-    manual_tests = [
-        "t/00base.t",
-        "t/version.t",
-    ],
     tools = ["//mysql:mysql_config"],
 )
 cpan.override(
     cc_deps = ["@imagemagick//:MagickCore"],
     distribution = "Image-Magick",
     manual_tests = [
-        "t/blob.t",
-        "t/bzlib/read.t",
-        "t/bzlib/write.t",
         "t/cgm/read.t",
-        "t/composite.t",
-        "t/filter.t",
-        "t/fpx/read.t",
-        "t/fpx/write.t",
-        "t/getattribute.t",
-        "t/hdf/read.t",
-        "t/hdf/write.t",
-        "t/hpgl/read.t",
-        "t/jbig/read.t",
-        "t/jbig/write.t",
-        "t/jng/read.t",
-        "t/jng/write.t",
-        "t/jpeg/read.t",
-        "t/jpeg/write.t",
-        "t/montage.t",
-        "t/mpeg/read.t",
-        "t/openjp2/read.t",
-        "t/ping.t",
-        "t/png/read-16.t",
-        "t/png/read.t",
-        "t/png/write-16.t",
-        "t/png/write.t",
-        "t/ps/read.t",
-        "t/ps/write.t",
-        "t/rad/read.t",
-        "t/rad/write.t",
-        "t/read.t",
-        "t/setattribute.t",
-        "t/tiff/read.t",
-        "t/tiff/write.t",
-        "t/ttf/read.t",
-        "t/wmf/read.t",
-        "t/write.t",
-        "t/x11/read.t",
-        "t/x11/write.t",
-        "t/xfig/read.t",
-        "t/zlib/read.t",
-        "t/zlib/write.t",
     ],
 )
 cpan.override(
@@ -699,7 +631,6 @@ cpan.override(
 cpan.override(
     distribution = "MariaDB-NonBlocking",
     manual_tests = [
-        "t/00-load.t",
         "t/01-connect-event.t",
         "t/01-connect-promise.t",
         "t/02-select-event.t",
@@ -724,11 +655,6 @@ cpan.override(
 cpan.override(
     cc_deps = ["@unixodbc//:odbc"],
     distribution = "DBD-ODBC",
-    manual_tests = [
-        "t/01base.t",
-        "t/02simple.t",
-        "t/80_odbc_diags.t",
-    ],
     tools = ["@unixodbc//:odbc_config"],
 )
 cpan.override(
@@ -1575,12 +1501,6 @@ cpan.override(
     ],
 )
 cpan.override(
-    distribution = "LWP-Authen-Negotiate",
-    manual_tests = [
-        "t/LWP-Authen-Negotiate.t",
-    ],
-)
-cpan.override(
     distribution = "MIME-tools",
     manual_tests = [
         "t/Body.t",
@@ -1773,13 +1693,6 @@ cpan.override(
     ],
 )
 cpan.override(
-    distribution = "Role-Kerberos",
-    manual_tests = [
-        "t/00-load.t",
-        "t/01-basic.t",
-    ],
-)
-cpan.override(
     distribution = "SOAP-Lite",
     manual_tests = [
         "t/SOAP/Transport/HTTP.t",
@@ -1796,18 +1709,6 @@ cpan.override(
         "t/SOAP/WSDL/Generator/Template/XSD/Unqualified.t",
         "t/SOAP/WSDL/Generator/XSD.t",
         "t/SOAP/WSDL/Server/Mod_Perl2.t",
-    ],
-)
-cpan.override(
-    distribution = "Search-Elasticsearch-Client-6_0",
-    manual_tests = [
-        "t/Client_6_0/62_auth_netcurl.t",
-    ],
-)
-cpan.override(
-    distribution = "Search-Elasticsearch-Client-7_0",
-    manual_tests = [
-        "t/Client_7_0/62_auth_netcurl.t",
     ],
 )
 cpan.override(

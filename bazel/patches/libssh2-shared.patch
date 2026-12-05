@@ -1,0 +1,36 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,5 +1,7 @@
+ load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
++load("@rules_cc//cc:cc_import.bzl", "cc_import")
+ load("@rules_cc//cc:cc_library.bzl", "cc_library")
++load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+ load(":autoconf.bzl", "NO_WARNINGS", "autoconf_targets")
+ 
+ # The targets of configure.ac and the Makefile.am files, declared by the generated
+@@ -126,3 +128,25 @@ cc_library(
+     visibility = ["//visibility:public"],
+     deps = [":include_includes"],
+ )
++
++cc_shared_library(
++    name = "libssh2_shared",
++    shared_lib_name = "libssh2.so",
++    visibility = ["//visibility:public"],
++    deps = [":src/ssh2"],
++)
++
++cc_import(
++    name = "libssh2_shared_import",
++    hdrs = [
++        "include/libssh2.h",
++        "include/libssh2_publickey.h",
++        "include/libssh2_sftp.h",
++    ],
++    includes = [
++        "include",
++        "src",
++    ],
++    shared_library = ":libssh2_shared",
++    visibility = ["//visibility:public"],
++)

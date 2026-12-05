@@ -1,0 +1,28 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,6 +1,8 @@
+ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++load("@rules_cc//cc:cc_import.bzl", "cc_import")
+ load("@rules_cc//cc:cc_library.bzl", "cc_library")
++load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+ load("@rules_cc//cc:cc_test.bzl", "cc_test")
+ 
+ package(default_visibility = ["//visibility:public"])
+@@ -162,3 +164,17 @@ cc_test(
+         ":zstd",
+     ],
+ )
++
++cc_shared_library(
++    name = "zstd_shared",
++    shared_lib_name = "libzstd.so",
++    deps = [":zstd"],
++)
++
++cc_import(
++    name = "zstd_shared_import",
++    hdrs = glob(["lib/**/*.h"]),
++    includes = ["lib"],
++    shared_library = ":zstd_shared",
++    visibility = ["//visibility:public"],
++)

@@ -91,47 +91,53 @@ def _cpan_dist_impl(ctx):
                 cc_include_paths.append(dep.label.workspace_root)
             for li in cc_info.linking_context.linker_inputs.to_list():
                 for lib in li.libraries:
-                    static_lib = lib.pic_static_library if lib.pic_static_library else lib.static_library
-                    canonical_name = ""
-                    if static_lib and static_lib.basename.startswith("lib") and static_lib.basename.endswith(".a"):
-                        canonical_name = static_lib.basename[:-2]
-
-                    if static_lib:
+                    dyn_lib = lib.dynamic_library
+                    if dyn_lib:
                         native_lib_links.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}"'.format(
-                            path = static_lib.path,
-                            basename = static_lib.basename,
+                            path = dyn_lib.path,
+                            basename = dyn_lib.basename,
                         ))
-                        if canonical_name:
-                            stripped_name = canonical_name[3:]
+                        resolved_dyn = lib.resolved_symlink_dynamic_library
+                        if resolved_dyn and resolved_dyn.basename != dyn_lib.basename:
+                            native_lib_links.append('ln -sf "{basename}" "$NATIVE_LIBS_DIR/{resolved_basename}"'.format(
+                                basename = dyn_lib.basename,
+                                resolved_basename = resolved_dyn.basename,
+                            ))
+                        name_for_pc = resolved_dyn.basename if resolved_dyn else dyn_lib.basename
+                        so_base = None
+                        if name_for_pc.startswith("lib") and name_for_pc.endswith(".so"):
+                            so_base = name_for_pc[:-3]
+                        elif name_for_pc.startswith("lib") and ".so." in name_for_pc:
+                            so_base = name_for_pc.split(".so.", 1)[0]
+                            native_lib_links.append('ln -sf "{basename}" "$NATIVE_LIBS_DIR/{so_base}.so"'.format(
+                                basename = dyn_lib.basename,
+                                so_base = so_base,
+                            ))
+                        if so_base:
+                            stripped_name = so_base[3:]
                             lib_flag = "-l" + stripped_name
-                            pc_libs[canonical_name] = [lib_flag]
+                            pc_libs[so_base] = [lib_flag]
                             if stripped_name not in pc_libs:
                                 pc_libs[stripped_name] = [lib_flag]
                             label_pc_name = dep.label.name.split("/")[-1]
                             if label_pc_name and label_pc_name not in pc_libs:
                                 pc_libs[label_pc_name] = [lib_flag]
-                            native_lib_links.append('cc -shared -o "$NATIVE_LIBS_DIR/{name}.so" -Wl,--whole-archive "$(pwd)/{path}" -Wl,--no-whole-archive 2>/dev/null || true'.format(
-                                path = static_lib.path,
-                                name = canonical_name,
-                            ))
-                            native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{name}.so.1"; fi'.format(
-                                name = canonical_name,
-                            ))
                             if stripped_name.startswith("lib"):
-                                native_lib_links.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{alias}.a"'.format(
-                                    path = static_lib.path,
+                                native_lib_links.append('ln -sf "{basename}" "$NATIVE_LIBS_DIR/{alias}.so"'.format(
+                                    basename = dyn_lib.basename,
                                     alias = stripped_name,
                                 ))
-                                native_lib_links.append('if [ -f "$NATIVE_LIBS_DIR/{name}.so" ]; then ln -sf "{name}.so" "$NATIVE_LIBS_DIR/{alias}.so"; fi'.format(
-                                    name = canonical_name,
-                                    alias = stripped_name,
-                                ))
-
-                    for lib_file in [lib.static_library, lib.pic_static_library, lib.dynamic_library, lib.interface_library]:
-                        if lib_file:
-                            transitive_inputs.append(depset([lib_file]))
-                            if lib_file.dirname not in cc_lib_paths:
-                                cc_lib_paths.append(lib_file.dirname)
+                        transitive_inputs.append(depset([dyn_lib]))
+                        if dyn_lib.dirname not in cc_lib_paths:
+                            cc_lib_paths.append(dyn_lib.dirname)
+                    if lib.resolved_symlink_dynamic_library:
+                        transitive_inputs.append(depset([lib.resolved_symlink_dynamic_library]))
+                        if lib.resolved_symlink_dynamic_library.dirname not in cc_lib_paths:
+                            cc_lib_paths.append(lib.resolved_symlink_dynamic_library.dirname)
+                    if lib.interface_library:
+                        transitive_inputs.append(depset([lib.interface_library]))
+                        if lib.interface_library.dirname not in cc_lib_paths:
+                            cc_lib_paths.append(lib.interface_library.dirname)
 
         # Also collect directories from DefaultInfo files and runfiles
         for f in dep[DefaultInfo].files.to_list() + dep[DefaultInfo].default_runfiles.files.to_list():
@@ -281,8 +287,8 @@ fi""".format(inc = inc))
     transitive_inputs.append(dynamic_runtime_libs)
 
     if native_lib_links or cc_lib_paths:
-        script_lines.append("# Setup C library paths for native dependencies")
-        script_lines.append('NATIVE_LIBS_DIR="$OUT_ABS/_native_libs"')
+        script_lines.append("# Setup C library paths for native dependencies under $OUT_ABS/lib (/usr/lib layout)")
+        script_lines.append('NATIVE_LIBS_DIR="$OUT_ABS/lib"')
         script_lines.append('mkdir -p "$NATIVE_LIBS_DIR"')
         for rt_lib in dynamic_runtime_libs.to_list():
             script_lines.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}" 2>/dev/null || true'.format(
@@ -376,15 +382,18 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         "# Include output directory in PERL5LIB so post-install hooks (e.g. XML::SAX) can find just-installed modules",
         'export PERL5LIB="$OUT_ABS/lib/perl5:${PERL5LIB:-}"',
         'if [ "$(uname -s)" = "Darwin" ]; then',
-        '    RPATH_FLAG="-Wl,-rpath,@loader_path"',
-        '    RUN_PATH_VAL="@loader_path"',
-        '    RPATH_MAKE_FLAG="-Wl,-rpath,@loader_path"',
-        '    RUN_PATH_MAKE_VAL="@loader_path"',
+        '    RPATH_DIRS="@loader_path:@loader_path/../../..:@loader_path/../../../..:@loader_path/../../../../..:@loader_path/../../../../../..:@loader_path/../../../../../../.."',
+        '    RPATH_FLAG="-Wl,-rpath,$RPATH_DIRS"',
+        '    RUN_PATH_VAL="$RPATH_DIRS"',
+        '    RPATH_MAKE_FLAG="-Wl,-rpath,$RPATH_DIRS"',
+        '    RUN_PATH_MAKE_VAL="$RPATH_DIRS"',
         "else",
-        "    RPATH_FLAG='-Wl,-rpath,$ORIGIN'",
-        "    RUN_PATH_VAL='$ORIGIN'",
-        "    RPATH_MAKE_FLAG='-Wl,-rpath,$$ORIGIN'",
-        "    RUN_PATH_MAKE_VAL='$$ORIGIN'",
+        "    RPATH_DIRS='$ORIGIN:$ORIGIN/../../..:$ORIGIN/../../../..:$ORIGIN/../../../../..:$ORIGIN/../../../../../..:$ORIGIN/../../../../../../..'",
+        '    RPATH_FLAG="-Wl,-rpath,$RPATH_DIRS"',
+        '    RUN_PATH_VAL="$RPATH_DIRS"',
+        "    RPATH_MAKE_DIRS='\\$$ORIGIN:\\$$ORIGIN/../../..:\\$$ORIGIN/../../../..:\\$$ORIGIN/../../../../..:\\$$ORIGIN/../../../../../..:\\$$ORIGIN/../../../../../../..'",
+        '    RPATH_MAKE_FLAG="${NATIVE_LIBS_DIR:+-L$NATIVE_LIBS_DIR }-Wl,-rpath,$RPATH_MAKE_DIRS"',
+        '    RUN_PATH_MAKE_VAL="$RPATH_MAKE_DIRS"',
         "fi",
         "# Run configure and build without running tests",
         "if [ -f Makefile.PL ]; then",
@@ -407,26 +416,18 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         "    exit 1",
         "fi",
         "",
-        'if [ -d "$OUT_ABS/_native_libs" ]; then',
-        '    cp -L "$OUT_ABS/_native_libs"/* "$OUT_ABS/lib/perl5/" 2>/dev/null || true',
-        '    for arch_dir in "$OUT_ABS/lib/perl5"/*-linux* "$OUT_ABS/lib/perl5"/*-thread*; do',
-        '        if [ -d "$arch_dir" ]; then',
-        '            cp -L "$OUT_ABS/_native_libs"/* "$arch_dir/" 2>/dev/null || true',
-        "        fi",
-        "    done",
+        'if [ -d "$OUT_ABS/lib" ]; then',
         '    for share_dir in "$OUT_ABS/lib/perl5/auto/share/dist/"* "$OUT_ABS/lib/perl5"/*/auto/share/dist/*; do',
         '        if [ -d "$share_dir" ]; then',
         '            mkdir -p "$share_dir/lib"',
-        '            cp -L "$OUT_ABS/_native_libs"/* "$share_dir/lib/" 2>/dev/null || true',
+        '            cp -L "$OUT_ABS/lib"/*.so* "$share_dir/lib/" 2>/dev/null || true',
+        '            cp -L "$OUT_ABS/lib"/*.dylib "$share_dir/lib/" 2>/dev/null || true',
         "        fi",
-        "    done",
-        '    for so_dir in $(find "$OUT_ABS/lib/perl5" "$OUT_ABS/blib/arch" -type f \\( -name "*.so" -o -name "*.dylib" -o -name "*.bundle" \\) -exec dirname {} \\; 2>/dev/null | sort -u); do',
-        '        cp -L "$OUT_ABS/_native_libs"/* "$so_dir/" 2>/dev/null || true',
         "    done",
         "fi",
         "if command -v patchelf >/dev/null 2>&1; then",
         '    find "$OUT_ABS/lib/perl5" "$OUT_ABS/blib/arch" -type f -name "*.so" 2>/dev/null | while read -r so_file; do',
-        "        patchelf --set-rpath '$ORIGIN' \"$so_file\" 2>/dev/null || true",
+        '        patchelf --set-rpath "$RPATH_DIRS" "$so_file" 2>/dev/null || true',
         "    done",
         "fi",
     ])
