@@ -201,6 +201,8 @@ def _cpan_dist_impl(ctx):
         "fi",
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl"'.format(perl = perl_interpreter.path),
         'ln -sf "$(pwd)/{perl}" "$TOOLS_DIR/perl5"'.format(perl = perl_interpreter.path),
+        'cat > "$TOOLS_DIR/pod2markdown" <<\'EOF\'\n#!/usr/bin/env bash\nexit 0\nEOF',
+        'chmod +x "$TOOLS_DIR/pod2markdown"',
     ])
     transitive_tools = [depset(ctx.files.tools)]
     for dep in ctx.attr.deps:
