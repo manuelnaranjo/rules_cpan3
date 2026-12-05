@@ -169,6 +169,9 @@ cpan.override(
 cpan.override(
     cc_deps = ["@openssl//:ssl"],
     distribution = "Crypt-SMIME",
+    manual_tests = [
+        "t/manifest.t",
+    ],
     patches = ["//patches:crypt-smime-skip-mlpod2pod.patch"],
 )
 cpan.override(
@@ -183,6 +186,26 @@ cpan.override(
 cpan.override(
     cc_deps = ["@grpc"],
     distribution = "grpc-xs",
+    manual_tests = [
+        "t/00-compile.t",
+        "t/01-call_credentials.t",
+        "t/02-call.t",
+        "t/03-channel_credentials.t",
+        "t/04-channel.t",
+        "t/05-constants.t",
+        "t/06-server_credentials.t",
+        "t/07-server.t",
+        "t/08-timeval.t",
+        "t/09-abstract_call.t",
+        "t/10-base_stub.t",
+        "t/11-bidi_streaming_call.t",
+        "t/12-client_streaming_call.t",
+        "t/13-server_streaming_call.t",
+        "t/14-unary_call.t",
+        "t/15-xs_end_to_end.t",
+        "t/16-xs_secure_end_to_end.t",
+        "t/17-fork_friendliness.t",
+    ],
     patches = [
         "//patches:grpc-xs-skip-checklib.patch",
         "//patches:grpc-xs-credentials.patch",
@@ -200,10 +223,30 @@ cpan.override(
 cpan.override(
     cc_deps = ["@krb5"],
     distribution = "Authen-Krb5",
+    manual_tests = [
+        "t/00-compile.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@krb5"],
     distribution = "Authen-Krb5-Admin",
+    manual_tests = [
+        "t/03-principal.t",
+        "t/10-getprivs.t",
+        "t/20-addpol.t",
+        "t/21-getpol.t",
+        "t/22-getpols.t",
+        "t/23-modpol.t",
+        "t/30-addprinc.t",
+        "t/31-getprinc.t",
+        "t/32-getprincs.t",
+        "t/33-modprinc.t",
+        "t/34-cpw.t",
+        "t/35-randkey.t",
+        "t/36-rename.t",
+        "t/91-delprinc.t",
+        "t/92-delpol.t",
+    ],
     patches = ["//patches:Authen-Krb5-Admin-krb5-config.patch"],
     tools = ["@krb5//:krb5-config"],
 )
@@ -219,6 +262,9 @@ cpan.override(
 cpan.override(
     cc_deps = ["@curl"],
     distribution = "AnyEvent-YACurl",
+    manual_tests = [
+        "t/AnyEvent-YACurl.t",
+    ],
     patches = ["//patches:AnyEvent-YACurl-cpath-include.patch"],
     tools = ["@curl//:curl-config"],
 )
@@ -226,12 +272,64 @@ cpan.override(
     cc_deps = ["@curl"],
     configure_deps = ["ExtUtils-PkgConfig"],
     distribution = "Net-Curl",
+    manual_tests = [
+        "t/00-info.t",
+        "t/01-constants.t",
+        "t/02-methods.t",
+        "t/03-cookies.t",
+        "t/40-callback-opensocket.t",
+        "t/50-crash-lastref.t",
+        "t/51-crash-destroy-with-callbacks.t",
+        "t/52-alter-base.t",
+        "t/53-crash-destroy-with-callbacks-multi.t",
+        "t/54-crash-getinfo-slist.t",
+        "t/55-crash-reset.t",
+        "t/60-multi-wait.t",
+        "t/61-multi-wait-other.t",
+        "t/70-escape-unescape.t",
+        "t/cleanup-easy-outlives-multi.t",
+        "t/compat-00constants.t",
+        "t/compat-01basic.t",
+        "t/compat-02callbacks.t",
+        "t/compat-04abort-test.t",
+        "t/compat-05progress.t",
+        "t/compat-08ssl.t",
+        "t/compat-09times.t",
+        "t/compat-10errbuf.t",
+        "t/compat-14duphandle.t",
+        "t/compat-15duphandle-callback.t",
+        "t/compat-18twinhandles.t",
+        "t/compat-19multi.t",
+        "t/compat-20undefined_subs.t",
+        "t/compat-21write-to-scalar.t",
+        "t/old-01basic.t",
+        "t/old-02-form.t",
+        "t/old-02callbacks.t",
+        "t/old-04abort-test.t",
+        "t/old-05progress.t",
+        "t/old-08ssl.t",
+        "t/old-09times.t",
+        "t/old-10errbuf.t",
+        "t/old-14duphandle.t",
+        "t/old-15duphandle-callback.t",
+        "t/old-18twinhandles.t",
+        "t/old-19multi.t",
+        "t/old-20undefined_subs.t",
+        "t/old-21write-to-scalar.t",
+        "t/old-22sendrecv.t",
+        "t/old-23socket-action.t",
+        "t/old-24-multi-refcount.t",
+        "t/old-25xrefinfo.t",
+    ],
     tools = ["@curl//:curl-config"],
 )
 cpan.override(
     cc_deps = ["@gnu-gsl//:gsl"],
     configure_deps = ["PkgConfig"],
     distribution = "Math-GSL-Alien",
+    manual_tests = [
+        "t/alien_gsl.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@gnu-gsl//:gsl"],
@@ -258,6 +356,16 @@ cpan.override(
         "@krb5//:gssapi_krb5",
     ],
     distribution = "GSSAPI",
+    manual_tests = [
+        "t/1constants.t",
+        "t/2status.t",
+        "t/checkoids.t",
+        "t/importnames.t",
+        "t/indicatemechs.t",
+        "t/inquire_cred.t",
+        "t/test.t",
+        "t/zbugfixes.t",
+    ],
     tools = ["@krb5//:krb5-config"],
 )
 cpan.override(
@@ -267,6 +375,9 @@ cpan.override(
     env = {
         "LDFLAGS": "-Wl,--no-as-needed -lm",
     },
+    manual_tests = [
+        "t/alien_libxml2.t",
+    ],
     tools = ["@libxml2//:xml2-config"],
 )
 cpan.override(
@@ -286,10 +397,16 @@ cpan.override(
     cc_deps = ["@zstd"],
     distribution = "Compress-Zstd",
     exclude_srcs = ["ext/zstd/**"],
+    manual_tests = [
+        "t/01_basic.t",
+    ],
     patches = ["//patches:Compress-Zstd-system-zstd.patch"],
 )
 cpan.override(
     distribution = "Lingua-Identify-CLD2",
+    manual_tests = [
+        "t/03_controlchars.t",
+    ],
     patches = ["//patches:Lingua-Identify-CLD2-no-narrowing.patch"],
 )
 cpan.override(
@@ -298,6 +415,9 @@ cpan.override(
 )
 cpan.override(
     distribution = "Sys-CpuAffinity",
+    manual_tests = [
+        "t/10-exercise.t",
+    ],
     patches = ["//patches:Sys-CpuAffinity-os-filter.patch"],
 )
 cpan.override(
@@ -322,16 +442,25 @@ cpan.override(
     cc_deps = ["@gmp"],
     configure_deps = ["PkgConfig"],
     distribution = "Alien-GMP",
+    manual_tests = [
+        "t/alien_gmp__xs.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@libsodium"],
     configure_deps = ["PkgConfig"],
     distribution = "Alien-Sodium",
+    manual_tests = [
+        "t/xs.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@protobuf"],
     configure_deps = ["PkgConfig"],
     distribution = "Alien-ProtoBuf",
+    manual_tests = [
+        "t/010_found_library.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@gmp"],
@@ -352,6 +481,20 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libsass"],
     distribution = "CSS-Sass",
+    manual_tests = [
+        "t/00_sanity.t",
+        "t/01_xs.t",
+        "t/02_perl.t",
+        "t/03_xs_functions.t",
+        "t/04_xs_value_types.t",
+        "t/05_source_maps.t",
+        "t/06_sass_import.t",
+        "t/07_custom_importer.t",
+        "t/09_unicode.t",
+        "t/10_sass_value_op.t",
+        "t/11_sass_plugins.t",
+        "t/99_sass_specs.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@discount"],
@@ -380,6 +523,11 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libcap"],
     distribution = "Linux-Prctl",
+    manual_tests = [
+        "t/capabilities.t",
+        "t/capbset.t",
+        "t/seccomp.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@libpcap"],
@@ -421,14 +569,29 @@ cpan.override(
         "--options=PNG",
     ],
     distribution = "GD",
+    manual_tests = [
+        "t/GD.t",
+        "t/autodetect.t",
+        "t/caller.t",
+        "t/transp.t",
+    ],
     tools = ["@libgd//:gdlib-config"],
 )
 cpan.override(
     cc_deps = ["@tidyp"],
     distribution = "HTML-Tidy",
+    manual_tests = [
+        "t/clean.t",
+        "t/illegal-options.t",
+        "t/parse-errors.t",
+        "t/parse.t",
+    ],
 )
 cpan.override(
     distribution = "Alien-cmake3",
+    manual_tests = [
+        "t/alien_cmake3.t",
+    ],
     tools = ["@rules_foreign_cc//toolchains:current_cmake_toolchain"],
 )
 cpan.override(
@@ -437,20 +600,96 @@ cpan.override(
 )
 cpan.override(
     distribution = "GraphViz",
+    manual_tests = [
+        "t/dumper.t",
+        "t/foo.t",
+        "t/simple.t",
+    ],
     tools = ["@graphviz//:dot"],
 )
 cpan.override(
     distribution = "Inline-Java",
+    manual_tests = [
+        "t/01_init.t",
+        "t/02_primitives.t",
+        "t/02_primitives_1_4.t",
+        "t/03_objects.t",
+        "t/04_members.t",
+        "t/05_arrays.t",
+        "t/06_static.t",
+        "t/07_polymorph.t",
+        "t/08_study.t",
+        "t/09_usages.t",
+        "t/10_1_shared_alone.t",
+        "t/10_5_shared_fork.t",
+        "t/10_6_shared_sim.t",
+        "t/11_exceptions.t",
+        "t/12_1_callbacks.t",
+        "t/12_2_perl_objects.t",
+        "t/13_handles.t",
+        "t/14_encoding.t",
+        "t/15_native_doubles.t",
+        "t/16_subclass.t",
+        "t/99_end.t",
+    ],
     tools = ["@rules_java//toolchains:current_java_runtime"],
 )
 cpan.override(
     cc_deps = ["//mysql:mysqlclient"],
     distribution = "DBD-mysql",
+    manual_tests = [
+        "t/00base.t",
+        "t/version.t",
+    ],
     tools = ["//mysql:mysql_config"],
 )
 cpan.override(
     cc_deps = ["@imagemagick//:MagickCore"],
     distribution = "Image-Magick",
+    manual_tests = [
+        "t/blob.t",
+        "t/bzlib/read.t",
+        "t/bzlib/write.t",
+        "t/cgm/read.t",
+        "t/composite.t",
+        "t/filter.t",
+        "t/fpx/read.t",
+        "t/fpx/write.t",
+        "t/getattribute.t",
+        "t/hdf/read.t",
+        "t/hdf/write.t",
+        "t/hpgl/read.t",
+        "t/jbig/read.t",
+        "t/jbig/write.t",
+        "t/jng/read.t",
+        "t/jng/write.t",
+        "t/jpeg/read.t",
+        "t/jpeg/write.t",
+        "t/montage.t",
+        "t/mpeg/read.t",
+        "t/openjp2/read.t",
+        "t/ping.t",
+        "t/png/read-16.t",
+        "t/png/read.t",
+        "t/png/write-16.t",
+        "t/png/write.t",
+        "t/ps/read.t",
+        "t/ps/write.t",
+        "t/rad/read.t",
+        "t/rad/write.t",
+        "t/read.t",
+        "t/setattribute.t",
+        "t/tiff/read.t",
+        "t/tiff/write.t",
+        "t/ttf/read.t",
+        "t/wmf/read.t",
+        "t/write.t",
+        "t/x11/read.t",
+        "t/x11/write.t",
+        "t/xfig/read.t",
+        "t/zlib/read.t",
+        "t/zlib/write.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@mariadb-connector-c//:mariadb"],
@@ -459,30 +698,137 @@ cpan.override(
 )
 cpan.override(
     distribution = "MariaDB-NonBlocking",
+    manual_tests = [
+        "t/00-load.t",
+        "t/01-connect-event.t",
+        "t/01-connect-promise.t",
+        "t/02-select-event.t",
+        "t/02-select-promise.t",
+        "t/02-select-select.t",
+        "t/03-create-table-promise.t",
+        "t/04-insert-promise.t",
+        "t/05-update-promise.t",
+        "t/06-cyclic-refs.t",
+        "t/07-pool.t",
+    ],
     patches = ["//patches:MariaDB-NonBlocking-makefile-inc.patch"],
 )
 cpan.override(
     cc_deps = ["@libmaxminddb"],
     distribution = "MaxMind-DB-Reader-XS",
     env = {"CFLAGS": "-Dmmdb_uint128_t='unsigned __int128'"},
+    manual_tests = [
+        "t/MaxMind/DB/Reader-decoder.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@unixodbc//:odbc"],
     distribution = "DBD-ODBC",
+    manual_tests = [
+        "t/01base.t",
+        "t/02simple.t",
+        "t/80_odbc_diags.t",
+    ],
     tools = ["@unixodbc//:odbc_config"],
 )
 cpan.override(
     cc_deps = ["@libgraphqlparser//:graphqlparser"],
     distribution = "Parser-GraphQL-XS",
+    manual_tests = [
+        "t/01_parse.t",
+    ],
 )
 cpan.override(
     cc_deps = ["@upb-core//:upb"],
     distribution = "Alien-uPB-Core",
+    manual_tests = [
+        "t/010_found_library.t",
+    ],
     patches = ["//patches:Alien-uPB-Core-system-install.patch"],
 )
 cpan.override(
     cc_deps = ["@upb-core//:upb"],
     distribution = "Google-ProtocolBuffers-Dynamic",
+    manual_tests = [
+        "t/001_load.t",
+        "t/010_basic.t",
+        "t/020_primitives.t",
+        "t/021_bool.t",
+        "t/025_bigints.t",
+        "t/030_repeated.t",
+        "t/032_map.t",
+        "t/033_proto2_map.t",
+        "t/034_map_incomplete.t",
+        "t/035_required.t",
+        "t/036_proto3_packed.t",
+        "t/040_messages.t",
+        "t/042_recursion.t",
+        "t/045_enum.t",
+        "t/048_edge_cases.t",
+        "t/049_error_checking.t",
+        "t/050_extensions.t",
+        "t/055_oneof.t",
+        "t/057_proto3_optional.t",
+        "t/060_tie.t",
+        "t/065_checked_new.t",
+        "t/067_warnings.t",
+        "t/070_order.t",
+        "t/080_json.t",
+        "t/082_wkt.t",
+        "t/085_wkt_json.t",
+        "t/100_type_mapping.t",
+        "t/101_map_once.t",
+        "t/102_service_mapping.t",
+        "t/105_package_mapping.t",
+        "t/107_package_prefix_mapping.t",
+        "t/108_message_prefix_mapping.t",
+        "t/110_mixed_mapping.t",
+        "t/115_simplified_mapping.t",
+        "t/140_parse_string.t",
+        "t/145_parse_binary.t",
+        "t/200_check_required.t",
+        "t/205_explicit_defaults.t",
+        "t/210_encode_defaults.t",
+        "t/212_ignore_undef_values.t",
+        "t/215_check_enum_values.t",
+        "t/220_accessor_style.t",
+        "t/225_decode_unblessed.t",
+        "t/235_fail_ref_coercion.t",
+        "t/241_decode_to_fieldtable.t",
+        "t/241_encode_to_fieldtable.t",
+        "t/241_encode_unknown_fields.t",
+        "t/250_decode_callbacks_sanity.t",
+        "t/250_encode_callback_sanity.t",
+        "t/251_decode_callbacks_invalid_fields.t",
+        "t/255_decode_callbacks_field.t",
+        "t/260_decode_callback_map.t",
+        "t/300_scalar_accessors.t",
+        "t/301_boolean_accessors.t",
+        "t/305_oneof_accessors.t",
+        "t/310_list_accessors.t",
+        "t/315_message_accessors.t",
+        "t/320_map_accessors.t",
+        "t/330_field_numbers.t",
+        "t/335_extension_api.t",
+        "t/350_introspection.t",
+        "t/351_enum_introspection.t",
+        "t/352_proto3_optional_introspection.t",
+        "t/353_file_introspection.t",
+        "t/355_map_introspection.t",
+        "t/357_service_introspection.t",
+        "t/358_custom_options.t",
+        "t/359_options.t",
+        "t/400_issue_12.t",
+        "t/401_descriptor_error.t",
+        "t/402_parsing_error.t",
+        "t/403_issue_46.t",
+        "t/404_issue_47.t",
+        "t/452_protoc_generated_wkt.t",
+        "t/605_basic_grpc.t",
+        "t/610_stream_client_grpc.t",
+        "t/615_stream_server_grpc.t",
+        "t/620_stream_bidi_grpc.t",
+    ],
     patches = [
         "//patches:Google-ProtocolBuffers-Dynamic-protobuf35.patch",
         "//patches:Google-ProtocolBuffers-Dynamic-mapper.patch",
@@ -501,6 +847,1383 @@ cpan.override(
 cpan.override(
     cc_deps = ["@cyrus-sasl//:sasl"],
     distribution = "Authen-SASL-XS",
+    manual_tests = [
+        "t/plain.t",
+    ],
     patches = ["//patches:Authen-SASL-XS-cyrus-sasl-2.1.28.patch"],
+)
+cpan.override(
+    distribution = "AWS-S3",
+    manual_tests = [
+        "t/001_compiles_pod.t",
+    ],
+)
+cpan.override(
+    distribution = "Alien-Base-ModuleBuild",
+    manual_tests = [
+        "t/alien_base_modulebuild.t",
+    ],
+)
+cpan.override(
+    distribution = "Alien-Build",
+    manual_tests = [
+        "t/00_diag.t",
+        "t/alien_base.t",
+        "t/alien_build_plugin_pkgconfig_negotiate.t",
+        "t/alien_build_plugin_pkgconfig_negotiate__pick.t",
+        "t/alienfile.t",
+    ],
+)
+cpan.override(
+    distribution = "AnyEvent-Redis-RipeRedis",
+    manual_tests = [
+        "t/03-auth.t",
+        "t/04-commands.t",
+        "t/05-db-select.t",
+        "t/06-subs.t",
+        "t/07-lazy-conn.t",
+        "t/08-eval.t",
+        "t/09-conn-errors.t",
+    ],
+)
+cpan.override(
+    distribution = "AnyEvent-XMPP",
+    manual_tests = [
+        "t/00-load.t",
+        "t/datetime.t",
+        "t/jidsplit.t",
+        "t/parser_test.t",
+        "t/xml_filter_chars.t",
+        "t/z_00_register.t",
+        "t/z_01_message.t",
+        "t/z_01_message_block.t",
+        "t/z_01_message_tracking.t",
+        "t/z_02_disco.t",
+        "t/z_03_iq_auth.t",
+        "t/z_04_presence.t",
+        "t/z_05_muc2.t",
+        "t/z_05_muc3.t",
+        "t/z_05_muc_detect.t",
+        "t/z_05_muc_join.t",
+        "t/z_06_iq_ping.t",
+        "t/z_06_iq_ping_timeout.t",
+        "t/z_06_iq_version.t",
+        "t/z_07_vcard.t",
+        "t/z_08_vcard_hook.t",
+        "t/z_09_owncontact.t",
+        "t/z_10_component.t",
+        "t/z_20_unregister.t",
+    ],
+)
+cpan.override(
+    distribution = "Apache-LogFormat-Compiler",
+    manual_tests = [
+        "t/04_tz.t",
+    ],
+)
+cpan.override(
+    distribution = "Apache-Session-Memcached",
+    manual_tests = [
+        "t/01cache.t",
+        "t/02flex.t",
+    ],
+)
+cpan.override(
+    distribution = "App-Daemon",
+    manual_tests = [
+        "t/001Basic.t",
+        "t/002Params.t",
+    ],
+)
+cpan.override(
+    distribution = "CGI",
+    manual_tests = [
+        "t/compiles_pod.t",
+    ],
+)
+cpan.override(
+    distribution = "Cache",
+    manual_tests = [
+        "t/00basic.t",
+        "t/01fileheap.t",
+        "t/file.t",
+        "t/file_fifo.t",
+        "t/file_lru.t",
+        "t/file_tie.t",
+    ],
+)
+cpan.override(
+    distribution = "Cache-Memcached-Fast",
+    manual_tests = [
+        "t/perl-namespace.t",
+    ],
+)
+cpan.override(
+    distribution = "Config-Identity",
+    manual_tests = [
+        "t/01-basic.t",
+    ],
+)
+cpan.override(
+    distribution = "Crypt-PKCS10",
+    manual_tests = [
+        "t/04_complex_rdn.t",
+    ],
+)
+cpan.override(
+    distribution = "Crypt-URandom",
+    manual_tests = [
+        "t/core_fork_pp.t",
+        "t/core_partial_read.t",
+        "t/core_read.t",
+        "t/core_sysopen.t",
+        "t/pp.t",
+    ],
+)
+cpan.override(
+    distribution = "DBIx-Class",
+    manual_tests = [
+        "t/00describe_environment.t",
+        "t/04_c3_mro.t",
+        "t/05components.t",
+        "t/100extra_source.t",
+        "t/100populate.t",
+        "t/101populate_rs.t",
+        "t/101source.t",
+        "t/102load_classes.t",
+        "t/103many_to_many_warning.t",
+        "t/104view.t",
+        "t/106dbic_carp.t",
+        "t/107obj_result_class.t",
+        "t/18insert_default.t",
+        "t/19retrieve_on_insert.t",
+        "t/20setuperrors.t",
+        "t/26dumper.t",
+        "t/33exception_wrap.t",
+        "t/34exception_action.t",
+        "t/35exception_inaction.t",
+        "t/39load_namespaces_1.t",
+        "t/39load_namespaces_2.t",
+        "t/39load_namespaces_3.t",
+        "t/39load_namespaces_4.t",
+        "t/39load_namespaces_exception.t",
+        "t/39load_namespaces_rt41083.t",
+        "t/39load_namespaces_stress.t",
+        "t/40compose_connection.t",
+        "t/40resultsetmanager.t",
+        "t/46where_attribute.t",
+        "t/50fork.t",
+        "t/51threadnodb.t",
+        "t/51threads.t",
+        "t/51threadtxn.t",
+        "t/52leaks.t",
+        "t/53lean_startup.t",
+        "t/55namespaces_cleaned.t",
+        "t/60core.t",
+        "t/61findnot.t",
+        "t/63register_class.t",
+        "t/63register_column.t",
+        "t/63register_source.t",
+        "t/64db.t",
+        "t/65multipk.t",
+        "t/69update.t",
+        "t/70auto.t",
+        "t/71mysql.t",
+        "t/72pg.t",
+        "t/72pg_bytea.t",
+        "t/73oracle.t",
+        "t/73oracle_blob.t",
+        "t/73oracle_hq.t",
+        "t/745db2.t",
+        "t/746db2_400.t",
+        "t/746mssql.t",
+        "t/746sybase.t",
+        "t/747mssql_ado.t",
+        "t/748informix.t",
+        "t/749sqlanywhere.t",
+        "t/74mssql.t",
+        "t/750firebird.t",
+        "t/751msaccess.t",
+        "t/752sqlite.t",
+        "t/76joins.t",
+        "t/76select.t",
+        "t/77join_count.t",
+        "t/78self_referencial.t",
+        "t/79aliasing.t",
+        "t/80unique.t",
+        "t/82cascade_copy.t",
+        "t/83cache.t",
+        "t/84serialize.t",
+        "t/85utf8.t",
+        "t/86might_have.t",
+        "t/86sqlt.t",
+        "t/87ordered.t",
+        "t/88result_set_column.t",
+        "t/90ensure_class_loaded.t",
+        "t/90join_torture.t",
+        "t/91merge_joinpref_attr.t",
+        "t/93autocast.t",
+        "t/93single_accessor_object.t",
+        "t/94pk_mutation.t",
+        "t/94versioning.t",
+        "t/96_is_deteministic_value.t",
+        "t/97result_class.t",
+        "t/99dbic_sqlt_parser.t",
+        "t/admin/01load.t",
+        "t/admin/02ddl.t",
+        "t/admin/03data.t",
+        "t/admin/10script.t",
+        "t/cdbi/01-columns.t",
+        "t/cdbi/02-Film.t",
+        "t/cdbi/03-subclassing.t",
+        "t/cdbi/04-lazy.t",
+        "t/cdbi/06-hasa.t",
+        "t/cdbi/08-inheritcols.t",
+        "t/cdbi/09-has_many.t",
+        "t/cdbi/11-triggers.t",
+        "t/cdbi/12-filter.t",
+        "t/cdbi/13-constraint.t",
+        "t/cdbi/14-might_have.t",
+        "t/cdbi/15-accessor.t",
+        "t/cdbi/16-reserved.t",
+        "t/cdbi/18-has_a.t",
+        "t/cdbi/19-set_sql.t",
+        "t/cdbi/21-iterator.t",
+        "t/cdbi/22-deflate_order.t",
+        "t/cdbi/22-self_referential.t",
+        "t/cdbi/23-cascade.t",
+        "t/cdbi/24-meta_info.t",
+        "t/cdbi/26-mutator.t",
+        "t/cdbi/30-pager.t",
+        "t/cdbi/68-inflate_has_a.t",
+        "t/cdbi/98-failure.t",
+        "t/cdbi/DeepAbstractSearch/01_search.t",
+        "t/cdbi/abstract/search_where.t",
+        "t/cdbi/columns_as_hashes.t",
+        "t/cdbi/columns_dont_override_custom_accessors.t",
+        "t/cdbi/construct.t",
+        "t/cdbi/copy.t",
+        "t/cdbi/early_column_heisenbug.t",
+        "t/cdbi/has_many_loads_foreign_class.t",
+        "t/cdbi/hasa_without_loading.t",
+        "t/cdbi/max_min_value_of.t",
+        "t/cdbi/mk_group_accessors.t",
+        "t/cdbi/multi_column_set.t",
+        "t/cdbi/object_cache.t",
+        "t/cdbi/retrieve_from_sql_with_limit.t",
+        "t/cdbi/set_to_undef.t",
+        "t/cdbi/set_vs_DateTime.t",
+        "t/cdbi/sweet/08pager.t",
+        "t/count/count_rs.t",
+        "t/count/distinct.t",
+        "t/count/group_by_func.t",
+        "t/count/grouped_pager.t",
+        "t/count/in_subquery.t",
+        "t/count/joined.t",
+        "t/count/prefetch.t",
+        "t/count/search_related.t",
+        "t/debug/core.t",
+        "t/debug/pretty.t",
+        "t/delete/cascade_missing.t",
+        "t/delete/complex.t",
+        "t/delete/m2m.t",
+        "t/delete/related.t",
+        "t/discard_changes_in_DESTROY.t",
+        "t/inflate/core.t",
+        "t/inflate/datetime.t",
+        "t/inflate/datetime_determine_parser.t",
+        "t/inflate/datetime_firebird.t",
+        "t/inflate/datetime_informix.t",
+        "t/inflate/datetime_missing_deps.t",
+        "t/inflate/datetime_msaccess.t",
+        "t/inflate/datetime_mssql.t",
+        "t/inflate/datetime_mysql.t",
+        "t/inflate/datetime_oracle.t",
+        "t/inflate/datetime_pg.t",
+        "t/inflate/datetime_sqlanywhere.t",
+        "t/inflate/datetime_sybase.t",
+        "t/inflate/file_column.t",
+        "t/inflate/hri.t",
+        "t/inflate/hri_torture.t",
+        "t/inflate/serialize.t",
+        "t/multi_create/cd_single.t",
+        "t/multi_create/diamond.t",
+        "t/multi_create/existing_in_chain.t",
+        "t/multi_create/find_or_multicreate.t",
+        "t/multi_create/has_many.t",
+        "t/multi_create/in_memory.t",
+        "t/multi_create/insert_defaults.t",
+        "t/multi_create/m2m.t",
+        "t/multi_create/multilev_single_PKeqFK.t",
+        "t/multi_create/standard.t",
+        "t/multi_create/torture.t",
+        "t/ordered/cascade_delete.t",
+        "t/ordered/unordered_movement.t",
+        "t/pager/dbic_core.t",
+        "t/prefetch/attrs_untouched.t",
+        "t/prefetch/correlated.t",
+        "t/prefetch/count.t",
+        "t/prefetch/diamond.t",
+        "t/prefetch/double_prefetch.t",
+        "t/prefetch/empty_cache.t",
+        "t/prefetch/false_colvalues.t",
+        "t/prefetch/grouped.t",
+        "t/prefetch/incomplete.t",
+        "t/prefetch/join_type.t",
+        "t/prefetch/lazy_cursor.t",
+        "t/prefetch/manual.t",
+        "t/prefetch/multiple_hasmany.t",
+        "t/prefetch/multiple_hasmany_torture.t",
+        "t/prefetch/o2m_o2m_order_by_with_limit.t",
+        "t/prefetch/one_to_many_to_one.t",
+        "t/prefetch/refined_search_on_relation.t",
+        "t/prefetch/restricted_children_set.t",
+        "t/prefetch/standard.t",
+        "t/prefetch/via_search_related.t",
+        "t/prefetch/with_limit.t",
+        "t/relationship/after_update.t",
+        "t/relationship/core.t",
+        "t/relationship/custom.t",
+        "t/relationship/custom_opaque.t",
+        "t/relationship/custom_with_null_in_cond.t",
+        "t/relationship/doesnt_exist.t",
+        "t/relationship/dynamic_foreign_columns.t",
+        "t/relationship/info.t",
+        "t/relationship/malformed_declaration.t",
+        "t/relationship/proxy.t",
+        "t/relationship/set_column_on_fk.t",
+        "t/relationship/unresolvable.t",
+        "t/relationship/update_or_create_multi.t",
+        "t/relationship/update_or_create_single.t",
+        "t/resultset/as_query.t",
+        "t/resultset/as_subselect_rs.t",
+        "t/resultset/bind_attr.t",
+        "t/resultset/find_on_subquery_cond.t",
+        "t/resultset/inflate_result_api.t",
+        "t/resultset/inflatemap_abuse.t",
+        "t/resultset/is_ordered.t",
+        "t/resultset/is_paged.t",
+        "t/resultset/nulls_only.t",
+        "t/resultset/plus_select.t",
+        "t/resultset/rowparser_internals.t",
+        "t/resultset/update_delete.t",
+        "t/resultset_class.t",
+        "t/resultset_overload.t",
+        "t/resultsource/bare_resultclass_exception.t",
+        "t/resultsource/set_primary_key.t",
+        "t/row/copy_with_extra_selection.t",
+        "t/row/filter_column.t",
+        "t/row/find_one_has_many.t",
+        "t/row/inflate_result.t",
+        "t/row/pkless.t",
+        "t/row/set_extra_column.t",
+        "t/schema/anon.t",
+        "t/schema/clone.t",
+        "t/search/deprecated_attributes.t",
+        "t/search/distinct.t",
+        "t/search/empty_attrs.t",
+        "t/search/preserve_original_rs.t",
+        "t/search/reentrancy.t",
+        "t/search/related_has_many.t",
+        "t/search/related_strip_prefetch.t",
+        "t/search/select_chains.t",
+        "t/search/select_chains_unbalanced.t",
+        "t/search/stack_cond.t",
+        "t/search/subquery.t",
+        "t/search/void.t",
+        "t/sqlmaker/bind_transport.t",
+        "t/sqlmaker/core.t",
+        "t/sqlmaker/core_quoted.t",
+        "t/sqlmaker/dbihacks_internals.t",
+        "t/sqlmaker/hierarchical/oracle.t",
+        "t/sqlmaker/legacy_joins.t",
+        "t/sqlmaker/limit_dialects/basic.t",
+        "t/sqlmaker/limit_dialects/custom.t",
+        "t/sqlmaker/limit_dialects/fetch_first.t",
+        "t/sqlmaker/limit_dialects/first_skip.t",
+        "t/sqlmaker/limit_dialects/generic_subq.t",
+        "t/sqlmaker/limit_dialects/mssql_torture.t",
+        "t/sqlmaker/limit_dialects/rno.t",
+        "t/sqlmaker/limit_dialects/rownum.t",
+        "t/sqlmaker/limit_dialects/skip_first.t",
+        "t/sqlmaker/limit_dialects/toplimit.t",
+        "t/sqlmaker/limit_dialects/torture.t",
+        "t/sqlmaker/literal_with_bind.t",
+        "t/sqlmaker/msaccess.t",
+        "t/sqlmaker/mysql.t",
+        "t/sqlmaker/nest_deprec.t",
+        "t/sqlmaker/order_by_bindtransport.t",
+        "t/sqlmaker/order_by_func.t",
+        "t/sqlmaker/pg.t",
+        "t/sqlmaker/quotes.t",
+        "t/sqlmaker/rebase.t",
+        "t/sqlmaker/sqlite.t",
+        "t/storage/base.t",
+        "t/storage/cursor.t",
+        "t/storage/dbh_do.t",
+        "t/storage/dbi_coderef.t",
+        "t/storage/dbi_env.t",
+        "t/storage/deploy.t",
+        "t/storage/deprecated_exception_source_bind_attrs.t",
+        "t/storage/disable_sth_caching.t",
+        "t/storage/error.t",
+        "t/storage/exception.t",
+        "t/storage/global_destruction.t",
+        "t/storage/nobindvars.t",
+        "t/storage/on_connect_call.t",
+        "t/storage/on_connect_do.t",
+        "t/storage/ping_count.t",
+        "t/storage/prefer_stringification.t",
+        "t/storage/quote_names.t",
+        "t/storage/reconnect.t",
+        "t/storage/replicated.t",
+        "t/storage/savepoints.t",
+        "t/storage/stats.t",
+        "t/storage/txn.t",
+        "t/storage/txn_scope_guard.t",
+        "t/update/all.t",
+        "t/update/ident_cond.t",
+        "t/update/type_aware.t",
+        "t/zzzzzzz_authors.t",
+        "t/zzzzzzz_perl_perf_bug.t",
+        "t/zzzzzzz_sqlite_deadlock.t",
+    ],
+)
+cpan.override(
+    distribution = "DBIx-Class-UUIDColumns",
+    manual_tests = [
+        "t/basic.t",
+        "t/uuid.t",
+    ],
+)
+cpan.override(
+    distribution = "DBIx-Introspector",
+    manual_tests = [
+        "t/dsn.t",
+        "t/fresh.t",
+    ],
+)
+cpan.override(
+    distribution = "Dancer",
+    manual_tests = [
+        "t/03_route_handler/08_errors.t",
+        "t/22_hooks/11_error_in_hook.t",
+        "t/25_exceptions/01_exceptions.t",
+    ],
+)
+cpan.override(
+    distribution = "Dancer2-Plugin-REST",
+    manual_tests = [
+        "t/02_prepare_serializer_for_format.t",
+    ],
+)
+cpan.override(
+    distribution = "Dancer2-Template-MojoTemplate",
+    manual_tests = [
+        "t/001_basics.t",
+    ],
+)
+cpan.override(
+    distribution = "Data-FlexSerializer",
+    manual_tests = [
+        "t/10basic.t",
+    ],
+)
+cpan.override(
+    distribution = "Devel-Cover-Report-Clover",
+    manual_tests = [
+        "t/basic.t",
+        "t/builder.t",
+        "t/end_to_end.t",
+        "t/end_to_end_no_stats.t",
+        "t/file.t",
+        "t/file_registry.t",
+        "t/package.t",
+        "t/project.t",
+    ],
+)
+cpan.override(
+    distribution = "Devel-Cover-Report-Cobertura",
+    manual_tests = [
+        "t/builder.t",
+        "t/end_to_end.t",
+    ],
+)
+cpan.override(
+    distribution = "Devel-NYTProf",
+    manual_tests = [
+        "t/test40pmc.t",
+    ],
+)
+cpan.override(
+    distribution = "Devel-REPL-InProcess",
+    manual_tests = [
+        "t/050_inprocess_plugin.t",
+    ],
+)
+cpan.override(
+    distribution = "Directory-Scanner",
+    manual_tests = [
+        "t/020-incremental-wrapping.t",
+    ],
+)
+cpan.override(
+    distribution = "Email-Sender",
+    manual_tests = [
+        "t/sendmail.t",
+    ],
+)
+cpan.override(
+    distribution = "Emoji-NationalFlag",
+    manual_tests = [
+        "t/basic.t",
+    ],
+)
+cpan.override(
+    distribution = "ExtUtils-CppGuess",
+    manual_tests = [
+        "t/001_load.t",
+        "t/module/t/001_load.t",
+        "t/module/t/002_base.t",
+    ],
+)
+cpan.override(
+    distribution = "ExtUtils-PkgConfig",
+    manual_tests = [
+        "t/1.t",
+        "t/2.t",
+        "t/3.t",
+        "t/4.t",
+    ],
+)
+cpan.override(
+    distribution = "Feersum",
+    manual_tests = [
+        "t/plack-03-runner.t",
+    ],
+)
+cpan.override(
+    distribution = "File-Find-Rule-Perl",
+    manual_tests = [
+        "t/03_no_index.t",
+    ],
+)
+cpan.override(
+    distribution = "File-Next",
+    manual_tests = [
+        "t/swamp/perl-test.t",
+    ],
+)
+cpan.override(
+    distribution = "File-SearchPath",
+    manual_tests = [
+        "t/search.t",
+    ],
+)
+cpan.override(
+    distribution = "Font-TTF",
+    manual_tests = [
+        "t/ttfcopy.t",
+    ],
+)
+cpan.override(
+    distribution = "GDGraph",
+    manual_tests = [
+        "t/bugfixes.t",
+        "t/samples.t",
+    ],
+)
+cpan.override(
+    distribution = "GDTextUtil",
+    manual_tests = [
+        "t/align.t",
+        "t/text.t",
+        "t/wrap.t",
+    ],
+)
+cpan.override(
+    distribution = "Google-ProtocolBuffers",
+    manual_tests = [
+        "t/10-codegen-b.t",
+    ],
+)
+cpan.override(
+    distribution = "HTML-TreeStructured",
+    manual_tests = [
+        "t/HTML-TreeStructured.t",
+    ],
+)
+cpan.override(
+    distribution = "IO-All",
+    manual_tests = [
+        "t/absolute.t",
+    ],
+)
+cpan.override(
+    distribution = "IO-Compress",
+    manual_tests = [
+        "t/000prereq.t",
+        "t/001bzip2.t",
+        "t/001zlib-generic-deflate.t",
+        "t/001zlib-generic-gzip.t",
+        "t/001zlib-generic-rawdeflate.t",
+        "t/001zlib-generic-zip.t",
+        "t/002any-deflate.t",
+        "t/002any-gzip.t",
+        "t/002any-rawdeflate.t",
+        "t/002any-transparent.t",
+        "t/002any-zip.t",
+        "t/004gziphdr.t",
+        "t/005defhdr.t",
+        "t/006zip.t",
+        "t/010examples-bzip2.t",
+        "t/010examples-zlib.t",
+        "t/011-streamzip.t",
+        "t/050interop-gzip.t",
+        "t/100generic-bzip2.t",
+        "t/100generic-deflate.t",
+        "t/100generic-gzip.t",
+        "t/100generic-rawdeflate.t",
+        "t/100generic-zip.t",
+        "t/102tied-bzip2.t",
+        "t/102tied-deflate.t",
+        "t/102tied-gzip.t",
+        "t/102tied-rawdeflate.t",
+        "t/102tied-zip.t",
+        "t/103newtied-bzip2.t",
+        "t/103newtied-deflate.t",
+        "t/103newtied-gzip.t",
+        "t/103newtied-rawdeflate.t",
+        "t/103newtied-zip.t",
+        "t/104destroy-bzip2.t",
+        "t/104destroy-deflate.t",
+        "t/104destroy-gzip.t",
+        "t/104destroy-rawdeflate.t",
+        "t/104destroy-zip.t",
+        "t/105oneshot-bzip2.t",
+        "t/105oneshot-deflate.t",
+        "t/105oneshot-gzip-only.t",
+        "t/105oneshot-gzip.t",
+        "t/105oneshot-rawdeflate.t",
+        "t/105oneshot-zip-only.t",
+        "t/105oneshot-zip.t",
+        "t/106prime-bzip2.t",
+        "t/106prime-deflate.t",
+        "t/106prime-gzip.t",
+        "t/106prime-rawdeflate.t",
+        "t/106prime-zip.t",
+        "t/107multi-bzip2.t",
+        "t/107multi-deflate.t",
+        "t/107multi-gzip.t",
+        "t/107multi-rawdeflate.t",
+        "t/107multi-zip-only.t",
+        "t/107multi-zip.t",
+        "t/108anyunc-bzip2.t",
+        "t/108anyunc-deflate.t",
+        "t/108anyunc-gzip.t",
+        "t/108anyunc-rawdeflate.t",
+        "t/108anyunc-zip.t",
+        "t/109merge-deflate.t",
+        "t/109merge-gzip.t",
+        "t/109merge-rawdeflate.t",
+        "t/110encode-bzip2.t",
+        "t/110encode-deflate.t",
+        "t/110encode-gzip.t",
+        "t/110encode-rawdeflate.t",
+        "t/110encode-zip.t",
+        "t/111const-deflate.t",
+        "t/112utf8-zip.t",
+        "t/113issues.t",
+        "t/cz-01version.t",
+        "t/cz-03zlib-v1.t",
+        "t/cz-05examples.t",
+        "t/cz-06gzsetp.t",
+        "t/cz-08encoding.t",
+        "t/cz-14gzopen.t",
+    ],
+)
+cpan.override(
+    distribution = "IO-Prompter",
+    manual_tests = [
+        "t/interactive_echo.t",
+        "t/interactive_return.t",
+    ],
+)
+cpan.override(
+    distribution = "Imager",
+    manual_tests = [
+        "t/900-util/030-log.t",
+    ],
+)
+cpan.override(
+    distribution = "Inline",
+    manual_tests = [
+        "t/03errors.t",
+        "t/09perl5lib.t",
+    ],
+)
+cpan.override(
+    distribution = "Jcode",
+    manual_tests = [
+        "t/mime.t",
+    ],
+)
+cpan.override(
+    distribution = "Kafka",
+    manual_tests = [
+        "t/00_api.t",
+    ],
+)
+cpan.override(
+    distribution = "LWP-Authen-Negotiate",
+    manual_tests = [
+        "t/LWP-Authen-Negotiate.t",
+    ],
+)
+cpan.override(
+    distribution = "MIME-tools",
+    manual_tests = [
+        "t/Body.t",
+        "t/Decoder.t",
+        "t/EmptyPart.t",
+        "t/Entity.t",
+        "t/Gauntlet.t",
+        "t/Head.t",
+        "t/Parser.t",
+        "t/Ref.t",
+        "t/obfuscated-zip.t",
+        "t/ticket-71677.t",
+    ],
+)
+cpan.override(
+    distribution = "Mail-Box-IMAP4",
+    manual_tests = [
+        "t/00use.t",
+    ],
+)
+cpan.override(
+    distribution = "Math-Base-Convert",
+    manual_tests = [
+        "t/overload.t",
+    ],
+)
+cpan.override(
+    distribution = "Module-Reader",
+    manual_tests = [
+        "t/memory.t",
+    ],
+)
+cpan.override(
+    distribution = "Module-Util",
+    manual_tests = [
+        "t/more/01..validate_all_cpan.t",
+    ],
+)
+cpan.override(
+    distribution = "Moo",
+    manual_tests = [
+        "t/accessor-weaken-pre-5_8_3.t",
+    ],
+)
+cpan.override(
+    distribution = "MooseX-Getopt-Usage",
+    manual_tests = [
+        "t/00-load.t",
+        "t/basic.t",
+        "t/bin.t",
+        "t/moosex-getopt-usage-formatter.t",
+    ],
+)
+cpan.override(
+    distribution = "MooseX-MungeHas",
+    manual_tests = [
+        "t/01basic.t",
+    ],
+)
+cpan.override(
+    distribution = "MooseX-Storage",
+    manual_tests = [
+        "t/040_basic_utils.t",
+    ],
+)
+cpan.override(
+    distribution = "Neo4j-Driver",
+    manual_tests = [
+        "t/types.t",
+    ],
+)
+cpan.override(
+    distribution = "Net-HTTPS-Any",
+    manual_tests = [
+        "t/get-netssleay.t",
+        "t/post-netssleay.t",
+    ],
+)
+cpan.override(
+    distribution = "Net-Patricia",
+    manual_tests = [
+        "t/01everything.t",
+    ],
+)
+cpan.override(
+    distribution = "Net-Ping",
+    manual_tests = [
+        "t/001_new.t",
+        "t/110_icmp_inst.t",
+        "t/500_ping_icmp.t",
+        "t/520_icmp_ttl.t",
+    ],
+)
+cpan.override(
+    distribution = "OIDC-Lite",
+    manual_tests = [
+        "t/040_unit/model/id_token.t",
+    ],
+)
+cpan.override(
+    distribution = "Parse-Syslog-Line",
+    manual_tests = [
+        "t/01-parse.t",
+        "t/03-datetime-calculations.t",
+    ],
+)
+cpan.override(
+    distribution = "PathTools",
+    manual_tests = [
+        "t/taint.t",
+    ],
+)
+cpan.override(
+    distribution = "Paws",
+    manual_tests = [
+        "t/01_load.t",
+        "t/02_aws_object.t",
+        "t/03_aws_default_object.t",
+        "t/05_service_calls.t",
+        "t/06_endpoint_override.t",
+        "t/10_responses.t",
+        "t/11_client_exceptions.t",
+        "t/12_regions.t",
+        "t/13_client_connect_errors.t",
+        "t/14_dns_client_errors.t",
+        "t/17_s3metadata.t",
+        "t/18_mocked.t",
+        "t/19_signin_login.t",
+        "t/20_json_syntetic_responses.t",
+        "t/21_restjson_syntetic_responses.t",
+        "t/22_query_syntetic_responses.t",
+        "t/23_queryflatten_syntetic_responses.t",
+        "t/24_error_from_nonreturningmethod.t",
+        "t/25_error_on_malformed_response.t",
+        "t/26_paginators.t",
+        "t/27_signing_name.t",
+        "t/glacier/content_headers.t",
+        "t/glacier/multipartupload.t",
+        "t/route53/uri_generation.t",
+        "t/route53/xml_creation.t",
+        "t/s3/content_headers.t",
+        "t/s3/multipartupload.t",
+        "t/s3/prefix.t",
+        "t/s3/selectcontent.t",
+        "t/s3/uri_avoid_chars.t",
+        "t/s3/uri_encoding.t",
+        "t/s3/uri_other_chars.t",
+        "t/s3/xml_creation.t",
+    ],
+)
+cpan.override(
+    distribution = "Pegex",
+    manual_tests = [
+        "t/compiler-checks.t",
+        "t/compiler-equivalence.t",
+        "t/compiler-perl.t",
+        "t/compiler.t",
+        "t/error.t",
+        "t/optimize.t",
+        "t/tree-pegex.t",
+        "t/tree.t",
+    ],
+)
+cpan.override(
+    distribution = "Perl-Critic-More",
+    manual_tests = [
+        "t/00_compile.t",
+        "t/20_policies_codelayout.t",
+    ],
+)
+cpan.override(
+    distribution = "Pod-Coverage-TrustMe",
+    manual_tests = [
+        "t/pod-coverage.t",
+    ],
+)
+cpan.override(
+    distribution = "Pod-Markdown",
+    manual_tests = [
+        "t/pod2markdown.t",
+    ],
+)
+cpan.override(
+    distribution = "REST-Neo4p",
+    manual_tests = [
+        "t/neodriver/0020_calls.t",
+        "t/neodriver/0030_neo.t",
+        "t/neodriver/0040_json.t",
+        "t/neodriver/0050_neo4.t",
+    ],
+)
+cpan.override(
+    distribution = "Role-Kerberos",
+    manual_tests = [
+        "t/00-load.t",
+        "t/01-basic.t",
+    ],
+)
+cpan.override(
+    distribution = "SOAP-Lite",
+    manual_tests = [
+        "t/SOAP/Transport/HTTP.t",
+    ],
+)
+cpan.override(
+    distribution = "SOAP-WSDL",
+    manual_tests = [
+        "t/006_client.t",
+        "t/SOAP/WSDL/02_port.t",
+        "t/SOAP/WSDL/05_simpleType-restriction.t",
+        "t/SOAP/WSDL/06_keep_alive.t",
+        "t/SOAP/WSDL/Generator/Template/XSD/Import.t",
+        "t/SOAP/WSDL/Generator/Template/XSD/Unqualified.t",
+        "t/SOAP/WSDL/Generator/XSD.t",
+        "t/SOAP/WSDL/Server/Mod_Perl2.t",
+    ],
+)
+cpan.override(
+    distribution = "Search-Elasticsearch-Client-6_0",
+    manual_tests = [
+        "t/Client_6_0/62_auth_netcurl.t",
+    ],
+)
+cpan.override(
+    distribution = "Search-Elasticsearch-Client-7_0",
+    manual_tests = [
+        "t/Client_7_0/62_auth_netcurl.t",
+    ],
+)
+cpan.override(
+    distribution = "ShardedKV-Storage-Rest",
+    manual_tests = [
+        "t/rest.t",
+    ],
+)
+cpan.override(
+    distribution = "Template-Toolkit",
+    manual_tests = [
+        "t/compile2.t",
+        "t/compile3.t",
+        "t/compile5.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Compile",
+    manual_tests = [
+        "t/000-compile.t",
+        "t/100-internal-all-pm-files.t",
+        "t/200-all-files-ok.t",
+        "t/200-all-pm-files-ok.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-DBIx-Class",
+    manual_tests = [
+        "t/04-load-fixtures.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-DiagINC",
+    manual_tests = [
+        "t/taint.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Distribution",
+    manual_tests = [
+        "t/02extra.t",
+        "t/03only_versions.t",
+        "t/04only_pod_extra.t",
+        "t/05only_pod_use_extra.t",
+        "t/06only_pod_versions_extra.t",
+        "t/08only_podcover.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Kwalitee",
+    manual_tests = [
+        "t/01-kwalitee.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Kwalitee-Extra",
+    manual_tests = [
+        "t/01-kwalitee.t",
+        "t/02-exclude-class.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Lib",
+    manual_tests = [
+        "t/sub1/sub2/sub3/sub4/sub5/sub6/no_findlib.t",
+    ],
+)
+cpan.override(
+    distribution = "Test-Strict",
+    manual_tests = [
+        "t/93-checkmanifest.t",
+    ],
+)
+cpan.override(
+    distribution = "Test2-Harness",
+    manual_tests = [
+        "t/integration/fail_on_resource_skip.t",
+        "t/integration/help.t",
+        "t/integration/includes.t",
+        "t/integration/replay.t",
+    ],
+)
+cpan.override(
+    distribution = "Text-Ngrams",
+    manual_tests = [
+        "t/10.t",
+        "t/11.t",
+        "t/12.t",
+        "t/13.t",
+        "t/14.t",
+    ],
+)
+cpan.override(
+    distribution = "Text-ParagraphDiff",
+    manual_tests = [
+        "t/test.t",
+    ],
+)
+cpan.override(
+    distribution = "Thrift",
+    manual_tests = [
+        "t/memory_buffer.t",
+        "t/multiplex.t",
+        "t/processor.t",
+    ],
+)
+cpan.override(
+    distribution = "Time-ParseDate",
+    manual_tests = [
+        "t/order1.t",
+        "t/order2.t",
+    ],
+)
+cpan.override(
+    distribution = "Type-Tiny",
+    manual_tests = [
+        "t/20-modules/Error-TypeTiny-WrongNumberOfParameters/basic.t",
+        "t/20-modules/Type-Library/exportables.t",
+        "t/20-modules/Type-Library/remove-type.t",
+        "t/20-modules/Type-Params/alias.t",
+        "t/20-modules/Type-Params/badsigs.t",
+        "t/20-modules/Type-Params/carping.t",
+        "t/20-modules/Type-Params/clone.t",
+        "t/20-modules/Type-Params/coerce.t",
+        "t/20-modules/Type-Params/compile-named-avoidcallbacks.t",
+        "t/20-modules/Type-Params/compile-named-bless.t",
+        "t/20-modules/Type-Params/compile-named-oo-pp.t",
+        "t/20-modules/Type-Params/compile-named-oo.t",
+        "t/20-modules/Type-Params/compile-named.t",
+        "t/20-modules/Type-Params/defaults.t",
+        "t/20-modules/Type-Params/goto_next.t",
+        "t/20-modules/Type-Params/hashorder.t",
+        "t/20-modules/Type-Params/methods.t",
+        "t/20-modules/Type-Params/mixednamed.t",
+        "t/20-modules/Type-Params/multisig-custom-message.t",
+        "t/20-modules/Type-Params/multisig-gotonext.t",
+        "t/20-modules/Type-Params/multisig.t",
+        "t/20-modules/Type-Params/named-to-list.t",
+        "t/20-modules/Type-Params/named.t",
+        "t/20-modules/Type-Params/noninline.t",
+        "t/20-modules/Type-Params/on-die.t",
+        "t/20-modules/Type-Params/optional.t",
+        "t/20-modules/Type-Params/positional.t",
+        "t/20-modules/Type-Params/slurpy.t",
+        "t/20-modules/Type-Params/strictness.t",
+        "t/20-modules/Type-Params/v2-allowdash.t",
+        "t/20-modules/Type-Params/v2-default-on-undef.t",
+        "t/20-modules/Type-Params/v2-defaults.t",
+        "t/20-modules/Type-Params/v2-delayed-compilation.t",
+        "t/20-modules/Type-Params/v2-exceptions.t",
+        "t/20-modules/Type-Params/v2-fallback.t",
+        "t/20-modules/Type-Params/v2-listtonamed.t",
+        "t/20-modules/Type-Params/v2-multi.t",
+        "t/20-modules/Type-Params/v2-named-backcompat.t",
+        "t/20-modules/Type-Params/v2-named-methods.t",
+        "t/20-modules/Type-Params/v2-named.t",
+        "t/20-modules/Type-Params/v2-positional-backcompat.t",
+        "t/20-modules/Type-Params/v2-positional-plus-slurpy.t",
+        "t/20-modules/Type-Params/v2-positional.t",
+        "t/20-modules/Type-Params/v2-returns.t",
+        "t/20-modules/Type-Params/v2-shortcuts.t",
+        "t/20-modules/Type-Params/v2-subname-custom.t",
+        "t/20-modules/Type-Params/v2-subname-renamed.t",
+        "t/20-modules/Type-Params/v2-subname-standard.t",
+        "t/20-modules/Type-Params/v2-warnings.t",
+        "t/20-modules/Type-Params/v2-wrap-inherited-method.t",
+        "t/20-modules/Type-Params/wrap.t",
+        "t/20-modules/Type-Registry/refcount.t",
+        "t/20-modules/Type-Tie/01basic.t",
+        "t/20-modules/Type-Tie/02moosextypes.t",
+        "t/20-modules/Type-Tie/04nots.t",
+        "t/20-modules/Type-Tie/05typetiny.t",
+        "t/20-modules/Type-Tie/06clone.t",
+        "t/20-modules/Type-Tie/06storable.t",
+        "t/20-modules/Type-Tie/basic.t",
+        "t/20-modules/Type-Tie/very-minimal.t",
+        "t/20-modules/Type-Tiny-Bitfield/basic.t",
+        "t/20-modules/Type-Tiny-Bitfield/errors.t",
+        "t/20-modules/Type-Tiny-Bitfield/plus.t",
+        "t/20-modules/Type-Tiny-Enum/exporter_lexical.t",
+        "t/20-modules/Type-Tiny-Enum/sorter.t",
+        "t/20-modules/Type-Tiny/constraint-strings.t",
+        "t/20-modules/Type-Tiny/custom-exception-classes.t",
+        "t/20-modules/Type-Tiny/list-methods.t",
+        "t/20-modules/Type-Tiny/refcount.t",
+        "t/20-modules/Type-Utils/dwim-both.t",
+        "t/20-modules/Type-Utils/dwim-moose.t",
+        "t/20-modules/Type-Utils/dwim-mouse.t",
+        "t/20-modules/Type-Utils/is.t",
+        "t/20-modules/Type-Utils/match-on-type.t",
+        "t/20-modules/Types-Common-Numeric/immutable.t",
+        "t/20-modules/Types-Common-Numeric/ranges.t",
+        "t/20-modules/Types-Common-String/immutable.t",
+        "t/20-modules/Types-Common/immutable.t",
+        "t/20-modules/Types-Standard/immutable.t",
+        "t/20-modules/Types-Standard/lockdown.t",
+        "t/21-types/Any.t",
+        "t/21-types/ArrayLike.t",
+        "t/21-types/ArrayRef.t",
+        "t/21-types/Bool.t",
+        "t/21-types/BoolLike.t",
+        "t/21-types/ClassName.t",
+        "t/21-types/CodeLike.t",
+        "t/21-types/CodeRef.t",
+        "t/21-types/ConsumerOf.t",
+        "t/21-types/CycleTuple.t",
+        "t/21-types/Defined.t",
+        "t/21-types/DelimitedStr.t",
+        "t/21-types/Dict.t",
+        "t/21-types/Enum.t",
+        "t/21-types/FileHandle.t",
+        "t/21-types/GlobRef.t",
+        "t/21-types/HasMethods.t",
+        "t/21-types/HashLike.t",
+        "t/21-types/HashRef.t",
+        "t/21-types/InstanceOf.t",
+        "t/21-types/Int.t",
+        "t/21-types/IntRange.t",
+        "t/21-types/Item.t",
+        "t/21-types/LaxNum.t",
+        "t/21-types/LowerCaseSimpleStr.t",
+        "t/21-types/LowerCaseStr.t",
+        "t/21-types/Map.t",
+        "t/21-types/Maybe.t",
+        "t/21-types/NegativeInt.t",
+        "t/21-types/NegativeNum.t",
+        "t/21-types/NegativeOrZeroInt.t",
+        "t/21-types/NegativeOrZeroNum.t",
+        "t/21-types/NonEmptySimpleStr.t",
+        "t/21-types/NonEmptyStr.t",
+        "t/21-types/Num.t",
+        "t/21-types/NumRange.t",
+        "t/21-types/NumericCode.t",
+        "t/21-types/Object.t",
+        "t/21-types/OptList.t",
+        "t/21-types/Optional.t",
+        "t/21-types/Overload.t",
+        "t/21-types/Password.t",
+        "t/21-types/PositiveInt.t",
+        "t/21-types/PositiveNum.t",
+        "t/21-types/PositiveOrZeroInt.t",
+        "t/21-types/PositiveOrZeroNum.t",
+        "t/21-types/Ref.t",
+        "t/21-types/RegexpRef.t",
+        "t/21-types/RoleName.t",
+        "t/21-types/ScalarRef.t",
+        "t/21-types/SimpleStr.t",
+        "t/21-types/SingleDigit.t",
+        "t/21-types/Slurpy.t",
+        "t/21-types/Str.t",
+        "t/21-types/StrLength.t",
+        "t/21-types/StrMatch-more.t",
+        "t/21-types/StrMatch.t",
+        "t/21-types/StrictNum.t",
+        "t/21-types/StringLike.t",
+        "t/21-types/StrongPassword.t",
+        "t/21-types/Tied.t",
+        "t/21-types/Tuple.t",
+        "t/21-types/TypeTiny.t",
+        "t/21-types/Undef.t",
+        "t/21-types/UpperCaseSimpleStr.t",
+        "t/21-types/UpperCaseStr.t",
+        "t/21-types/Value.t",
+        "t/21-types/_ForeignTypeConstraint.t",
+        "t/30-external/Class-Plain/basic.t",
+        "t/30-external/Class-Plain/multisig.t",
+        "t/30-external/Data-Constraint/basic.t",
+        "t/30-external/JSON-PP/basic.t",
+        "t/30-external/Kavorka/80returntype.t",
+        "t/30-external/Moo/coercion-inlining-avoidance.t",
+        "t/30-external/Moo/inflation2.t",
+        "t/30-external/Moops/basic.t",
+        "t/30-external/Moops/library-keyword.t",
+        "t/30-external/Moose/inflate-then-inline.t",
+        "t/30-external/Moose/native-attribute-traits.t",
+        "t/30-external/Moose/parameterized.t",
+        "t/30-external/MooseX-Types/basic.t",
+        "t/30-external/MooseX-Types/extending.t",
+        "t/30-external/MooseX-Types/more.t",
+        "t/30-external/Mouse/parameterized.t",
+        "t/30-external/MouseX-Types/basic.t",
+        "t/30-external/MouseX-Types/extending.t",
+        "t/30-external/Return-Type/basic.t",
+        "t/30-external/Specio/basic.t",
+        "t/30-external/Specio/library.t",
+        "t/40-bugs/gh14.t",
+        "t/40-bugs/gh140.t",
+        "t/40-bugs/gh143.t",
+        "t/40-bugs/gh158.t",
+        "t/40-bugs/gh180.t",
+        "t/40-bugs/rt102748.t",
+        "t/40-bugs/rt121763.t",
+        "t/40-bugs/rt125765.t",
+        "t/40-bugs/rt130823.t",
+        "t/40-bugs/rt131576.t",
+        "t/40-bugs/rt86004.t",
+        "t/40-bugs/rt86233.t",
+        "t/40-bugs/rt86239.t",
+        "t/40-bugs/rt94196.t",
+        "t/40-bugs/rt97684.t",
+    ],
+)
+cpan.override(
+    distribution = "URI-Find",
+    manual_tests = [
+        "t/urifind/find.t",
+    ],
+)
+cpan.override(
+    distribution = "XML-Catalog",
+    manual_tests = [
+        "t/001-load.t",
+    ],
+)
+cpan.override(
+    distribution = "XML-Parser-Lite",
+    manual_tests = [
+        "t/27-xmlparserlite.t",
+    ],
+)
+cpan.override(
+    distribution = "XS-Parse-Keyword",
+    manual_tests = [
+        "t/10stages-permit.t",
+        "t/11stages-check.t",
+        "t/30pieces-literal.t",
+        "t/31pieces-block.t",
+        "t/32pieces-anonsub.t",
+        "t/33pieces-arithexpr.t",
+        "t/33pieces-listexpr.t",
+        "t/33pieces-termexpr.t",
+        "t/34pieces-ident.t",
+        "t/35pieces-lexvar.t",
+        "t/36pieces-attrs.t",
+        "t/37pieces-vstring.t",
+        "t/38pieces-infix.t",
+        "t/39pieces-warning.t",
+        "t/40build.t",
+        "t/41structures.t",
+        "t/42containers.t",
+        "t/43probing.t",
+        "t/50flags-autosemi.t",
+        "t/51flags-lexical.t",
+        "t/60line.t",
+        "t/70infix.t",
+        "t/71infix-wrapper.t",
+    ],
+)
+cpan.override(
+    distribution = "YAML-Syck",
+    manual_tests = [
+        "t/bug/rt-49404-double_free.t",
+    ],
+)
+cpan.override(
+    distribution = "ack",
+    manual_tests = [
+        "t/ack-Q.t",
+        "t/ack-color.t",
+        "t/ack-create-ackrc.t",
+        "t/ack-dump.t",
+        "t/ack-files-from.t",
+        "t/ack-g.t",
+        "t/ack-help-types.t",
+        "t/ack-help.t",
+        "t/ack-ignore-dir.t",
+        "t/ack-ignore-file.t",
+        "t/ack-man.t",
+        "t/ack-match.t",
+        "t/ack-n.t",
+        "t/ack-output.t",
+        "t/ack-passthru.t",
+        "t/ack-print0.t",
+        "t/ack-s.t",
+        "t/ack-show-types.t",
+        "t/ack-type-del.t",
+        "t/ack-type.t",
+        "t/ack-version.t",
+        "t/ack-w.t",
+        "t/ack-x.t",
+        "t/bad-ackrc-opt.t",
+        "t/boolean.t",
+        "t/command-line-files.t",
+        "t/config-backwards-compat.t",
+        "t/context-with-newlines.t",
+        "t/context.t",
+        "t/empty-lines.t",
+        "t/exit-code.t",
+        "t/filetypes.t",
+        "t/forbidden-options.t",
+        "t/from-stdin.t",
+        "t/highlighting.t",
+        "t/illegal-regex.t",
+        "t/incomplete-last-line.t",
+        "t/invalid-ackrc.t",
+        "t/invalid-context.t",
+        "t/invalid-options.t",
+        "t/line-endings.t",
+        "t/longopts.t",
+        "t/multiple-captures.t",
+        "t/mutex-options.t",
+        "t/named-pipes.t",
+        "t/naughty-filenames.t",
+        "t/needs-line-scan.t",
+        "t/no-re-eval.t",
+        "t/noackrc.t",
+        "t/noenv.t",
+        "t/prescan-line-boundaries.t",
+        "t/process-substitution.t",
+        "t/trailing-whitespace.t",
+    ],
+)
+cpan.override(
+    distribution = "decorators",
+    manual_tests = [
+        "t/070-constructor.t",
+    ],
 )
 use_repo(cpan, "cpan")
