@@ -10,3 +10,28 @@ diff -Naur a/config.h b/config.h
  #define HAVE_EXPLICIT_BZERO 1
  #define HAVE_GETGRGID_R 1
  #define HAVE_GETGRNAM_R 1
+diff -Naur a/BUILD.bazel b/BUILD.bazel
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,5 +1,6 @@
++load("@rules_cc//cc:cc_import.bzl", "cc_import")
+ load("@rules_cc//cc:cc_library.bzl", "cc_library")
+ load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+ 
+ cc_library(
+     name = "linux-pam",
+@@ -37,3 +38,14 @@ cc_shared_library(
+     visibility = ["//visibility:public"],
+     deps = [":linux-pam"],
+ )
++
++cc_import(
++    name = "pam_shared",
++    hdrs = glob(["libpam/include/security/*.h"]),
++    includes = [
++        "libpam/include",
++        "libpam_internal/include",
++    ],
++    shared_library = ":libpam",
++    visibility = ["//visibility:public"],
++)

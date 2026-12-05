@@ -1,15 +1,25 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
+genrule(
+    name = "ma_client_plugin_gen",
+    srcs = ["libmariadb/ma_client_plugin.c.in"],
+    outs = ["libmariadb/ma_client_plugin_gen.c"],
+    cmd = """sed \\
+      -e 's/@PLUGINS_DISABLED@//' \\
+      -e 's/@EXTERNAL_PLUGINS@/extern struct st_mysql_client_plugin pvio_socket_client_plugin; extern struct st_mysql_client_plugin mysql_native_password_client_plugin; extern struct st_mysql_client_plugin mysql_old_password_client_plugin; extern struct st_mysql_client_plugin caching_sha2_password_client_plugin;/' \\
+      -e 's/@BUILTIN_PLUGINS@/(struct st_mysql_client_plugin *)\\&pvio_socket_client_plugin, (struct st_mysql_client_plugin *)\\&mysql_native_password_client_plugin, (struct st_mysql_client_plugin *)\\&mysql_old_password_client_plugin, (struct st_mysql_client_plugin *)\\&caching_sha2_password_client_plugin,/' \\
+      $< > $@""",
+)
+
 cc_library(
-    name = "mariadb",
+    name = "mariadb_static",
     srcs = [
         "libmariadb/get_password.c",
         "libmariadb/ma_alloc.c",
         "libmariadb/ma_array.c",
         "libmariadb/ma_charset.c",
-        "libmariadb/ma_client_plugin.c",
         "libmariadb/ma_compress.c",
         "libmariadb/ma_context.c",
         "libmariadb/ma_decimal.c",
@@ -42,11 +52,15 @@ cc_library(
         "plugins/auth/my_auth.c",
         "plugins/auth/old_password.c",
         "plugins/pvio/pvio_socket.c",
+        ":ma_client_plugin_gen",
     ],
     hdrs = glob(["include/**/*.h"]),
     copts = [
         "-DHAVE_CONFIG_H",
         "-DLIBMARIADB",
+        "-DHAVE_TLS=1",
+        "-DHAVE_OPENSSL=1",
+        "-DTHREAD",
         "-DHAVE_PTHREAD_H=1",
         "-include",
         "pthread.h",
@@ -69,6 +83,19 @@ cc_library(
         "@openssl//:ssl",
         "@zlib",
     ],
+)
+
+cc_shared_library(
+    name = "mariadb_so",
+    shared_lib_name = "libmariadb.so",
+    deps = [":mariadb_static"],
+)
+
+cc_import(
+    name = "mariadb",
+    hdrs = glob(["include/**/*.h"]),
+    includes = ["include"],
+    shared_library = ":mariadb_so",
 )
 
 alias(
@@ -97,7 +124,7 @@ for arg in "$$@"; do
       exit 0
       ;;
     --libs|--libs_r)
-      echo "-lmariadb -lssl -lcrypto -lz -ldl -lpthread -lm"
+      echo "-lmariadb -ldl -lpthread -lm"
       exit 0
       ;;
     --port)

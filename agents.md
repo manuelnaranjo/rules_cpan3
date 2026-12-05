@@ -53,5 +53,8 @@ Whenever invoking Bazel commands (`build`, `test`, `run`, `cquery`, `query`, etc
 ## Coding Conventions
 - **Early Termination & Control Flow**: Always prefer methods and functions structured with early termination (guard clauses, early `return`, `continue`, or `break`) instead of deeply nested conditionals (`if/else`). Factor complex loop bodies or multi-step inspection logic into dedicated helper functions.
 
+## Verification Strategy
+- Always ensure `make test` passes (covering `test-root`, `test-smoke`, `test-pakket`, and `test-deps-txt`) before finalizing changes.
+
 ## Pre-commit Verification
 - Always run `pre-commit run --all-files` before each commit to verify and enforce formatting (Buildifier), script executable permissions, trailing whitespace, and file endings.

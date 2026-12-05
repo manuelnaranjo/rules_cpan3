@@ -1,8 +1,8 @@
 {
     "integrity": "sha256-fCGApio8p65Yocux2RKrHBm7XBEtsvZ0K4CdE0vawWk=",
     "overlay": {
-        "BUILD.bazel": "sha256-3QlGDCqrmVNJcBV5nRP532uNmsJRmIqZN0dGIWHL13Q=",
-        "libmariadb/ma_client_plugin.c": "sha256-X0AnYK6PARZw7SoXuERgC4IESp8B+5F+iogQCxNAVlc=",
+        "BUILD.bazel": "sha256-ccX/eLzjXG0CiiIKMmiMGSWeYngl9cXGeUqnqoI+VeA=",
+        "libmariadb/ma_client_plugin.c": "sha256-uO7iNu1bCmUB27KVAMGQq3eceBan6ZAP91zICa4+MQc=",
         "libmariadb/mysql8_compat.c": "sha256-6Sf1qyPR3czraIA3tzXKf8gWlhiT2zImeP5hzHsY/n0=",
         "include/ma_config.h": "sha256-ZIyqPAnibZKxzJ955KR+99XyCLOsBhGd/wr7X4fPJEY=",
         "include/mariadb_version.h": "sha256-fFiCfipIP2wEp0fcWIhB552ZWibPbCcBGIhbCZNYC4U="

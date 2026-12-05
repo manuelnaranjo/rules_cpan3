@@ -1,7 +1,7 @@
 {
     "integrity": "sha256-Nhe//kl2kP/ltzEifQJtsRUOE43bEpSBoeICRC5VhRI=",
     "overlay": {
-        "BUILD.bazel": "sha256-hiLrmA0fL8TX+/c6NSf4kMWBYbKczspjkIAsbVfKQw8=",
+        "BUILD.bazel": "sha256-oO+bUxUrG3Fm2BbTEEZm0NyR6hGkZWuznzMS6Qy/+mE=",
         "MagickCore/magick-baseconfig.h": "sha256-sHdFZku3lnXO1g9a/O1OTGCmzXUv/0gb+SroiqrK8gM=",
         "MagickCore/version.h": "sha256-yTfhzp3FrMPXXhi5xQSMqIrbMe4svTqRW1t5FgGpgx4="
     },

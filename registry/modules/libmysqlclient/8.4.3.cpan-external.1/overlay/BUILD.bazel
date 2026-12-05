@@ -1,12 +1,61 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
-    name = "mysqlclient",
+    name = "uca9dump_lib",
+    srcs = ["strings/uca9-dump.cc"],
+    hdrs = glob(
+        [
+            "include/**/*.h",
+            "strings/*.h",
+        ],
+        allow_empty = True,
+    ),
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-deprecated-declarations",
+    ],
+    cxxopts = ["-std=c++20"],
+    includes = [
+        ".",
+        "include",
+    ],
+)
+
+cc_binary(
+    name = "uca9dump",
+    deps = [":uca9dump_lib"],
+)
+
+genrule(
+    name = "uca900_ja_tbls",
+    srcs = ["strings/lang_data/ja_hans.txt"],
+    outs = ["strings/uca900_ja_tbls.cc"],
+    cmd = "$(execpath :uca9dump) ja --in_file=$(execpath strings/lang_data/ja_hans.txt) --out_file=$@",
+    tools = [":uca9dump"],
+)
+
+genrule(
+    name = "uca900_zh_tbls",
+    srcs = ["strings/lang_data/zh_hans.txt"],
+    outs = ["strings/uca900_zh_tbls.cc"],
+    cmd = "$(execpath :uca9dump) zh --in_file=$(execpath strings/lang_data/zh_hans.txt) --out_file=$@",
+    tools = [":uca9dump"],
+)
+
+cc_library(
+    name = "mysqlclient_static",
     srcs = [
+        "sql-common/bind_params.cc",
+        "sql-common/compression.cc",
+        "sql-common/mysql_native_authentication_client.cc",
         "sql-common/net_serv.cc",
         "sql-common/sql_string.cc",
+        "sql/auth/password.cc",
+        "sql/auth/sha2_password_common.cc",
+        ":uca900_ja_tbls",
+        ":uca900_zh_tbls",
     ] + glob(
         [
             "libmysql/*.cc",
@@ -81,6 +130,7 @@ cc_library(
         "-ldl",
         "-lm",
         "-lresolv",
+        "-lrt",
     ],
     deps = [
         "@lz4",
@@ -89,6 +139,38 @@ cc_library(
         "@zlib",
         "@zstd",
     ],
+)
+
+cc_shared_library(
+    name = "mysqlclient_so",
+    shared_lib_name = "libmysqlclient.so",
+    user_link_flags = ["-Wl,-z,defs"],
+    deps = [":mysqlclient_static"],
+)
+
+cc_import(
+    name = "mysqlclient",
+    hdrs = glob(
+        [
+            "include/**/*.h",
+            "libs/**/*.h",
+            "libs/**/*.hpp",
+            "vio/*.h",
+            "sql/**/*.h",
+            "sql-common/*.h",
+            "mysys/*.h",
+            "strings/*.h",
+            "libmysql/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        ".",
+        "include",
+        "libs",
+        "sql-common",
+    ],
+    shared_library = ":mysqlclient_so",
 )
 
 alias(
@@ -112,7 +194,7 @@ for arg in "$$@"; do
       exit 0
       ;;
     --libs|--libs_r)
-      echo "-lmysqlclient -lssl -lcrypto -lz -lzstd -llz4 -ldl -lpthread -lm"
+      echo "-lmysqlclient -ldl -lpthread -lm"
       exit 0
       ;;
     --port)
