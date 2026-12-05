@@ -22,3 +22,4 @@ struct st_mysql_client_plugin *mysql_client_builtins[] = {
   (struct st_mysql_client_plugin *)&caching_sha2_password_client_plugin,
   0
 };
+const char *disabled_plugins = "";

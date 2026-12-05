@@ -1,7 +1,7 @@
 {
     "integrity": "sha256-/pCvhEGtn6mwZLjlMHfO+3gqlvimgnawMdxUrxeJ/ws=",
     "overlay": {
-        "BUILD.bazel": "sha256-Yk9w6Jrhw8hkwTWVOXpd7gdRj2c2v1dWxkCWB98lgEM=",
+        "BUILD.bazel": "sha256-CuCFxsBbSTBWlja8592vxvEVvEHDEBEycoagRtu1sBQ=",
         "src/include/autoconf.h": "sha256-O7ehe7+7KppVJW4P6xAla9SKhHv3KCnaW1FszTL/7hk="
     },
     "strip_prefix": "krb5-1.22.3",

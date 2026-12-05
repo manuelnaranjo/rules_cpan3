@@ -1,0 +1,22 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -1,6 +1,7 @@
+ load("@bazel_skylib//lib:selects.bzl", "selects")
+ load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++load("@rules_cc//cc:cc_import.bzl", "cc_import")
+ load("@rules_cc//cc:cc_library.bzl", "cc_library")
+ load("@rules_cc_autoconf//autoconf:autoconf_hdr.bzl", "autoconf_hdr")
+ load(
+@@ -673,3 +674,11 @@ alias(
+     actual = ":gmpxx",
+     visibility = ["//visibility:public"],
+ )
++
++cc_import(
++    name = "gmp_shared_import",
++    hdrs = [":gmp_h"],
++    includes = ["."],
++    shared_library = ":gmp_shared",
++    visibility = ["//visibility:public"],
++)

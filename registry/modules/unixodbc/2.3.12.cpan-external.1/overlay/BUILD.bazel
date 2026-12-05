@@ -1,9 +1,9 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
-    name = "odbc",
+    name = "odbc_static",
     srcs = glob(
         [
             "DriverManager/*.c",
@@ -16,10 +16,12 @@ cc_library(
         exclude = [
             "**/*test*.c",
             "DriverManager/drvrclnt.c",
-            "libltdl/slist.c",
             "libltdl/lt__argz.c",
         ],
-    ),
+    ) + [
+        "libltdl/loaders/dlopen.c",
+        "libltdl/loaders/preopen.c",
+    ],
     hdrs = glob(
         [
             "include/*.h",
@@ -66,6 +68,41 @@ cc_library(
         "-ldl",
         "-lpthread",
     ],
+)
+
+cc_shared_library(
+    name = "odbc_so",
+    shared_lib_name = "libodbc.so",
+    deps = [":odbc_static"],
+)
+
+cc_import(
+    name = "odbc",
+    hdrs = glob(
+        [
+            "include/*.h",
+            "DriverManager/*.h",
+            "odbcinst/*.h",
+            "ini/*.h",
+            "log/*.h",
+            "lst/*.h",
+            "libltdl/*.h",
+            "libltdl/libltdl/*.h",
+        ],
+        allow_empty = True,
+    ) + ["unixodbc.h"],
+    includes = [
+        ".",
+        "DriverManager",
+        "include",
+        "ini",
+        "libltdl",
+        "libltdl/libltdl",
+        "log",
+        "lst",
+        "odbcinst",
+    ],
+    shared_library = ":odbc_so",
 )
 
 genrule(

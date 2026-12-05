@@ -1,9 +1,10 @@
 diff --git a/BUILD.bazel b/BUILD.bazel
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -1,0 +1,19 @@
+@@ -1,0 +1,29 @@
 +load("@awk.bzl//awk:awk.bzl", "awk")
 +load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
++load("@rules_cc//cc:cc_import.bzl", "cc_import")
 +
 +awk(
 +    name = "curl_version_h",
@@ -21,6 +22,15 @@ diff --git a/BUILD.bazel b/BUILD.bazel
 +    deps = [":curl"],
 +    visibility = ["//visibility:public"],
 +)
++
++cc_import(
++    name = "curl_shared_import",
++    hdrs = glob(["include/curl/*.h"]),
++    includes = ["include"],
++    shared_library = ":curl_shared",
++    visibility = ["//visibility:public"],
++)
++
 +
 diff --git a/MODULE.bazel b/MODULE.bazel
 --- a/MODULE.bazel

@@ -1,9 +1,9 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
-    name = "MagickCore-7.Q16HDRI",
+    name = "MagickCore-7.Q16HDRI_static",
     srcs = glob(
         [
             "MagickCore/*.c",
@@ -44,6 +44,22 @@ cc_library(
     ],
 )
 
+cc_shared_library(
+    name = "MagickCore-7.Q16HDRI_so",
+    shared_lib_name = "libMagickCore-7.Q16HDRI.so",
+    deps = [":MagickCore-7.Q16HDRI_static"],
+)
+
+cc_import(
+    name = "MagickCore-7.Q16HDRI",
+    hdrs = glob([
+        "MagickCore/*.h",
+        "coders/*.h",
+    ]),
+    includes = ["."],
+    shared_library = ":MagickCore-7.Q16HDRI_so",
+)
+
 cc_library(
     name = "MagickWand",
     srcs = glob(["MagickWand/*.c"]),
@@ -56,7 +72,7 @@ cc_library(
         "stddef.h",
     ],
     includes = ["."],
-    deps = [":MagickCore"],
+    deps = [":MagickCore-7.Q16HDRI_static"],
 )
 
 cc_binary(
@@ -70,7 +86,7 @@ cc_binary(
         "stddef.h",
     ],
     deps = [
-        ":MagickCore",
+        ":MagickCore-7.Q16HDRI_static",
         ":MagickWand",
     ],
 )

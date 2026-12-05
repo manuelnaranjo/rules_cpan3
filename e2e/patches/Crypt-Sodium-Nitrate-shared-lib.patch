@@ -1,0 +1,39 @@
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -43,18 +43,24 @@ if ($libsodium) {
+ }
+ 
+ my $lib_ext = $Config{lib_ext};
++my $so_ext = "." . ($Config{so} || "so");
+ my $libsodium_lib = "libsodium${lib_ext}";
++my $libsodium_so = "libsodium${so_ext}";
+ my $libsodium_path;
++my $libsodium_libs;
+ 
+ for my $dir ( @dirs ) {
+     if ( -e "$dir/$libsodium_lib" ) {
+         $libsodium_path = "$dir/$libsodium_lib";
+         last;
++    } elsif ( -e "$dir/$libsodium_so" ) {
++        $libsodium_libs = "-L$dir -lsodium";
++        last;
+     }
+ }
+ 
+-die "Is Alien::Sodium available? Could not locate $libsodium_lib in @dirs\n"
+-    unless $libsodium_path;
++die "Is Alien::Sodium available? Could not locate $libsodium_lib or $libsodium_so in @dirs\n"
++    unless $libsodium_path || $libsodium_libs;
+ 
+ WriteMakefile(
+     ABSTRACT_FROM  => 'lib/Crypt/Sodium/Nitrate.pm', # retrieve abstract from module
+@@ -72,7 +77,8 @@ WriteMakefile(
+     DISTNAME  => "Crypt-Sodium-Nitrate",
+     DEFINE    => join(" ", map { "-D$_" } @defines),
+     EXE_FILES => [],
+-    MYEXTLIB  => $libsodium_path,
++    ($libsodium_path ? (MYEXTLIB => $libsodium_path) : ()),
++    ($libsodium_libs ? (LIBS => [$libsodium_libs]) : ()),
+     INC       => join(' ', "-I.", $include_dirs),
+     LICENSE   => "perl",
+     NAME      => "Crypt::Sodium::Nitrate",

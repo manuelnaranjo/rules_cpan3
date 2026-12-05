@@ -2,7 +2,7 @@ load("@awk.bzl", "awk")
 load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@bazel_lib//lib:run_binary.bzl", "run_binary")
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 load("@rules_perl//perl:defs.bzl", "perl_binary", "perl_library")
 
 package(default_visibility = ["//visibility:public"])
@@ -408,7 +408,7 @@ cc_library(
 )
 
 cc_library(
-    name = "krb5support",
+    name = "krb5support_static",
     srcs = [
         "src/util/support/base64.c",
         "src/util/support/bcmp.c",
@@ -441,8 +441,23 @@ cc_library(
     deps = [":krb5_headers"],
 )
 
+cc_shared_library(
+    name = "krb5support_so",
+    shared_lib_name = "libkrb5support.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":krb5support_static"],
+)
+
+cc_import(
+    name = "krb5support",
+    hdrs = glob(["src/util/support/*.h"]),
+    includes = COMMON_INCLUDES,
+    shared_library = ":krb5support_so",
+    deps = [":krb5_headers"],
+)
+
 cc_library(
-    name = "com_err",
+    name = "com_err_static",
     srcs = [
         "src/util/et/com_err.c",
         "src/util/et/error_message.c",
@@ -454,12 +469,31 @@ cc_library(
     linkopts = ["-Wl,-rpath,$$ORIGIN"],
     deps = [
         ":krb5_headers",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "com_err_so",
+    dynamic_deps = [":krb5support_so"],
+    shared_lib_name = "libcom_err.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":com_err_static"],
+)
+
+cc_import(
+    name = "com_err",
+    hdrs = glob(["src/util/et/*.h"]),
+    includes = COMMON_INCLUDES,
+    shared_library = ":com_err_so",
+    deps = [
+        ":krb5_headers",
         ":krb5support",
     ],
 )
 
 cc_library(
-    name = "k5crypto",
+    name = "k5crypto_static",
     srcs = glob(
         [
             "src/lib/crypto/**/*.c",
@@ -479,6 +513,29 @@ cc_library(
     includes = COMMON_INCLUDES,
     linkopts = ["-Wl,-rpath,$$ORIGIN"],
     deps = [
+        ":com_err_static",
+        ":krb5_headers",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "k5crypto_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":krb5support_so",
+    ],
+    shared_lib_name = "libk5crypto.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":k5crypto_static"],
+)
+
+cc_import(
+    name = "k5crypto",
+    hdrs = glob(["src/lib/crypto/**/*.h"]),
+    includes = COMMON_INCLUDES,
+    shared_library = ":k5crypto_so",
+    deps = [
         ":com_err",
         ":krb5_headers",
         ":krb5support",
@@ -486,7 +543,7 @@ cc_library(
 )
 
 cc_library(
-    name = "krb5",
+    name = "krb5_static",
     srcs = glob(
         [
             "src/lib/krb5/**/*.c",
@@ -543,6 +600,43 @@ cc_library(
         "-Wl,-rpath,$$ORIGIN",
     ],
     deps = [
+        ":com_err_static",
+        ":k5crypto_static",
+        ":krb5_headers",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "krb5_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":k5crypto_so",
+        ":krb5support_so",
+    ],
+    shared_lib_name = "libkrb5.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":krb5_static"],
+)
+
+cc_import(
+    name = "krb5",
+    hdrs = glob([
+        "src/lib/krb5/**/*.h",
+        "src/util/profile/*.h",
+    ]) + [
+        ":asn1_err_h",
+        ":k5e1_err_h",
+        ":kdb5_err_h",
+        ":krb524_err_h",
+        ":krb5_err_h",
+        ":kv5m_err_h",
+        ":prof_err_h",
+        ":profile_profile_h",
+    ],
+    includes = COMMON_INCLUDES,
+    shared_library = ":krb5_so",
+    deps = [
         ":com_err",
         ":k5crypto",
         ":krb5_headers",
@@ -551,7 +645,7 @@ cc_library(
 )
 
 cc_library(
-    name = "gssapi_krb5",
+    name = "gssapi_krb5_static",
     srcs = glob(
         ["src/lib/gssapi/**/*.c"],
         exclude = [
@@ -578,6 +672,39 @@ cc_library(
         "-Wl,-rpath,$$ORIGIN",
     ],
     deps = [
+        ":com_err_static",
+        ":k5crypto_static",
+        ":krb5_headers",
+        ":krb5_static",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "gssapi_krb5_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":k5crypto_so",
+        ":krb5_so",
+        ":krb5support_so",
+    ],
+    shared_lib_name = "libgssapi_krb5.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":gssapi_krb5_static"],
+)
+
+cc_import(
+    name = "gssapi_krb5",
+    hdrs = glob(["src/lib/gssapi/**/*.h"]) + [
+        ":errmap_h",
+        ":error_map_h",
+        ":gssapi_err_generic_h",
+        ":gssapi_err_krb5_h",
+        ":gssapi_generic_gssapi_h",
+    ],
+    includes = COMMON_INCLUDES,
+    shared_library = ":gssapi_krb5_so",
+    deps = [
         ":com_err",
         ":k5crypto",
         ":krb5",
@@ -587,7 +714,7 @@ cc_library(
 )
 
 cc_library(
-    name = "gssrpc",
+    name = "gssrpc_static",
     srcs = glob(
         ["src/lib/rpc/*.c"],
         exclude = [
@@ -609,6 +736,33 @@ cc_library(
         "-Wl,-rpath,$$ORIGIN",
     ],
     deps = [
+        ":com_err_static",
+        ":gssapi_krb5_static",
+        ":k5crypto_static",
+        ":krb5_headers",
+        ":krb5_static",
+    ],
+)
+
+cc_shared_library(
+    name = "gssrpc_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":gssapi_krb5_so",
+        ":k5crypto_so",
+        ":krb5_so",
+    ],
+    shared_lib_name = "libgssrpc.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":gssrpc_static"],
+)
+
+cc_import(
+    name = "gssrpc",
+    hdrs = glob(["src/lib/rpc/*.h"]),
+    includes = COMMON_INCLUDES,
+    shared_library = ":gssrpc_so",
+    deps = [
         ":com_err",
         ":gssapi_krb5",
         ":k5crypto",
@@ -618,7 +772,7 @@ cc_library(
 )
 
 cc_library(
-    name = "kdb5",
+    name = "kdb5_static",
     srcs = glob(
         ["src/lib/kdb/*.c"],
         exclude = ["src/lib/kdb/t_*.c"],
@@ -636,6 +790,35 @@ cc_library(
         "-Wl,-rpath,$$ORIGIN",
     ],
     deps = [
+        ":com_err_static",
+        ":gssrpc_static",
+        ":k5crypto_static",
+        ":krb5_headers",
+        ":krb5_static",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "kdb5_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":gssrpc_so",
+        ":k5crypto_so",
+        ":krb5_so",
+        ":krb5support_so",
+    ],
+    shared_lib_name = "libkdb5.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":kdb5_static"],
+)
+
+cc_import(
+    name = "kdb5",
+    hdrs = glob(["src/lib/kdb/*.h"]) + [":adb_err_h"],
+    includes = COMMON_INCLUDES,
+    shared_library = ":kdb5_so",
+    deps = [
         ":com_err",
         ":gssrpc",
         ":k5crypto",
@@ -646,7 +829,7 @@ cc_library(
 )
 
 cc_library(
-    name = "kadm5clnt",
+    name = "kadm5clnt_static",
     srcs = [
         "src/lib/kadm5/alt_prof.c",
         "src/lib/kadm5/chpass_util.c",
@@ -673,6 +856,40 @@ cc_library(
         "-lresolv",
         "-Wl,-rpath,$$ORIGIN",
     ],
+    deps = [
+        ":com_err_static",
+        ":gssapi_krb5_static",
+        ":gssrpc_static",
+        ":k5crypto_static",
+        ":krb5_headers",
+        ":krb5_static",
+        ":krb5support_static",
+    ],
+)
+
+cc_shared_library(
+    name = "kadm5clnt_so",
+    dynamic_deps = [
+        ":com_err_so",
+        ":gssapi_krb5_so",
+        ":gssrpc_so",
+        ":k5crypto_so",
+        ":krb5_so",
+        ":krb5support_so",
+    ],
+    shared_lib_name = "libkadm5clnt.so",
+    user_link_flags = ["-Wl,-rpath,$ORIGIN"],
+    deps = [":kadm5clnt_static"],
+)
+
+cc_import(
+    name = "kadm5clnt",
+    hdrs = glob(["src/lib/kadm5/**/*.h"]) + [
+        ":chpass_util_strings_h",
+        ":kadm_err_h",
+    ],
+    includes = COMMON_INCLUDES,
+    shared_library = ":kadm5clnt_so",
     deps = [
         ":com_err",
         ":gssapi_krb5",
