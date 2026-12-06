@@ -289,7 +289,8 @@ fi""".format(inc = inc))
     if native_lib_links or cc_lib_paths:
         script_lines.append("# Setup C library paths for native dependencies under $OUT_ABS/lib (/usr/lib layout)")
         script_lines.append('NATIVE_LIBS_DIR="$OUT_ABS/lib"')
-        script_lines.append('mkdir -p "$NATIVE_LIBS_DIR"')
+        script_lines.append('mkdir -p "$NATIVE_LIBS_DIR" "$OUT_ABS/include"')
+        script_lines.append('export CPATH="${CPATH:+$CPATH:}$OUT_ABS/include"')
         for rt_lib in dynamic_runtime_libs.to_list():
             script_lines.append('cp -fL "$(pwd)/{path}" "$NATIVE_LIBS_DIR/{basename}" 2>/dev/null || true'.format(
                 path = rt_lib.path,

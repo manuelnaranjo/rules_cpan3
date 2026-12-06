@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_shared_library")
+load("//bazel:shared_wrapper.bzl", "cc_shared_wrapper")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_shared_library(
+    name = "grpc_so",
+    shared_lib_name = "libgrpc.so",
+    deps = [
+        "@grpc",
+        "@grpc//:add_port",
+        "@grpc//:gpr",
+        "@grpc//:grpc_base",
+        "@grpc//:grpc_security_base",
+    ],
+)
+
+cc_import(
+    name = "grpc_import",
+    shared_library = ":grpc_so",
+)
+
+cc_shared_wrapper(
+    name = "grpc",
+    headers_from = "@grpc//:grpc",
+    shared_import = ":grpc_import",
+)
