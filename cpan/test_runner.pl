@@ -143,6 +143,14 @@ eval {
     } elsif (! -d "blib/arch") {
         File::Path::make_path("blib/arch");
     }
+    if (-d "build/bin") {
+        my $target_bin = abs_path("build/bin");
+        for my $dir ("blib/script", "blib/bin") {
+            if (! -e $dir) {
+                eval { symlink($target_bin, $dir); } or File::Path::make_path($dir);
+            }
+        }
+    }
 };
 
 my $abs_dist = abs_path($dist_dir);
