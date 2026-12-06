@@ -467,6 +467,64 @@ class ResolverUnitTest(unittest.TestCase):
         self.assertNotIn("Alien-m4", resolved)
         self.assertEqual(resolved["Alien-GMP"].dependencies["build"], ["Devel-CheckLib"])
 
+    def test_resolve_test_recommends_and_suggests(self):
+        """Test that test recommends and suggests dependencies are resolved, while runtime suggests and conflicts are ignored."""
+        index = CPANIndex()
+        index._loaded = True
+        index.module_to_dist = {
+            "Type::Tiny": "Type-Tiny",
+            "Test::Fatal": "Test-Fatal",
+            "Test::Warnings": "Test-Warnings",
+            "Optional::Runtime": "Optional-Runtime",
+            "Bad::Module": "Bad-Module",
+        }
+        index.dist_to_latest = {
+            "Type-Tiny": "2.0",
+            "Test-Fatal": "0.019",
+            "Test-Warnings": "0.033",
+            "Optional-Runtime": "1.0",
+            "Bad-Module": "1.0",
+        }
+
+        metacpan = MagicMock()
+        metacpan.fetch_releases_bulk.return_value = {
+            "Type-Tiny": {
+                "distribution": "Type-Tiny",
+                "version": "2.0",
+                "download_url": "https://cpan.org/Type-Tiny-2.0.tar.gz",
+                "checksum_sha256": "111",
+                "provides": ["Type::Tiny"],
+                "dependency": [
+                    {"module": "Test::Fatal", "phase": "test", "relationship": "recommends"},
+                    {"module": "Test::Warnings", "phase": "test", "relationship": "suggests"},
+                    {"module": "Optional::Runtime", "phase": "runtime", "relationship": "suggests"},
+                    {"module": "Bad::Module", "phase": "runtime", "relationship": "conflicts"},
+                ],
+            },
+            "Test-Fatal": {
+                "distribution": "Test-Fatal",
+                "version": "0.019",
+                "download_url": "https://cpan.org/Test-Fatal-0.019.tar.gz",
+                "checksum_sha256": "222",
+                "provides": ["Test::Fatal"],
+                "dependency": [],
+            },
+        }
+
+        inspector = MagicMock()
+        inspector.inspect_archive.return_value = ("abc", False, [])
+
+        resolver = CPANResolver(index=index, metacpan=metacpan, inspector=inspector, verify_checksums=False)
+        resolved = resolver.resolve([Requirement(name="Type-Tiny")])
+
+        self.assertIn("Type-Tiny", resolved)
+        self.assertIn("Test-Fatal", resolved)
+        self.assertNotIn("Test-Warnings", resolved)
+        self.assertNotIn("Optional-Runtime", resolved)
+        self.assertNotIn("Bad-Module", resolved)
+        self.assertEqual(resolved["Type-Tiny"].dependencies["test"], ["Test-Fatal"])
+        self.assertEqual(resolved["Type-Tiny"].dependencies["runtime"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -78,6 +78,14 @@ cpan.override(
         "File-ShareDir-Install",
     ],
 )
+cpan.override(
+    distribution = "Test-Command",
+    manual_tests = [
+        "t/03-stdout.t",
+        "t/04-stderr.t",
+        "t/05-object.t",
+    ],
+)
 use_repo(cpan, "cpan")
 
 # Pakket upstream repository

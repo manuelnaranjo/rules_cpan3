@@ -593,7 +593,10 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Fatal",
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -856,6 +859,7 @@
           "Sort-Versions"
         ],
         "test": [
+          "Path-Class",
           "Sort-Versions",
           "Test-Deep",
           "Test-Exception"
@@ -2003,12 +2007,37 @@
       "url": "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Params-ValidationCompiler-0.31.tar.gz",
       "version": "0.31"
     },
+    "Path-Class": {
+      "dependencies": {
+        "build": [
+          "Module-Build"
+        ],
+        "configure": [
+          "Module-Build"
+        ],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Path::Class",
+        "Path::Class::Dir",
+        "Path::Class::Entity",
+        "Path::Class::File"
+      ],
+      "sha256": "654781948602386f2cb2e4473a739f17dc6953d92aabc2498a4ca2561bc248ce",
+      "url": "https://cpan.metacpan.org/authors/id/K/KW/KWILLIAMS/Path-Class-0.37.tar.gz",
+      "version": "0.37"
+    },
     "Path-Tiny": {
       "dependencies": {
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-FailWarnings",
+          "Test-MockRandom"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -2337,7 +2366,10 @@
         "runtime": [
           "IPC-Run"
         ],
-        "test": []
+        "test": [
+          "Test-Command",
+          "Test-Output"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -2370,6 +2402,23 @@
       "sha256": "2794a1aaaeb1d3a287dd2c7286258663796562f7db9ccc6b424bc4f1de8ad014",
       "url": "https://cpan.metacpan.org/authors/id/I/IN/INGY/Test-Base-0.89.tar.gz",
       "version": "0.89"
+    },
+    "Test-Command": {
+      "dependencies": {
+        "build": [
+          "Module-Build"
+        ],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::Command"
+      ],
+      "sha256": "28a3fc6fea73a19f563f11bd0f28186756d4c74207be6deacaad26d2081b9533",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DANBOO/Test-Command-0.11.tar.gz",
+      "version": "0.11"
     },
     "Test-Deep": {
       "dependencies": {
@@ -2453,6 +2502,23 @@
       "url": "https://cpan.metacpan.org/authors/id/E/EX/EXODIST/Test-Exception-0.43.tar.gz",
       "version": "0.43"
     },
+    "Test-FailWarnings": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": [
+          "Capture-Tiny"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::FailWarnings"
+      ],
+      "sha256": "da34ef9029f6849d6026201d49127d054ee6ac4b979c82210315f5721964a96f",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-FailWarnings-0.008.tar.gz",
+      "version": "0.008"
+    },
     "Test-Fatal": {
       "dependencies": {
         "build": [],
@@ -2501,6 +2567,21 @@
       "url": "https://cpan.metacpan.org/authors/id/L/LE/LEEJO/Test-LeakTrace-0.17.tar.gz",
       "version": "0.17"
     },
+    "Test-MockRandom": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::MockRandom"
+      ],
+      "sha256": "2614930d84fc5deac39afbc1ee86ccd39b221507f27d4ee493ca26e5c921cce0",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-MockRandom-1.01.tar.gz",
+      "version": "1.01"
+    },
     "Test-Needs": {
       "dependencies": {
         "build": [],
@@ -2515,6 +2596,23 @@
       "sha256": "923ffdc78fcba96609753e4bae26b0ba0186893de4a63cd5236e012c7c90e208",
       "url": "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Test-Needs-0.002010.tar.gz",
       "version": "0.002010"
+    },
+    "Test-Output": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Capture-Tiny"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::Output"
+      ],
+      "sha256": "a3a95cb8c4d387fe079add4490757e69927ef0488bbb18b4d55e7fc6d25f1a63",
+      "url": "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Test-Output-1.036.tar.gz",
+      "version": "1.036"
     },
     "Test-Pod": {
       "dependencies": {
@@ -2885,7 +2983,10 @@
         "runtime": [
           "Exporter-Tiny"
         ],
-        "test": []
+        "test": [
+          "Test-Deep",
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [

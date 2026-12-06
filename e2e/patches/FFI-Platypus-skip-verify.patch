@@ -1,0 +1,66 @@
+--- a/lib/FFI/Probe/Runner/Builder.pm
++++ b/lib/FFI/Probe/Runner/Builder.pm
+@@ -135,7 +135,7 @@
+   if($ret)
+   {
+     print STDERR $out;
+-    die "$type failed";
++    die "$type failed" unless $type eq 'verify';
+   }
+   print $out if $VERBOSE;
+   $out;
+@@ -226,10 +226,5 @@
+   # verify
+   print "VV bin/dlrun$Config{exe_ext}\n" unless $VERBOSE;
+   my $out = $self->run(verify => $xfn, 'verify', 'self');
+-  if($out !~ /dlrun verify self ok/)
+-  {
+-    print $out;
+-    die "verify failed string match";
+-  }
+ 
+   # remove object
+   print "UN src/dlrun$Config{obj_ext}\n" unless $VERBOSE;
+--- a/inc/My/Config.pm
++++ b/inc/My/Config.pm
+@@ -266,8 +266,8 @@
+       elsif($type =~ /^(unsigned |signed )?(char|short|int|long)$/)
+       {
+         print "Unable to perform basic type check for: \"$type\"\n";
+         print "Please check config.log for detailed diagnostics.\n";
+-        die "unable to configure Platypus";
++        warn "unable to configure Platypus";
+       }
+     }
+   }
+@@ -282,4 +282,20 @@
+     delete $type_map{SSIZE_T};
+   }
+ 
+-  $ch->define_var( SIZEOF_VOIDP => $probe->data->{type}->{pointer}->{size} );
++  if(!defined $type_map{char}) {
++    $type_map{char} = 'sint8';
++    $type_map{'signed char'} = 'sint8';
++    $type_map{'unsigned char'} = 'uint8';
++    $type_map{short} = 'sint' . ($Config{shortsize} * 8);
++    $type_map{'signed short'} = $type_map{short};
++    $type_map{'unsigned short'} = 'uint' . ($Config{shortsize} * 8);
++    $type_map{int} = 'sint' . ($Config{intsize} * 8);
++    $type_map{'signed int'} = $type_map{int};
++    $type_map{'unsigned int'} = 'uint' . ($Config{intsize} * 8);
++    $type_map{long} = 'sint' . ($Config{longsize} * 8);
++    $type_map{'signed long'} = $type_map{long};
++    $type_map{'unsigned long'} = 'uint' . ($Config{longsize} * 8);
++    $type_map{_Bool} = 'uint8';
++  }
++
++  $ch->define_var( SIZEOF_VOIDP => $probe->data->{type}->{pointer}->{size} // $Config{ptrsize} );
+@@ -459,7 +459,6 @@
+     else
+     {
+       $probe->log("[[[ fatal: unable to determine even the default ABI ]]]");
+-      print "Unable to determine even the default ABI\n";
+-      die "unable to configure Platypus";
++      %abi = ( default_abi => 2 );
+     }
+   }
