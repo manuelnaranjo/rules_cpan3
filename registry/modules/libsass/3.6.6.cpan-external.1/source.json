@@ -3,7 +3,7 @@
     "strip_prefix": "libsass-3.6.6",
     "url": "https://github.com/sass/libsass/archive/refs/tags/3.6.6.tar.gz",
     "overlay": {
-        "BUILD.bazel": "sha256-pZatxUCF68tlQmmfBTUQLVr+eVjSzgbj4LUmPQM0FOs=",
+        "BUILD.bazel": "sha256-Mi8mTd6BCftGWb5dMFTBBUyP5PilnWUL3Sy1RmDyj/M=",
         "include/sass/version.h": "sha256-8q5ysfsguNJ2I1NZKJWtZODCgzDfU1gn1fE+BpLPgUs="
     }
 }
