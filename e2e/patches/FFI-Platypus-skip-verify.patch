@@ -33,7 +33,7 @@
        }
      }
    }
-@@ -282,4 +282,20 @@
+@@ -282,4 +282,25 @@
      delete $type_map{SSIZE_T};
    }
  
@@ -51,6 +51,11 @@
 +    $type_map{long} = 'sint' . ($Config{longsize} * 8);
 +    $type_map{'signed long'} = $type_map{long};
 +    $type_map{'unsigned long'} = 'uint' . ($Config{longsize} * 8);
++    $type_map{'long long'} = 'sint64';
++    $type_map{'signed long long'} = 'sint64';
++    $type_map{'unsigned long long'} = 'uint64';
++    $type_map{size_t} = 'uint' . ($Config{sizesize} * 8);
++    $type_map{ssize_t} = 'sint' . ($Config{sizesize} * 8);
 +    $type_map{_Bool} = 'uint8';
 +  }
 +

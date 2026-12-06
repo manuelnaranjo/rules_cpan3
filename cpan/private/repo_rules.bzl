@@ -186,6 +186,9 @@ def _cpan_dist_repo_impl(ctx):
     test_target_names = []
     test_blocks = []
 
+    has_t_ffi = ctx.path("t/ffi").exists
+    test_data_extra = ', ":t/ffi/libtest.so"' if has_t_ffi else ""
+
     for t_file in test_files:
         clean_name = t_file
         if clean_name.endswith(".t"):
@@ -200,11 +203,12 @@ def _cpan_dist_repo_impl(ctx):
     size = "small",
     srcs = ["@rules_cpan//cpan:test_runner.pl"],
     args = ["{src}"],
-    data = ["{src}"],{tags}
+    data = ["{src}"{extra_data}],{tags}
     deps = {deps},
 )""".format(
             name = t_name,
             src = t_file,
+            extra_data = test_data_extra,
             tags = tags_str,
             deps = json.encode(resolved_test_deps),
         ))
@@ -225,11 +229,28 @@ def _cpan_dist_repo_impl(ctx):
         if "@pkg-config//:pkg-config" not in tools:
             tools.append("@pkg-config//:pkg-config")
 
+    cc_load = 'load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")\n' if has_t_ffi else ""
+    t_ffi_lib = """
+cc_library(
+    name = "t_ffi_hdrs",
+    hdrs = glob(["include/*.h", "t/ffi/*.h"], allow_empty = True),
+    includes = ["include", "t/ffi"],
+)
+
+cc_binary(
+    name = "t/ffi/libtest.so",
+    srcs = glob(["t/ffi/*.c", "t/ffi/*.h"], allow_empty = True),
+    linkshared = True,
+    deps = [":t_ffi_hdrs"] + {cc_deps},
+)
+""".format(cc_deps = json.encode(list(ctx.attr.cc_deps))) if has_t_ffi else ""
+
     build_content = """# Auto-generated BUILD.bazel for {dist_name}
-load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
+{cc_load}load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
 load("@rules_perl//perl:perl.bzl", "perl_library", "perl_test")
 
 package(default_visibility = ["//visibility:public"])
+{t_ffi_lib}
 
 # 1. Custom foreign_cc build rule
 cpan_dist(
@@ -282,6 +303,9 @@ test_suite(
 )
 """.format(
         dist_name = ctx.attr.dist_name,
+        cc_load = cc_load,
+        t_ffi_lib = t_ffi_lib,
+        cc_deps = json.encode(list(ctx.attr.cc_deps)),
         dist_alias = dist_alias,
         build_deps = json.encode(resolved_build_deps),
         tools = json.encode(tools),
@@ -296,6 +320,16 @@ test_suite(
         env = json.encode(dict(ctx.attr.env)),
     )
 
+    if has_t_ffi:
+        ctx.file("include/ffi_platypus_config.h", """#define SIZEOF_VOIDP 8
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <unistd.h>
+#include <stdbool.h>
+""")
     ctx.file("BUILD.bazel", build_content)
 
 cpan_dist_repo = repository_rule(
