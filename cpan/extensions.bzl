@@ -32,10 +32,13 @@ def _cpan_impl(module_ctx):
                     "configure_deps": [],
                     "env": {},
                     "exclude_srcs": [],
+                    "extra_loads": [],
+                    "extra_targets": "",
                     "manual_tests": [],
                     "patch_strip": 1,
                     "patches": [],
                     "runtime_deps": [],
+                    "test_data": [],
                     "test_deps": [],
                     "tools": [],
                 }
@@ -43,6 +46,10 @@ def _cpan_impl(module_ctx):
             if hasattr(tag, "patch_strip") and tag.patch_strip:
                 overrides[key]["patch_strip"] = tag.patch_strip
             overrides[key]["manual_tests"].extend(getattr(tag, "manual_tests", []))
+            overrides[key]["extra_loads"].extend(getattr(tag, "extra_loads", []))
+            if getattr(tag, "extra_targets", ""):
+                overrides[key]["extra_targets"] += "\n" + tag.extra_targets
+            overrides[key]["test_data"].extend(getattr(tag, "test_data", []))
 
             if hasattr(tag, "cc_deps"):
                 overrides[key]["cc_deps"].extend([str(d) for d in getattr(tag, "cc_deps", [])])
@@ -150,6 +157,9 @@ def _cpan_impl(module_ctx):
                     configure_args = dist_override.get("configure_args", []),
                     env = dist_override.get("env", {}),
                     exclude_srcs = dist_override.get("exclude_srcs", []),
+                    extra_loads = dist_override.get("extra_loads", []),
+                    extra_targets = dist_override.get("extra_targets", ""),
+                    test_data = dist_override.get("test_data", []),
                     hub_name = hub_name,
                 )
 
@@ -240,6 +250,18 @@ override_tag = tag_class(
             doc = "List of test dependencies (distributions or target labels) to inject.",
             default = [],
         ),
+        "extra_loads": attr.string_list(
+            doc = "List of extra load() statements to inject into the generated BUILD.bazel.",
+            default = [],
+        ),
+        "extra_targets": attr.string(
+            doc = "Extra BUILD.bazel target definitions to inject into the generated BUILD.bazel.",
+            default = "",
+        ),
+        "test_data": attr.string_list(
+            doc = "List of extra data targets to pass to perl_test rules.",
+            default = [],
+        ),
     },
 )
 
@@ -316,6 +338,18 @@ inject_tag = tag_class(
         ),
         "test_deps": attr.string_list(
             doc = "List of test dependencies (distributions or target labels) to inject.",
+            default = [],
+        ),
+        "extra_loads": attr.string_list(
+            doc = "List of extra load() statements to inject into the generated BUILD.bazel.",
+            default = [],
+        ),
+        "extra_targets": attr.string(
+            doc = "Extra BUILD.bazel target definitions to inject into the generated BUILD.bazel.",
+            default = "",
+        ),
+        "test_data": attr.string_list(
+            doc = "List of extra data targets to pass to perl_test rules.",
             default = [],
         ),
     },
