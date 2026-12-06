@@ -459,18 +459,7 @@ cpan.override(
     cc_deps = ["@libsass"],
     distribution = "CSS-Sass",
     manual_tests = [
-        "t/00_sanity.t",
-        "t/01_xs.t",
-        "t/02_perl.t",
-        "t/03_xs_functions.t",
-        "t/04_xs_value_types.t",
-        "t/05_source_maps.t",
-        "t/06_sass_import.t",
-        "t/07_custom_importer.t",
-        "t/09_unicode.t",
-        "t/10_sass_value_op.t",
         "t/11_sass_plugins.t",
-        "t/99_sass_specs.t",
     ],
 )
 cpan.override(
