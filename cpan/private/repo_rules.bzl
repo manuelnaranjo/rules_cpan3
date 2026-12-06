@@ -186,8 +186,7 @@ def _cpan_dist_repo_impl(ctx):
     test_target_names = []
     test_blocks = []
 
-    has_t_ffi = ctx.path("t/ffi").exists
-    test_data_extra = ', ":t/ffi/libtest.so"' if has_t_ffi else ""
+    test_data_extra = "".join([", " + json.encode(d) for d in ctx.attr.test_data])
 
     for t_file in test_files:
         clean_name = t_file
@@ -229,28 +228,15 @@ def _cpan_dist_repo_impl(ctx):
         if "@pkg-config//:pkg-config" not in tools:
             tools.append("@pkg-config//:pkg-config")
 
-    cc_load = 'load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")\n' if has_t_ffi else ""
-    t_ffi_lib = """
-cc_library(
-    name = "t_ffi_hdrs",
-    hdrs = glob(["include/*.h", "t/ffi/*.h"], allow_empty = True),
-    includes = ["include", "t/ffi"],
-)
-
-cc_binary(
-    name = "t/ffi/libtest.so",
-    srcs = glob(["t/ffi/*.c", "t/ffi/*.h"], allow_empty = True),
-    linkshared = True,
-    deps = [":t_ffi_hdrs"] + {cc_deps},
-)
-""".format(cc_deps = json.encode(list(ctx.attr.cc_deps))) if has_t_ffi else ""
+    extra_loads_str = "\n".join(ctx.attr.extra_loads) + ("\n" if ctx.attr.extra_loads else "")
+    extra_targets_str = ("\n" + ctx.attr.extra_targets + "\n") if ctx.attr.extra_targets else ""
 
     build_content = """# Auto-generated BUILD.bazel for {dist_name}
-{cc_load}load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
+{extra_loads}load("@rules_cpan//cpan:defs.bzl", "cpan_dist")
 load("@rules_perl//perl:perl.bzl", "perl_library", "perl_test")
 
 package(default_visibility = ["//visibility:public"])
-{t_ffi_lib}
+{extra_targets}
 
 # 1. Custom foreign_cc build rule
 cpan_dist(
@@ -303,9 +289,8 @@ test_suite(
 )
 """.format(
         dist_name = ctx.attr.dist_name,
-        cc_load = cc_load,
-        t_ffi_lib = t_ffi_lib,
-        cc_deps = json.encode(list(ctx.attr.cc_deps)),
+        extra_loads = extra_loads_str,
+        extra_targets = extra_targets_str,
         dist_alias = dist_alias,
         build_deps = json.encode(resolved_build_deps),
         tools = json.encode(tools),
@@ -320,16 +305,6 @@ test_suite(
         env = json.encode(dict(ctx.attr.env)),
     )
 
-    if has_t_ffi:
-        ctx.file("include/ffi_platypus_config.h", """#define SIZEOF_VOIDP 8
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-#include <stdio.h>
-#include <stddef.h>
-#include <unistd.h>
-#include <stdbool.h>
-""")
     ctx.file("BUILD.bazel", build_content)
 
 cpan_dist_repo = repository_rule(
@@ -363,6 +338,18 @@ cpan_dist_repo = repository_rule(
         "env": attr.string_dict(
             doc = "Environment variables exported during build/configure phase.",
             default = {},
+        ),
+        "extra_loads": attr.string_list(
+            doc = "List of extra load() statements to inject into the generated BUILD.bazel.",
+            default = [],
+        ),
+        "extra_targets": attr.string(
+            doc = "Extra BUILD.bazel target definitions to inject into the generated BUILD.bazel.",
+            default = "",
+        ),
+        "test_data": attr.string_list(
+            doc = "List of extra data targets to pass to perl_test rules.",
+            default = [],
         ),
         "exclude_srcs": attr.string_list(
             doc = "Patterns or files to exclude from distribution sources.",

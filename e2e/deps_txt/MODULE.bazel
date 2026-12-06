@@ -2092,6 +2092,38 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libffi"],
     distribution = "FFI-Platypus",
+    extra_loads = [
+        'load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")',
+    ],
+    extra_targets = """
+genrule(
+    name = "ffi_platypus_config_h",
+    outs = ["include/ffi_platypus_config.h"],
+    cmd = \"\"\"cat << 'EOF' > $@
+#define SIZEOF_VOIDP 8
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <unistd.h>
+#include <stdbool.h>
+EOF\"\"\",
+)
+
+cc_library(
+    name = "t_ffi_hdrs",
+    hdrs = glob(["include/*.h", "t/ffi/*.h"], allow_empty = True) + [":ffi_platypus_config_h"],
+    includes = ["include", "t/ffi"],
+)
+
+cc_binary(
+    name = "t/ffi/libtest.so",
+    srcs = glob(["t/ffi/*.c", "t/ffi/*.h"], allow_empty = True),
+    linkshared = True,
+    deps = [":t_ffi_hdrs", "@@libffi+//:libffi"],
+)
+""",
     manual_tests = [
         "t/ffi_platypus.t",
         "t/ffi_platypus_record.t",
@@ -2106,5 +2138,6 @@ cpan.override(
         "t/type_record_value.t",
     ],
     patches = ["//patches:FFI-Platypus-skip-verify.patch"],
+    test_data = [":t/ffi/libtest.so"],
 )
 use_repo(cpan, "cpan")
