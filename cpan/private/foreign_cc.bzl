@@ -1,6 +1,7 @@
 """Custom foreign_cc build rule for CPAN distributions using hermetic perl and ape tools."""
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
+load("@rules_cc//cc:action_names.bzl", "ACTION_NAMES")
 load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@rules_foreign_cc//foreign_cc:providers.bzl", "ForeignCcArtifactInfo", "ForeignCcDepsInfo")
@@ -285,6 +286,248 @@ fi""".format(inc = inc))
     )
     dynamic_runtime_libs = cc_toolchain.dynamic_runtime_lib(feature_configuration = feature_configuration)
     transitive_inputs.append(dynamic_runtime_libs)
+    transitive_inputs.append(cc_toolchain.all_files)
+
+    c_tool = cc_common.get_tool_for_action(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.c_compile,
+    )
+    cpp_tool = cc_common.get_tool_for_action(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_compile,
+    )
+    cpp_ld_tool = cc_common.get_tool_for_action(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_dynamic_library,
+    )
+    exe_ld_tool = cc_common.get_tool_for_action(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_executable,
+    )
+
+    c_compile_vars = cc_common.create_compile_variables(
+        cc_toolchain = cc_toolchain,
+        feature_configuration = feature_configuration,
+        user_compile_flags = [
+            "-fPIC",
+            "-Wno-error=implicit-function-declaration",
+            "-Wno-error=int-conversion",
+        ],
+    )
+    c_compile_flags = cc_common.get_memory_inefficient_command_line(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.c_compile,
+        variables = c_compile_vars,
+    )
+    c_compile_env = cc_common.get_environment_variables(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.c_compile,
+        variables = c_compile_vars,
+    )
+
+    cpp_compile_vars = cc_common.create_compile_variables(
+        cc_toolchain = cc_toolchain,
+        feature_configuration = feature_configuration,
+        user_compile_flags = [
+            "-fPIC",
+            "-Wno-register",
+        ],
+    )
+    cpp_compile_flags = cc_common.get_memory_inefficient_command_line(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_compile,
+        variables = cpp_compile_vars,
+    )
+    cpp_compile_env = cc_common.get_environment_variables(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_compile,
+        variables = cpp_compile_vars,
+    )
+
+    cpp_link_vars = cc_common.create_link_variables(
+        cc_toolchain = cc_toolchain,
+        feature_configuration = feature_configuration,
+        is_linking_dynamic_library = True,
+        user_link_flags = ["-shared"],
+    )
+    cpp_link_flags = cc_common.get_memory_inefficient_command_line(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_dynamic_library,
+        variables = cpp_link_vars,
+    )
+    cpp_link_env = cc_common.get_environment_variables(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_dynamic_library,
+        variables = cpp_link_vars,
+    )
+
+    exe_link_vars = cc_common.create_link_variables(
+        cc_toolchain = cc_toolchain,
+        feature_configuration = feature_configuration,
+        is_linking_dynamic_library = False,
+    )
+    exe_link_flags = cc_common.get_memory_inefficient_command_line(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_executable,
+        variables = exe_link_vars,
+    )
+    exe_link_env = cc_common.get_environment_variables(
+        feature_configuration = feature_configuration,
+        action_name = ACTION_NAMES.cpp_link_executable,
+        variables = exe_link_vars,
+    )
+
+    def _abs_flag(flag):
+        for p in ("external/", "bazel-out/"):
+            if flag.startswith(p):
+                return '"$EXEC_ROOT/{}"'.format(flag)
+            if "=" + p in flag:
+                k, v = flag.split("=", 1)
+                return '"{}=""$EXEC_ROOT/{}"'.format(k, v)
+            for sep in ("-L", "-B", "-I", "-isystem"):
+                if flag.startswith(sep + p):
+                    return '"{}""$EXEC_ROOT/{}"'.format(sep, flag[len(sep):])
+        return "'{}'".format(flag.replace("'", "'\\''"))
+
+    def _env_exports(env_dict):
+        return [
+            "export {}={}".format(k, _abs_flag(v))
+            for k, v in sorted(env_dict.items())
+        ]
+
+    c_flags_str = " ".join([_abs_flag(f) for f in c_compile_flags])
+    cpp_flags_str = " ".join([_abs_flag(f) for f in cpp_compile_flags])
+    cpp_ld_flags_str = " ".join([_abs_flag(f) for f in cpp_link_flags])
+    exe_ld_flags_str = " ".join([_abs_flag(f) for f in exe_link_flags])
+    rt_link_flags = " ".join([
+        '"$OUT_ABS/lib/{}"'.format(rt.basename)
+        for rt in dynamic_runtime_libs.to_list()
+        if rt.basename.endswith(".so") or ".so." in rt.basename
+    ])
+    script_lines.extend([
+        'EXEC_ROOT="$(pwd)"',
+        'CC_WRAPPER_DIR="$BUILD_DIR/_cc_wrapper"',
+        'mkdir -p "$CC_WRAPPER_DIR"',
+        'cat > "$CC_WRAPPER_DIR/cc" <<CC_EOF',
+        "#!/bin/bash",
+        "is_compile=0",
+        "is_cxx=0",
+        'prev=""',
+        "args=()",
+        'for a in "\\$@"; do',
+        '    [ "\\$a" = "-c" ] && is_compile=1',
+        '    if [ "\\$prev" = "-x" ] && [ "\\$a" = "c++" ]; then is_cxx=1; fi',
+        '    case "\\$a" in -xc++|*.cpp|*.cc|*.cxx|*.C) is_cxx=1 ;; esac',
+        '    prev="\\$a"',
+        '    case "\\$a" in',
+        "        -I/usr/include|-I/usr/include/x86_64-linux-gnu|-L/usr/lib|-L/usr/lib/x86_64-linux-gnu) continue ;;",
+        '        -lcrypt) [ -f "$OUT_ABS/lib/libcrypt.so" ] || continue ;;',
+        "    esac",
+        '    args+=("\\$a")',
+        "done",
+        'if [ "\\$is_compile" -eq 1 ]; then',
+        '    if [ "\\$is_cxx" -eq 1 ]; then',
+    ] + ["    " + line for line in _env_exports(cpp_compile_env)] + [
+        '        exec "$EXEC_ROOT/{cpp_tool}" {cpp_flags} "\\${{args[@]}}"'.format(
+            cpp_tool = cpp_tool,
+            cpp_flags = cpp_flags_str,
+        ),
+        "    else",
+    ] + ["    " + line for line in _env_exports(c_compile_env)] + [
+        '        exec "$EXEC_ROOT/{c_tool}" {c_flags} "\\${{args[@]}}"'.format(
+            c_tool = c_tool,
+            c_flags = c_flags_str,
+        ),
+        "    fi",
+        "else",
+        '    if [ "\\$is_cxx" -eq 1 ]; then',
+    ] + ["    " + line for line in _env_exports(cpp_compile_env)] + ["    " + line for line in _env_exports(exe_link_env)] + [
+        "        rt_args=()",
+        "        for rt in {rt_flags}; do".format(rt_flags = rt_link_flags),
+        '            [ -f "\\$rt" ] && rt_args+=("\\$rt")',
+        "        done",
+        '        exec "$EXEC_ROOT/{exe_ld_tool}" {cpp_flags} {exe_ld_flags} "\\${{args[@]}}" "\\${{rt_args[@]}}"'.format(
+            exe_ld_tool = exe_ld_tool,
+            cpp_flags = cpp_flags_str,
+            exe_ld_flags = exe_ld_flags_str,
+        ),
+        "    else",
+    ] + ["    " + line for line in _env_exports(c_compile_env)] + ["    " + line for line in _env_exports(exe_link_env)] + [
+        '        exec "$EXEC_ROOT/{c_tool}" {c_flags} {exe_ld_flags} "\\${{args[@]}}"'.format(
+            c_tool = c_tool,
+            c_flags = c_flags_str,
+            exe_ld_flags = exe_ld_flags_str,
+        ),
+        "    fi",
+        "fi",
+        "CC_EOF",
+        'chmod +x "$CC_WRAPPER_DIR/cc"',
+        'cat > "$CC_WRAPPER_DIR/cxx" <<CXX_EOF',
+        "#!/bin/bash",
+        "is_compile=0",
+        "args=()",
+        'for a in "\\$@"; do',
+        '    [ "\\$a" = "-c" ] && is_compile=1',
+        '    case "\\$a" in',
+        "        -I/usr/include|-I/usr/include/x86_64-linux-gnu|-L/usr/lib|-L/usr/lib/x86_64-linux-gnu|-lstdc++) continue ;;",
+        '        -lcrypt) [ -f "$OUT_ABS/lib/libcrypt.so" ] || continue ;;',
+        "    esac",
+        '    args+=("\\$a")',
+        "done",
+        'if [ "\\$is_compile" -eq 1 ]; then',
+    ] + ["    " + line for line in _env_exports(cpp_compile_env)] + [
+        '    exec "$EXEC_ROOT/{cpp_tool}" {cpp_flags} "\\${{args[@]}}"'.format(
+            cpp_tool = cpp_tool,
+            cpp_flags = cpp_flags_str,
+        ),
+        "else",
+    ] + ["    " + line for line in _env_exports(cpp_compile_env)] + ["    " + line for line in _env_exports(exe_link_env)] + [
+        "    rt_args=()",
+        "    for rt in {rt_flags}; do".format(rt_flags = rt_link_flags),
+        '        [ -f "\\$rt" ] && rt_args+=("\\$rt")',
+        "    done",
+        '    exec "$EXEC_ROOT/{exe_ld_tool}" {cpp_flags} {exe_ld_flags} "\\${{args[@]}}" "\\${{rt_args[@]}}"'.format(
+            exe_ld_tool = exe_ld_tool,
+            cpp_flags = cpp_flags_str,
+            exe_ld_flags = exe_ld_flags_str,
+        ),
+        "fi",
+        "CXX_EOF",
+        'chmod +x "$CC_WRAPPER_DIR/cxx"',
+        'cat > "$CC_WRAPPER_DIR/ld" <<LD_EOF',
+        "#!/bin/bash",
+        "has_cxx=0",
+        "args=()",
+        'for a in "\\$@"; do',
+        '    if [ "\\$a" = "-lstdc++" ]; then',
+        "        has_cxx=1",
+        "    else",
+        '        case "\\$a" in',
+        "            -L/usr/lib|-L/usr/lib/x86_64-linux-gnu) continue ;;",
+        '            -lcrypt) [ -f "$OUT_ABS/lib/libcrypt.so" ] || continue ;;',
+        "        esac",
+        '        args+=("\\$a")',
+        "    fi",
+        "done",
+    ] + _env_exports(cpp_link_env) + [
+        "rt_args=()",
+        'if [ "\\$has_cxx" -eq 1 ]; then',
+        "    for rt in {rt_flags}; do".format(rt_flags = rt_link_flags),
+        '        [ -f "\\$rt" ] && rt_args+=("\\$rt")',
+        "    done",
+        "fi",
+        'exec "$EXEC_ROOT/{cpp_ld_tool}" {cpp_ld_flags} -Wl,-z,lazy "\\${{args[@]}}" "\\${{rt_args[@]}}"'.format(
+            cpp_ld_tool = cpp_ld_tool,
+            cpp_ld_flags = cpp_ld_flags_str,
+        ),
+        "LD_EOF",
+        'chmod +x "$CC_WRAPPER_DIR/ld"',
+        'export CC="$CC_WRAPPER_DIR/cc"',
+        'export CXX="$CC_WRAPPER_DIR/cxx"',
+        'export LD="$CC_WRAPPER_DIR/ld"',
+    ])
+    cc_toolchain_config_args = ' --config cc="$CC_WRAPPER_DIR/cc" --config ld="$CC_WRAPPER_DIR/ld"'
+    cc_toolchain_make_args = ' CC="$CC_WRAPPER_DIR/cc" LD="$CC_WRAPPER_DIR/ld"'
 
     if native_lib_links or cc_lib_paths:
         script_lines.append("# Setup C library paths for native dependencies under $OUT_ABS/lib (/usr/lib layout)")
@@ -398,7 +641,8 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         "fi",
         "# Run configure and build without running tests",
         "if [ -f Makefile.PL ]; then",
-        '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{configure_args} < /dev/null'.format(
+        '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{cc_args}{configure_args} < /dev/null'.format(
+            cc_args = cc_toolchain_make_args,
             configure_args = configure_args_str,
         ),
         '    EXISTING_OTHERLDFLAGS=$(grep -m1 "^OTHERLDFLAGS = " Makefile 2>/dev/null | sed "s/^OTHERLDFLAGS = //" || true)',
@@ -406,7 +650,8 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$EXISTING_OTHERLDFLAGS $RPATH_MAKE_FLAG" install < /dev/null',
         "elif [ -f Build.PL ]; then",
         '    export LD_RUN_PATH="$RUN_PATH_VAL"',
-        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none{configure_args} < /dev/null'.format(
+        '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none{cc_args}{configure_args} < /dev/null'.format(
+            cc_args = cc_toolchain_config_args,
             configure_args = configure_args_str,
         ),
         "    perl ./Build < /dev/null",

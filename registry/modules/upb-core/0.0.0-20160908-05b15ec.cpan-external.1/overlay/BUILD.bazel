@@ -1,12 +1,13 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
-    name = "upb",
+    name = "upb_static",
     srcs = glob(
         [
             "upb/*.c",
+            "upb/descriptor/*.c",
             "upb/pb/*.c",
             "upb/json/*.c",
             "upb/bindings/stdc/*.c",
@@ -25,4 +26,24 @@ cc_library(
         allow_empty = True,
     ),
     includes = ["."],
+)
+
+cc_shared_library(
+    name = "upb_so",
+    shared_lib_name = "libupb.so",
+    user_link_flags = ["-Wl,-z,defs"],
+    deps = [":upb_static"],
+)
+
+cc_import(
+    name = "upb",
+    hdrs = glob(
+        [
+            "upb/*.h",
+            "upb/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = ["."],
+    shared_library = ":upb_so",
 )

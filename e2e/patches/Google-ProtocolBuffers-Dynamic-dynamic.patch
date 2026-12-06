@@ -221,7 +221,7 @@
  
      if (item == descriptor_map.end())
 -        croak("Unknown type '%s'", message_def->full_name());
-+        croak("Unknown type '%s'", std::string(message_def->full_name()));
++        croak("Unknown type '%s'", std::string(message_def->full_name()).c_str());
  
      return item->second;
  }

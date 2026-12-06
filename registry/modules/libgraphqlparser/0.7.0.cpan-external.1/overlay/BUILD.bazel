@@ -1,6 +1,6 @@
 load("@aspect_bazel_lib//lib:run_binary.bzl", "run_binary")
 load("@aspect_rules_py//py:defs.bzl", "py_binary")
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -76,8 +76,15 @@ cc_library(
     includes = ["."],
 )
 
+cc_shared_library(
+    name = "graphqlparser_so",
+    shared_lib_name = "libgraphqlparser.so",
+    user_link_flags = ["-Wl,-z,defs"],
+    deps = [":graphqlparser_internal"],
+)
+
 cc_library(
-    name = "graphqlparser",
+    name = "graphqlparser_hdrs",
     hdrs = glob(
         [
             "*.h",
@@ -90,5 +97,20 @@ cc_library(
         ":c/GraphQLAst.h",
     ],
     include_prefix = "graphqlparser",
-    deps = [":graphqlparser_internal"],
+)
+
+cc_import(
+    name = "graphqlparser",
+    hdrs = glob(
+        [
+            "*.h",
+            "c/*.h",
+        ],
+        allow_empty = True,
+    ) + [
+        ":Ast.h",
+        ":AstVisitor.h",
+        ":c/GraphQLAst.h",
+    ],
+    shared_library = ":graphqlparser_so",
 )

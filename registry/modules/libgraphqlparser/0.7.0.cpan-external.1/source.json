@@ -1,7 +1,7 @@
 {
     "integrity": "sha256-Y9rgGPlw3Cvc5DHLr7+gvT5rELugeLuZejwaQIlKo1w=",
     "overlay": {
-        "BUILD.bazel": "sha256-mxCsb/9pZTsHx6p14dkMzPXFyZiy12b01qZv4MDhvhk=",
+        "BUILD.bazel": "sha256-KPdUj7h/Tlb/Nh63u1ov6qu0dvMV7fJK82C+wprzF3o=",
         "generate_ast.py": "sha256-a3niQ1aV1aO52LiD8J1Nz6giBEIJ7XXbjN34VwSZ1qA="
     },
     "strip_prefix": "libgraphqlparser-0.7.0",

@@ -1,0 +1,9 @@
+load("//bazel:shared_wrapper.bzl", "cc_shared_wrapper")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_shared_wrapper(
+    name = "graphqlparser",
+    headers_from = "@libgraphqlparser//:graphqlparser_hdrs",
+    shared_import = "@libgraphqlparser//:graphqlparser",
+)
