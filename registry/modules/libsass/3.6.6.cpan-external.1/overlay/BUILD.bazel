@@ -21,7 +21,7 @@ cc_library(
 )
 
 cc_library(
-    name = "sass",
+    name = "sass_static",
     srcs = glob([
         "src/*.cpp",
         "src/**/*.cpp",
@@ -51,9 +51,14 @@ cc_shared_library(
     shared_lib_name = "libsass.so",
     user_link_flags = ["-Wl,-z,defs"],
     deps = [
-        ":sass",
         ":sass_c",
+        ":sass_static",
     ],
+)
+
+alias(
+    name = "sass",
+    actual = ":libsass",
 )
 
 cc_import(
