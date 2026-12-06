@@ -1,5 +1,6 @@
 bazel_dep(name = "rules_cpan", version = "0.0.0", dev_dependency = True)
 
+bazel_dep(name = "rules_cc", version = "0.2.28")
 bazel_dep(name = "protobuf", version = "33.6")
 bazel_dep(name = "llvm", version = "0.8.27")
 
@@ -95,6 +96,12 @@ local_path_override(
 )
 
 # CPAN dependency installation via Bzlmod module extension
+single_version_override(
+    module_name = "grpc",
+    patch_strip = 1,
+    patches = ["//bazel/patches:grpc-shared.patch"],
+)
+
 single_version_override(
     module_name = "curl",
     patch_strip = 1,
@@ -208,31 +215,16 @@ cpan.override(
     distribution = "Net-AMQP-RabbitMQ",
 )
 cpan.override(
-    cc_deps = ["@grpc"],
+    cc_deps = ["//bazel/grpc"],
     distribution = "grpc-xs",
     manual_tests = [
-        "t/00-compile.t",
-        "t/01-call_credentials.t",
-        "t/02-call.t",
-        "t/03-channel_credentials.t",
-        "t/04-channel.t",
-        "t/05-constants.t",
-        "t/06-server_credentials.t",
-        "t/07-server.t",
-        "t/08-timeval.t",
-        "t/09-abstract_call.t",
-        "t/10-base_stub.t",
-        "t/11-bidi_streaming_call.t",
-        "t/12-client_streaming_call.t",
-        "t/13-server_streaming_call.t",
-        "t/14-unary_call.t",
         "t/15-xs_end_to_end.t",
         "t/16-xs_secure_end_to_end.t",
-        "t/17-fork_friendliness.t",
     ],
     patches = [
         "//patches:grpc-xs-skip-checklib.patch",
         "//patches:grpc-xs-credentials.patch",
+        "//patches:grpc-xs-gpr-log.patch",
     ],
 )
 cpan.override(
@@ -432,7 +424,7 @@ cpan.override(
     ],
 )
 cpan.override(
-    cc_deps = ["@protobuf"],
+    cc_deps = ["//bazel/protobuf"],
     configure_deps = ["PkgConfig"],
     distribution = "Alien-ProtoBuf",
     manual_tests = [
@@ -458,9 +450,6 @@ cpan.override(
 cpan.override(
     cc_deps = ["@libsass"],
     distribution = "CSS-Sass",
-    manual_tests = [
-        "t/11_sass_plugins.t",
-    ],
 )
 cpan.override(
     cc_deps = ["@discount"],
@@ -757,6 +746,7 @@ cpan.override(
         "//patches:Google-ProtocolBuffers-Dynamic-xsp.patch",
         "//patches:Google-ProtocolBuffers-Dynamic-introspection-xsp.patch",
         "//patches:Google-ProtocolBuffers-Dynamic-dynamic-h.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-unpollute-copy.patch",
     ],
 )
 cpan.override(

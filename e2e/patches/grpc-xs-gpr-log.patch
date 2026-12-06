@@ -1,0 +1,10 @@
+--- a/ext/channel.xs
++++ b/ext/channel.xs
+@@ -45,7 +45,6 @@
+       ctx->wrapped = grpc_insecure_channel_create(target, &args, NULL);
+ #endif
+     } else {
+-      gpr_log(GPR_DEBUG, "Initialized secure channel");
+ #ifdef GRPC_NO_INSECURE_BUILD
+       ctx->wrapped = grpc_channel_create(target, creds->wrapped, &args);
+ #else

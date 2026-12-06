@@ -1,0 +1,8 @@
+--- a/src/perl_unpollute.h
++++ b/src/perl_unpollute.h
+@@ -3,3 +3,5 @@
+ #undef do_open
+ #undef do_close
+ #undef seed
++#undef Copy
++#undef Poison
