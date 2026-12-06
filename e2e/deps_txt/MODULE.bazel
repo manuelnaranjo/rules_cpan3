@@ -174,31 +174,52 @@ cpan.override(
     ],
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-AES",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-Bignum",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-Random",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-RSA",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-Verify",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-OpenSSL-X509",
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Crypt-SMIME",
     manual_tests = [
         "t/manifest.t",
@@ -206,12 +227,18 @@ cpan.override(
     patches = ["//patches:crypt-smime-skip-mlpod2pod.patch"],
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Net-SSLeay",
     patches = ["//patches:net-ssleay-cpath.patch"],
 )
 cpan.override(
-    cc_deps = ["@openssl//:ssl"],
+    cc_deps = [
+        "@openssl//:ssl",
+        "@zlib",
+    ],
     distribution = "Net-AMQP-RabbitMQ",
 )
 cpan.override(
@@ -636,7 +663,7 @@ cpan.override(
     tools = ["@unixodbc//:odbc_config"],
 )
 cpan.override(
-    cc_deps = ["@libgraphqlparser//:graphqlparser"],
+    cc_deps = ["//bazel/graphqlparser"],
     distribution = "Parser-GraphQL-XS",
     manual_tests = [
         "t/01_parse.t",
@@ -654,84 +681,7 @@ cpan.override(
     cc_deps = ["@upb-core//:upb"],
     distribution = "Google-ProtocolBuffers-Dynamic",
     manual_tests = [
-        "t/001_load.t",
-        "t/010_basic.t",
-        "t/020_primitives.t",
-        "t/021_bool.t",
-        "t/025_bigints.t",
-        "t/030_repeated.t",
-        "t/032_map.t",
-        "t/033_proto2_map.t",
-        "t/034_map_incomplete.t",
-        "t/035_required.t",
-        "t/036_proto3_packed.t",
-        "t/040_messages.t",
-        "t/042_recursion.t",
-        "t/045_enum.t",
-        "t/048_edge_cases.t",
-        "t/049_error_checking.t",
-        "t/050_extensions.t",
-        "t/055_oneof.t",
-        "t/057_proto3_optional.t",
-        "t/060_tie.t",
-        "t/065_checked_new.t",
-        "t/067_warnings.t",
-        "t/070_order.t",
-        "t/080_json.t",
-        "t/082_wkt.t",
-        "t/085_wkt_json.t",
-        "t/100_type_mapping.t",
-        "t/101_map_once.t",
-        "t/102_service_mapping.t",
-        "t/105_package_mapping.t",
-        "t/107_package_prefix_mapping.t",
-        "t/108_message_prefix_mapping.t",
-        "t/110_mixed_mapping.t",
-        "t/115_simplified_mapping.t",
-        "t/140_parse_string.t",
-        "t/145_parse_binary.t",
-        "t/200_check_required.t",
-        "t/205_explicit_defaults.t",
-        "t/210_encode_defaults.t",
-        "t/212_ignore_undef_values.t",
-        "t/215_check_enum_values.t",
-        "t/220_accessor_style.t",
-        "t/225_decode_unblessed.t",
-        "t/235_fail_ref_coercion.t",
-        "t/241_decode_to_fieldtable.t",
-        "t/241_encode_to_fieldtable.t",
-        "t/241_encode_unknown_fields.t",
-        "t/250_decode_callbacks_sanity.t",
-        "t/250_encode_callback_sanity.t",
-        "t/251_decode_callbacks_invalid_fields.t",
-        "t/255_decode_callbacks_field.t",
-        "t/260_decode_callback_map.t",
-        "t/300_scalar_accessors.t",
-        "t/301_boolean_accessors.t",
-        "t/305_oneof_accessors.t",
-        "t/310_list_accessors.t",
-        "t/315_message_accessors.t",
-        "t/320_map_accessors.t",
-        "t/330_field_numbers.t",
-        "t/335_extension_api.t",
-        "t/350_introspection.t",
-        "t/351_enum_introspection.t",
-        "t/352_proto3_optional_introspection.t",
-        "t/353_file_introspection.t",
-        "t/355_map_introspection.t",
-        "t/357_service_introspection.t",
-        "t/358_custom_options.t",
-        "t/359_options.t",
-        "t/400_issue_12.t",
-        "t/401_descriptor_error.t",
         "t/402_parsing_error.t",
-        "t/403_issue_46.t",
-        "t/404_issue_47.t",
-        "t/452_protoc_generated_wkt.t",
-        "t/605_basic_grpc.t",
-        "t/610_stream_client_grpc.t",
-        "t/615_stream_server_grpc.t",
-        "t/620_stream_bidi_grpc.t",
     ],
     patches = [
         "//patches:Google-ProtocolBuffers-Dynamic-protobuf35.patch",
@@ -747,6 +697,7 @@ cpan.override(
         "//patches:Google-ProtocolBuffers-Dynamic-introspection-xsp.patch",
         "//patches:Google-ProtocolBuffers-Dynamic-dynamic-h.patch",
         "//patches:Google-ProtocolBuffers-Dynamic-unpollute-copy.patch",
+        "//patches:Google-ProtocolBuffers-Dynamic-upb-lib.patch",
     ],
 )
 cpan.override(
@@ -1255,6 +1206,15 @@ cpan.override(
     ],
 )
 cpan.override(
+    cc_deps = ["@zlib"],
+    distribution = "Gzip-Faster",
+)
+cpan.override(
+    cc_deps = ["@zlib"],
+    distribution = "PerlIO-gzip",
+)
+cpan.override(
+    cc_deps = ["@zlib"],
     distribution = "Devel-NYTProf",
     manual_tests = [
         "t/test40pmc.t",

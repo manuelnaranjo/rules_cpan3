@@ -1,7 +1,7 @@
 {
     "integrity": "sha256-REQNg0apSPQqsloR+8gPyT2ttAY62RJuruToBvGYWZs=",
     "overlay": {
-        "BUILD.bazel": "sha256-tCZ033msNnJ78QSj17kuyp8PEBEtxngkxFfpTGuqYFs="
+        "BUILD.bazel": "sha256-dCuR0Oa7Hq87QAJFAuwPC4bgh06Fkwzv6aaBmYqvAz4="
     },
     "strip_prefix": "upb-05b15ec9e11b1581438901b44e7f0c75a28b09c7",
     "url": "https://github.com/mbarbon/upb/archive/05b15ec9e11b1581438901b44e7f0c75a28b09c7.tar.gz"
