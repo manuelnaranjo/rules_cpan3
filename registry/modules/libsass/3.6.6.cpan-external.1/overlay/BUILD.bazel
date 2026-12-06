@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -46,7 +46,29 @@ cc_library(
     ],
 )
 
-alias(
+cc_shared_library(
+    name = "sass_so",
+    shared_lib_name = "libsass.so",
+    user_link_flags = ["-Wl,-z,defs"],
+    deps = [
+        ":sass",
+        ":sass_c",
+    ],
+)
+
+cc_import(
     name = "libsass",
-    actual = ":sass",
+    hdrs = glob([
+        "include/**/*.h",
+        "include/*.h",
+        "src/**/*.h",
+        "src/*.h",
+        "src/**/*.hpp",
+        "src/*.hpp",
+    ]),
+    includes = [
+        "include",
+        "src",
+    ],
+    shared_library = ":sass_so",
 )

@@ -400,8 +400,9 @@ EOF""".format(pc_name = pc_name, flags = flags_str, extra_vars = extra_vars))
         '    perl Makefile.PL INSTALL_BASE="$OUT_ABS" INSTALLMAN1DIR=none INSTALLMAN3DIR=none{configure_args} < /dev/null'.format(
             configure_args = configure_args_str,
         ),
-        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$RPATH_MAKE_FLAG" < /dev/null',
-        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$RPATH_MAKE_FLAG" install < /dev/null',
+        '    EXISTING_OTHERLDFLAGS=$(grep -m1 "^OTHERLDFLAGS = " Makefile 2>/dev/null | sed "s/^OTHERLDFLAGS = //" || true)',
+        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$EXISTING_OTHERLDFLAGS $RPATH_MAKE_FLAG" < /dev/null',
+        '    make LD_RUN_PATH="$RUN_PATH_MAKE_VAL" OTHERLDFLAGS="$EXISTING_OTHERLDFLAGS $RPATH_MAKE_FLAG" install < /dev/null',
         "elif [ -f Build.PL ]; then",
         '    export LD_RUN_PATH="$RUN_PATH_VAL"',
         '    perl Build.PL --install_base="$OUT_ABS" --install_path bindoc=none --install_path libdoc=none{configure_args} < /dev/null'.format(
