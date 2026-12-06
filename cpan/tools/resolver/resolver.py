@@ -711,7 +711,11 @@ class CPANResolver:
                     relationship = dep.get("relationship", "requires")
                     module = dep.get("module")
 
-                    if not module or relationship != "requires":
+                    if not module:
+                        continue
+                    if relationship != "requires" and not (
+                        phase == "test" and relationship == "recommends"
+                    ):
                         continue
                     if phase not in self.phases:
                         continue

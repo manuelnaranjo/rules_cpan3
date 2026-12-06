@@ -423,6 +423,29 @@
       "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Build-2.88.tar.gz",
       "version": "2.88"
     },
+    "Alien-Build-Plugin-Download-GitHub": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Alien-Build",
+          "Path-Tiny",
+          "URI",
+          "YAML"
+        ],
+        "test": [
+          "Alien-Build",
+          "Capture-Tiny"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "Alien::Build::Plugin::Download::GitHub"
+      ],
+      "sha256": "60e17142cb943828f54cb6de3e3caeb551545b31a66135c987f58a9e3eb0073c",
+      "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Build-Plugin-Download-GitHub-0.10.tar.gz",
+      "version": "0.10"
+    },
     "Alien-Build-Plugin-Download-GitLab": {
       "dependencies": {
         "build": [],
@@ -441,6 +464,31 @@
       "sha256": "c1f089c8ea152a789909d48a83dbfcf2626f773daf30431c8622582b26aba902",
       "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Build-Plugin-Download-GitLab-0.01.tar.gz",
       "version": "0.01"
+    },
+    "Alien-FFI": {
+      "dependencies": {
+        "build": [
+          "Alien-Build"
+        ],
+        "configure": [
+          "Alien-Build",
+          "Alien-Build-Plugin-Download-GitHub"
+        ],
+        "runtime": [
+          "Alien-Build"
+        ],
+        "test": [
+          "Alien-Build",
+          "Capture-Tiny"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "Alien::FFI"
+      ],
+      "sha256": "29bb2083f3f982a39f4852243f4f6a11916966f20e6e77864e99269d11e8b65e",
+      "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-FFI-0.27.tar.gz",
+      "version": "0.27"
     },
     "Alien-GMP": {
       "dependencies": {
@@ -558,7 +606,8 @@
           "Alien-Build"
         ],
         "test": [
-          "Alien-Build"
+          "Alien-Build",
+          "FFI-Platypus"
         ]
       },
       "is_xs": false,
@@ -2292,9 +2341,9 @@
         "CLI::Simple::TempFile",
         "CLI::Simple::Utils"
       ],
-      "sha256": "1ac76cf90a115278497e0d03bf977ab4fb6ed89ef283bacbaa03bd9afe513e1b",
-      "url": "https://cpan.metacpan.org/authors/id/B/BI/BIGFOOT/CLI-Simple-2.7.0.tar.gz",
-      "version": "v2.7.0"
+      "sha256": "cd815a1b10fa5d5441c97dcdebeded6164f9bd510e4c04a9c1743c5f33c17b19",
+      "url": "https://cpan.metacpan.org/authors/id/B/BI/BIGFOOT/CLI-Simple-2.7.1.tar.gz",
+      "version": "v2.7.1"
     },
     "CPAN-Meta-Check": {
       "dependencies": {
@@ -3158,7 +3207,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-FailWarnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -3321,7 +3372,9 @@
           "Devel-CheckLib"
         ],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-LeakTrace"
+        ]
       },
       "is_xs": true,
       "provides": [
@@ -5106,6 +5159,7 @@
           "DBI"
         ],
         "test": [
+          "Proc-ProcessTable",
           "Test-Deep"
         ]
       },
@@ -6563,6 +6617,26 @@
       "sha256": "96292d29edf85eca10724a00e0af509c40b17b9b5638c00332d703599b6f3b74",
       "url": "https://cpan.metacpan.org/authors/id/G/GA/GARU/Data-Printer-1.002001.tar.gz",
       "version": "1.002001"
+    },
+    "Data-Record": {
+      "dependencies": {
+        "build": [
+          "Module-Build",
+          "Test-Exception"
+        ],
+        "configure": [],
+        "runtime": [
+          "Sub-Uplevel"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Data::Record"
+      ],
+      "sha256": "1d6ae66da2767520c21fbf12c538f1007ab27445d92c8eac763653f2b8849ebf",
+      "url": "https://cpan.metacpan.org/authors/id/O/OV/OVID/Data-Record-0.02.tar.gz",
+      "version": "0.02"
     },
     "Data-Report": {
       "dependencies": {
@@ -8117,7 +8191,9 @@
         "runtime": [
           "DateTime"
         ],
-        "test": []
+        "test": [
+          "Test-Pod"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -8904,7 +8980,9 @@
         "runtime": [
           "HTML-Parser"
         ],
-        "test": []
+        "test": [
+          "Test-Differences"
+        ]
       },
       "is_xs": true,
       "provides": [
@@ -10655,6 +10733,21 @@
       "url": "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Exporter-Easy-0.18.tar.gz",
       "version": "0.18"
     },
+    "Exporter-Lite": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Exporter::Lite"
+      ],
+      "sha256": "79d8b14fd5013922c63e850f15bf51059f2502404535eb6690ef23612c2a198d",
+      "url": "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Exporter-Lite-0.09.tar.gz",
+      "version": "0.09"
+    },
     "Exporter-Tidy": {
       "dependencies": {
         "build": [],
@@ -10675,7 +10768,10 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Fatal",
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -10746,7 +10842,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Number-Delta"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -10996,6 +11094,78 @@
       "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/FFI-CheckLib-0.31.tar.gz",
       "version": "0.31"
     },
+    "FFI-Platypus": {
+      "dependencies": {
+        "build": [
+          "Alien-FFI"
+        ],
+        "configure": [
+          "Capture-Tiny"
+        ],
+        "runtime": [
+          "Capture-Tiny",
+          "FFI-CheckLib"
+        ],
+        "test": [
+          "Capture-Tiny"
+        ]
+      },
+      "is_xs": true,
+      "provides": [
+        "FFI::Build",
+        "FFI::Build::File::Base",
+        "FFI::Build::File::C",
+        "FFI::Build::File::CXX",
+        "FFI::Build::File::Library",
+        "FFI::Build::File::Object",
+        "FFI::Build::MM",
+        "FFI::Build::MM::FBX",
+        "FFI::Build::Platform",
+        "FFI::Build::Plugin",
+        "FFI::Build::Plugin::Foo1",
+        "FFI::Build::Plugin::Foo2",
+        "FFI::Build::PluginData",
+        "FFI::Platypus",
+        "FFI::Platypus::API",
+        "FFI::Platypus::Buffer",
+        "FFI::Platypus::Bundle",
+        "FFI::Platypus::Closure",
+        "FFI::Platypus::ClosureData",
+        "FFI::Platypus::Constant",
+        "FFI::Platypus::DL",
+        "FFI::Platypus::Function",
+        "FFI::Platypus::Function::Function",
+        "FFI::Platypus::Function::Wrapper",
+        "FFI::Platypus::Internal",
+        "FFI::Platypus::Lang",
+        "FFI::Platypus::Lang::ASM",
+        "FFI::Platypus::Lang::C",
+        "FFI::Platypus::Lang::Win32",
+        "FFI::Platypus::Legacy",
+        "FFI::Platypus::Memory",
+        "FFI::Platypus::Record",
+        "FFI::Platypus::Record::Meta",
+        "FFI::Platypus::Record::TieArray",
+        "FFI::Platypus::ShareConfig",
+        "FFI::Platypus::Type",
+        "FFI::Platypus::Type::PointerSizeBuffer",
+        "FFI::Platypus::Type::StringArray",
+        "FFI::Platypus::Type::StringPointer",
+        "FFI::Platypus::Type::WideString",
+        "FFI::Platypus::TypeParser",
+        "FFI::Platypus::TypeParser::Version0",
+        "FFI::Platypus::TypeParser::Version1",
+        "FFI::Platypus::TypeParser::Version2",
+        "FFI::Probe",
+        "FFI::Probe::Runner",
+        "FFI::Probe::Runner::Builder",
+        "FFI::Probe::Runner::Result",
+        "FFI::Temp"
+      ],
+      "sha256": "660f009d99ebc104c0a2da1266d9787c633e8c76b55fd7a2f64dea76dcc98fe9",
+      "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/FFI-Platypus-2.12.tar.gz",
+      "version": "2.12"
+    },
     "Feature-Compat-Try": {
       "dependencies": {
         "build": [],
@@ -11033,7 +11203,10 @@
           "Guard",
           "Plack"
         ],
-        "test": []
+        "test": [
+          "IO-Socket-SSL",
+          "Net-SSLeay"
+        ]
       },
       "is_xs": true,
       "provides": [
@@ -11618,6 +11791,26 @@
       "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/File-Which-1.27.tar.gz",
       "version": "1.27"
     },
+    "File-XDG": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Path-Tiny",
+          "Ref-Util"
+        ],
+        "test": [
+          "Path-Class"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "File::XDG"
+      ],
+      "sha256": "88bd7c1458cb763beced6e7bd0c11972a156b1e39232984f8a7a8be4206bf7ce",
+      "url": "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/File-XDG-1.03.tar.gz",
+      "version": "1.03"
+    },
     "File-chdir": {
       "dependencies": {
         "build": [],
@@ -11693,7 +11886,11 @@
       "dependencies": {
         "build": [],
         "configure": [],
-        "runtime": [],
+        "runtime": [
+          "Class-Tiny",
+          "Clone",
+          "IO-String"
+        ],
         "test": []
       },
       "is_xs": false,
@@ -11703,6 +11900,9 @@
         "Font::TTF::AATutils",
         "Font::TTF::Anchor",
         "Font::TTF::Bsln",
+        "Font::TTF::CFF_",
+        "Font::TTF::CFF_::Dumper",
+        "Font::TTF::CFF_::INDEX",
         "Font::TTF::Cmap",
         "Font::TTF::Coverage",
         "Font::TTF::Cvt_",
@@ -11773,9 +11973,9 @@
         "Font::TTF::Woff::PrivateData",
         "Font::TTF::XMLparse"
       ],
-      "sha256": "4b697d444259759ea02d2c442c9bffe5ffe14c9214084a01f743693a944cc293",
-      "url": "https://cpan.metacpan.org/authors/id/B/BH/BHALLISSY/Font-TTF-1.06.tar.gz",
-      "version": "1.06"
+      "sha256": "7556b1419cd9586cedb2e415e00efa7349a2f52b50d7a5905c869b12ed3d9d30",
+      "url": "https://cpan.metacpan.org/authors/id/B/BH/BHALLISSY/Font-TTF-1.07.tar.gz",
+      "version": "1.07"
     },
     "Frontier-RPC": {
       "dependencies": {
@@ -12081,7 +12281,9 @@
           "Const-Fast",
           "GIS-Distance"
         ],
-        "test": []
+        "test": [
+          "DBD-SQLite"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -12414,6 +12616,7 @@
           "Sort-Versions"
         ],
         "test": [
+          "Path-Class",
           "Sort-Versions",
           "Test-Deep",
           "Test-Exception"
@@ -14754,7 +14957,9 @@
           "HTML-Tagset"
         ],
         "test": [
-          "Test-Fatal"
+          "Test-Fatal",
+          "Test-LeakTrace",
+          "URI"
         ]
       },
       "is_xs": false,
@@ -15043,6 +15248,7 @@
           "URI"
         ],
         "test": [
+          "IO-Compress-Brotli",
           "Test-Needs",
           "Try-Tiny",
           "URI"
@@ -15187,6 +15393,26 @@
       "sha256": "1df1a8caecbf97a2cbe002a655e0fe21d4cd5bbee9e40656a3a602423f98eaef",
       "url": "https://cpan.metacpan.org/authors/id/H/HA/HAARG/HTTP-Tiny-0.096.tar.gz",
       "version": "0.096"
+    },
+    "HTTP-Tiny-Mech": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "HTTP-Message",
+          "WWW-Mechanize"
+        ],
+        "test": [
+          "HTTP-Message"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "HTTP::Tiny::Mech"
+      ],
+      "sha256": "ed3b428307c678b9ddf27c180490c58d75da19b3d83c1269fd44a4054fed6c24",
+      "url": "https://cpan.metacpan.org/authors/id/K/KE/KENTNL/HTTP-Tiny-Mech-1.001002.tar.gz",
+      "version": "1.001002"
     },
     "HTTP-Tiny-Multipart": {
       "dependencies": {
@@ -17808,7 +18034,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-LeakTrace"
+        ]
       },
       "is_xs": true,
       "provides": [
@@ -19838,6 +20066,7 @@
         ],
         "test": [
           "List-MoreUtils",
+          "Test-LeakTrace",
           "Test-SharedFork",
           "Test-Warn"
         ]
@@ -20112,9 +20341,11 @@
           "URI"
         ],
         "test": [
+          "HTTP-Tiny-Mech",
           "LWP-Protocol-https",
           "Test-Fatal",
-          "Test-Needs"
+          "Test-Needs",
+          "WWW-Mechanize-Cached"
         ]
       },
       "is_xs": false,
@@ -21022,6 +21253,9 @@
           "strictures"
         ],
         "test": [
+          "Data-Record",
+          "JSON-MaybeXS",
+          "Regexp-Common",
           "Test-Trap"
         ]
       },
@@ -21737,6 +21971,35 @@
       "url": "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-Clone-0.06.tar.gz",
       "version": "0.06"
     },
+    "MooseX-ConfigFromFile": {
+      "dependencies": {
+        "build": [],
+        "configure": [
+          "Module-Build-Tiny"
+        ],
+        "runtime": [
+          "Moose",
+          "MooseX-Types",
+          "MooseX-Types-Path-Tiny",
+          "namespace-autoclean"
+        ],
+        "test": [
+          "Moose",
+          "MooseX-Getopt",
+          "Test-Deep",
+          "Test-Fatal",
+          "Test-Requires",
+          "Test-Without-Module"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "MooseX::ConfigFromFile"
+      ],
+      "sha256": "9ad343cd9f86d714be9b54b9c68a443d8acc6501b6ad6b15e9ca0130b2e96f08",
+      "url": "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-ConfigFromFile-0.14.tar.gz",
+      "version": "0.14"
+    },
     "MooseX-Getopt": {
       "dependencies": {
         "build": [],
@@ -21753,6 +22016,8 @@
         "test": [
           "Module-Runtime",
           "Moose",
+          "MooseX-ConfigFromFile",
+          "MooseX-SimpleConfig",
           "Path-Tiny",
           "Test-Deep",
           "Test-Fatal",
@@ -21858,8 +22123,11 @@
         "configure": [],
         "runtime": [],
         "test": [
+          "Moo",
+          "Moose",
           "Test-Fatal",
-          "Test-Requires"
+          "Test-Requires",
+          "Type-Tiny"
         ]
       },
       "is_xs": false,
@@ -21995,6 +22263,30 @@
       "url": "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/MooseX-SemiAffordanceAccessor-0.10.tar.gz",
       "version": "0.10"
     },
+    "MooseX-SimpleConfig": {
+      "dependencies": {
+        "build": [],
+        "configure": [
+          "Module-Build-Tiny"
+        ],
+        "runtime": [
+          "Config-Any",
+          "Moose",
+          "MooseX-ConfigFromFile"
+        ],
+        "test": [
+          "Moose",
+          "Test-Fatal"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "MooseX::SimpleConfig"
+      ],
+      "sha256": "42c83f4b92ef2785fa8dbcfae69d5d28d5be10141d171472ccf37288682c79ad",
+      "url": "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-SimpleConfig-0.11.tar.gz",
+      "version": "0.11"
+    },
     "MooseX-Singleton": {
       "dependencies": {
         "build": [],
@@ -22035,9 +22327,11 @@
         "test": [
           "Moose",
           "Test-Deep",
+          "Test-Deep-JSON",
           "Test-Deep-Type",
           "Test-Fatal",
-          "Test-Needs"
+          "Test-Needs",
+          "Test-Without-Module"
         ]
       },
       "is_xs": false,
@@ -22247,6 +22541,33 @@
       "url": "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-Types-Path-Class-0.09.tar.gz",
       "version": "0.09"
     },
+    "MooseX-Types-Path-Tiny": {
+      "dependencies": {
+        "build": [],
+        "configure": [
+          "Module-Build-Tiny"
+        ],
+        "runtime": [
+          "Moose",
+          "MooseX-Getopt",
+          "MooseX-Types",
+          "MooseX-Types-Stringlike",
+          "Path-Tiny",
+          "namespace-autoclean"
+        ],
+        "test": [
+          "File-pushd",
+          "Test-Fatal"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "MooseX::Types::Path::Tiny"
+      ],
+      "sha256": "19eede02dd654e70f73e34cd7af0063765173bcaefeeff1bdbe21318ecfd9158",
+      "url": "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-Types-Path-Tiny-0.012.tar.gz",
+      "version": "0.012"
+    },
     "MooseX-Types-Signal": {
       "dependencies": {
         "build": [],
@@ -22266,6 +22587,25 @@
       "sha256": "ab0e3714a8876b56429108f761833b3a5da1c73c045d598b34eeb5fd8cf4c3ec",
       "url": "https://cpan.metacpan.org/authors/id/J/JR/JROCKWAY/MooseX-Types-Signal-1.101932.tar.gz",
       "version": "1.101932"
+    },
+    "MooseX-Types-Stringlike": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "MooseX-Types"
+        ],
+        "test": [
+          "Moose"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "MooseX::Types::Stringlike"
+      ],
+      "sha256": "2ee349ec5c529a6f347f42ff640e47b245564b93cca305df63c7821f5b55cf19",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/MooseX-Types-Stringlike-0.003.tar.gz",
+      "version": "0.003"
     },
     "MooseX-Types-Structured": {
       "dependencies": {
@@ -23071,6 +23411,7 @@
           "libwww-perl"
         ],
         "test": [
+          "HTML-Parser",
           "HTTP-Message",
           "Net-Hadoop-WebHDFS",
           "Ref-Util",
@@ -23135,6 +23476,7 @@
         ],
         "runtime": [],
         "test": [
+          "Test-LeakTrace",
           "Test-NoWarnings"
         ]
       },
@@ -25463,7 +25805,10 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-FailWarnings",
+          "Test-MockRandom"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -57063,7 +57408,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-Regexp"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -57295,7 +57642,10 @@
           "libwww-perl"
         ],
         "test": [
+          "IO-Stringy",
+          "Test-MockObject",
           "Test-Warn",
+          "Test-XML",
           "XML-Parser-Lite"
         ]
       },
@@ -57996,8 +58346,11 @@
           "namespace-clean"
         ],
         "test": [
+          "Cpanel-JSON-XS",
           "IO-Socket-SSL",
+          "JSON-XS",
           "Log-Any-Adapter-Callback",
+          "Mojolicious",
           "Test-Deep",
           "Test-Exception",
           "Test-Pod",
@@ -58313,6 +58666,7 @@
           "Test-Deep",
           "Test-Differences",
           "Test-LongString",
+          "Test-MemoryGrowth",
           "Test-Warn"
         ]
       },
@@ -59820,7 +60174,10 @@
         "runtime": [
           "IPC-Run"
         ],
-        "test": []
+        "test": [
+          "Test-Command",
+          "Test-Output"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -60345,7 +60702,11 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "Test-CPAN-Meta-JSON",
+          "Test-Pod",
+          "Test-Pod-Coverage"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -60355,6 +60716,28 @@
       "sha256": "f55b4f9cf6bc396d0fe8027267685cb2ac4affce897d0967a317fac6db5a8db5",
       "url": "https://cpan.metacpan.org/authors/id/B/BA/BARBIE/Test-CPAN-Meta-0.25.tar.gz",
       "version": "0.25"
+    },
+    "Test-CPAN-Meta-JSON": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "JSON"
+        ],
+        "test": [
+          "Test-CPAN-Meta",
+          "Test-Pod",
+          "Test-Pod-Coverage"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::CPAN::Meta::JSON",
+        "Test::CPAN::Meta::JSON::Version"
+      ],
+      "sha256": "67ac509adffb1d2b256a8f8c0523e00761d960166192c6070298f7088a9ae9c9",
+      "url": "https://cpan.metacpan.org/authors/id/B/BA/BARBIE/Test-CPAN-Meta-JSON-0.16.tar.gz",
+      "version": "0.16"
     },
     "Test-Class": {
       "dependencies": {
@@ -60399,6 +60782,7 @@
           "namespace-autoclean"
         ],
         "test": [
+          "Test-Output",
           "Test-Requires",
           "Test-Warnings"
         ]
@@ -60452,6 +60836,23 @@
       "sha256": "634cded86bba5dde07ced72ffb8a46705ff93aa844b98e96bde05540234c7dff",
       "url": "https://cpan.metacpan.org/authors/id/O/OV/OVID/Test-Class-Most-0.08.tar.gz",
       "version": "0.08"
+    },
+    "Test-Command": {
+      "dependencies": {
+        "build": [
+          "Module-Build"
+        ],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::Command"
+      ],
+      "sha256": "28a3fc6fea73a19f563f11bd0f28186756d4c74207be6deacaad26d2081b9533",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DANBOO/Test-Command-0.11.tar.gz",
+      "version": "0.11"
     },
     "Test-Compile": {
       "dependencies": {
@@ -60611,6 +61012,27 @@
       "sha256": "e117c0a528e4cb91f92680b596a4dc023b934bebd49ca9fc32dc300b7bf461b8",
       "url": "https://cpan.metacpan.org/authors/id/M/MI/MIHYAERU/Test-Deep-ArrayEachNotEmpty-0.01.tar.gz",
       "version": "0.01"
+    },
+    "Test-Deep-JSON": {
+      "dependencies": {
+        "build": [],
+        "configure": [
+          "Module-Build-Tiny"
+        ],
+        "runtime": [
+          "Exporter-Lite",
+          "JSON-MaybeXS",
+          "Test-Deep"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::Deep::JSON"
+      ],
+      "sha256": "aec8571b9e31b7301e26132c132c6800952dc089c645d76954a3ad1a6b350858",
+      "url": "https://cpan.metacpan.org/authors/id/M/MO/MOTEMEN/Test-Deep-JSON-0.05.tar.gz",
+      "version": "0.05"
     },
     "Test-Deep-Type": {
       "dependencies": {
@@ -61223,6 +61645,23 @@
       "url": "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Test-Memory-Cycle-1.06.tar.gz",
       "version": "1.06"
     },
+    "Test-MemoryGrowth": {
+      "dependencies": {
+        "build": [],
+        "configure": [
+          "Module-Build"
+        ],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::MemoryGrowth"
+      ],
+      "sha256": "66ec08871b0288949cb2d0244a2bbdfe24d8f66d5839605fee74e54511e19d37",
+      "url": "https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Test-MemoryGrowth-0.05.tar.gz",
+      "version": "0.05"
+    },
     "Test-MinimumVersion": {
       "dependencies": {
         "build": [],
@@ -61377,6 +61816,21 @@
       "sha256": "2b7f80da87f5a6fe0360d9ee521051053017442c3a26e85db68dfac9f8307623",
       "url": "https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/Test-MockObject-1.20200122.tar.gz",
       "version": "1.20200122"
+    },
+    "Test-MockRandom": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::MockRandom"
+      ],
+      "sha256": "2614930d84fc5deac39afbc1ee86ccd39b221507f27d4ee493ca26e5c921cce0",
+      "url": "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-MockRandom-1.01.tar.gz",
+      "version": "1.01"
     },
     "Test-MockTime": {
       "dependencies": {
@@ -61644,6 +62098,22 @@
       "sha256": "be1a80dc5825d7521c85c6bf3a5dce60705882040c4036726b66af9239026de9",
       "url": "https://cpan.metacpan.org/authors/id/S/SA/SALVA/Test-PureASCII-0.02.tar.gz",
       "version": "0.02"
+    },
+    "Test-Regexp": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Test::Regexp",
+        "Test::Regexp::Object"
+      ],
+      "sha256": "35cb41df5c5017835b89b853d5a44e25e6da973b450e1edca51bba70e7041e54",
+      "url": "https://cpan.metacpan.org/authors/id/A/AB/ABIGAIL/Test-Regexp-2017040101.tar.gz",
+      "version": "2017040101"
     },
     "Test-Requires": {
       "dependencies": {
@@ -63736,7 +64206,10 @@
         "runtime": [
           "Exporter-Tiny"
         ],
-        "test": []
+        "test": [
+          "Test-Deep",
+          "Test-Warnings"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -64533,6 +65006,42 @@
       "url": "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/WWW-Mechanize-2.22.tar.gz",
       "version": "2.22"
     },
+    "WWW-Mechanize-Cached": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "Cache-Cache",
+          "Data-Dump",
+          "File-XDG",
+          "Module-Runtime",
+          "Moo",
+          "MooX-Types-MooseLike",
+          "Path-Tiny",
+          "WWW-Mechanize",
+          "libwww-perl",
+          "namespace-clean"
+        ],
+        "test": [
+          "CHI",
+          "Cache-Cache",
+          "HTTP-Message",
+          "Path-Tiny",
+          "Test-Fatal",
+          "Test-Needs",
+          "Test-RequiresInternet",
+          "Test-Warnings",
+          "URI"
+        ]
+      },
+      "is_xs": false,
+      "provides": [
+        "WWW::Mechanize::Cached"
+      ],
+      "sha256": "c1a6b0f260f608e5b3535d54e6bd9673a53a4bcc970a7474b7fd459c973c720c",
+      "url": "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/WWW-Mechanize-Cached-2.00.tar.gz",
+      "version": "2.00"
+    },
     "WWW-RobotRules": {
       "dependencies": {
         "build": [],
@@ -64777,6 +65286,57 @@
       "url": "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/XML-Compile-WSDL11-3.08.tar.gz",
       "version": "3.08"
     },
+    "XML-DOM": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [
+          "XML-Parser",
+          "XML-RegExp",
+          "libwww-perl",
+          "libxml-perl"
+        ],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "CheckAncestors",
+        "CmpDOM",
+        "XML::DOM",
+        "XML::DOM::AttDef",
+        "XML::DOM::AttlistDecl",
+        "XML::DOM::Attr",
+        "XML::DOM::CDATASection",
+        "XML::DOM::CharacterData",
+        "XML::DOM::Comment",
+        "XML::DOM::DOMException",
+        "XML::DOM::DOMImplementation",
+        "XML::DOM::Document",
+        "XML::DOM::DocumentFragment",
+        "XML::DOM::DocumentType",
+        "XML::DOM::Element",
+        "XML::DOM::ElementDecl",
+        "XML::DOM::Entity",
+        "XML::DOM::EntityReference",
+        "XML::DOM::NamedNodeMap",
+        "XML::DOM::Node",
+        "XML::DOM::NodeList",
+        "XML::DOM::Notation",
+        "XML::DOM::Parser",
+        "XML::DOM::PerlSAX",
+        "XML::DOM::PrintToFileHandle",
+        "XML::DOM::PrintToString",
+        "XML::DOM::ProcessingInstruction",
+        "XML::DOM::Text",
+        "XML::DOM::XMLDecl",
+        "XML::Handler::BuildDOM",
+        "XML::Parser::Dom",
+        "XML::XQL::Node"
+      ],
+      "sha256": "8ba24b0b459b01d6c5e5b0408829c7d5dfe47ff79b3548c813759048099b175e",
+      "url": "https://cpan.metacpan.org/authors/id/T/TJ/TJMATHER/XML-DOM-1.46.tar.gz",
+      "version": "1.46"
+    },
     "XML-Enc": {
       "dependencies": {
         "build": [],
@@ -64828,7 +65388,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "XML-DOM"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -64992,6 +65554,21 @@
       "sha256": "6f90a027e1531a0e5406cf1de13c709b5216966df8f73d0bab9ab919209763ee",
       "url": "https://cpan.metacpan.org/authors/id/P/PH/PHRED/XML-Parser-Lite-0.722.tar.gz",
       "version": "0.722"
+    },
+    "XML-RegExp": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "XML::RegExp"
+      ],
+      "sha256": "df1990096036085c8e2d45904fe180f82bfed40f1a7e05243f334ea10090fc54",
+      "url": "https://cpan.metacpan.org/authors/id/T/TJ/TJMATHER/XML-RegExp-0.04.tar.gz",
+      "version": "0.04"
     },
     "XML-SAX": {
       "dependencies": {
@@ -65393,6 +65970,7 @@
         "configure": [],
         "runtime": [],
         "test": [
+          "Test-Deep",
           "Test-Warnings"
         ]
       },
@@ -65481,7 +66059,9 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "JSON-MaybeXS"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -65571,7 +66151,10 @@
         "build": [],
         "configure": [],
         "runtime": [],
-        "test": []
+        "test": [
+          "BSD-Resource",
+          "Import-Into"
+        ]
       },
       "is_xs": false,
       "provides": [
@@ -65939,6 +66522,7 @@
           "HTTP-CookieJar",
           "HTTP-Daemon",
           "Test-Fatal",
+          "Test-LeakTrace",
           "Test-Needs",
           "Test-RequiresInternet"
         ]
@@ -65972,6 +66556,38 @@
       "sha256": "e75f0fa9d3c6f0daf5a5a72fa9f8b1c9c0d23e3a84a8522ccb4f835232b95505",
       "url": "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/libwww-perl-6.83.tar.gz",
       "version": "6.83"
+    },
+    "libxml-perl": {
+      "dependencies": {
+        "build": [],
+        "configure": [],
+        "runtime": [],
+        "test": []
+      },
+      "is_xs": false,
+      "provides": [
+        "Data::Grove",
+        "Data::Grove::Characters",
+        "Data::Grove::Parent",
+        "Data::Grove::ParentList",
+        "Data::Grove::Visitor",
+        "XML::ESISParser",
+        "XML::Handler::CanonXMLWriter",
+        "XML::Handler::Sample",
+        "XML::Handler::Subs",
+        "XML::Handler::XMLWriter",
+        "XML::Parser::PerlSAX",
+        "XML::PatAct::ACTION",
+        "XML::PatAct::Amsterdam",
+        "XML::PatAct::MatchName",
+        "XML::PatAct::PATTERN",
+        "XML::PatAct::ToObjects",
+        "XML::Perl2SAX",
+        "XML::SAX2Perl"
+      ],
+      "sha256": "4571059b7b5d48b7ce52b01389e95d798bf5cf2020523c153ff27b498153c9cb",
+      "url": "https://cpan.metacpan.org/authors/id/K/KM/KMACLEOD/libxml-perl-0.08.tar.gz",
+      "version": "0.08"
     },
     "match-simple": {
       "dependencies": {

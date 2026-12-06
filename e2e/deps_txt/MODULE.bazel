@@ -29,6 +29,7 @@ bazel_dep(name = "snappy", version = "1.2.2.bcr.3")
 bazel_dep(name = "ncurses", version = "6.4.20221231.bcr.15")
 bazel_dep(name = "linux-pam", version = "1.7.3")
 bazel_dep(name = "libsodium", version = "1.0.19")
+bazel_dep(name = "libffi", version = "3.8.0")
 bazel_dep(name = "gmp", version = "6.3.0.bcr.5")
 bazel_dep(name = "cmark", version = "0.31.1.cpan-external.1")
 bazel_dep(name = "libsass", version = "3.6.6.cpan-external.1")
@@ -2065,5 +2066,73 @@ cpan.override(
     manual_tests = [
         "t/070-constructor.t",
     ],
+)
+cpan.override(
+    distribution = "Test-Command",
+    manual_tests = [
+        "t/03-stdout.t",
+        "t/04-stderr.t",
+        "t/05-object.t",
+    ],
+)
+cpan.override(
+    distribution = "libxml-perl",
+    test_deps = [
+        "XML-Parser",
+    ],
+)
+cpan.override(
+    cc_deps = ["@libffi"],
+    configure_deps = ["PkgConfig"],
+    distribution = "Alien-FFI",
+    manual_tests = [
+        "t/xs.t",
+    ],
+)
+cpan.override(
+    cc_deps = ["@libffi"],
+    distribution = "FFI-Platypus",
+    manual_tests = [
+        "t/ffi_platypus.t",
+        "t/ffi_platypus_closure.t",
+        "t/ffi_platypus_dl.t",
+        "t/ffi_platypus_function_wrapper.t",
+        "t/ffi_platypus_lang.t",
+        "t/ffi_platypus_lang_win32.t",
+        "t/ffi_platypus_memory.t",
+        "t/ffi_platypus_record.t",
+        "t/ffi_platypus_record_meta.t",
+        "t/ffi_platypus_record_tiearray.t",
+        "t/ffi_platypus_type.t",
+        "t/ffi_platypus_type_pointersizebuffer.t",
+        "t/ffi_platypus_type_stringarray.t",
+        "t/ffi_platypus_type_stringpointer.t",
+        "t/ffi_platypus_type_widestring.t",
+        "t/ffi_platypus_typeparser_version0.t",
+        "t/ffi_platypus_typeparser_version1.t",
+        "t/ffi_platypus_typeparser_version2.t",
+        "t/ffi_probe.t",
+        "t/gh117.t",
+        "t/gh129.t",
+        "t/gh260.t",
+        "t/gh323.t",
+        "t/threads.t",
+        "t/type_custom.t",
+        "t/type_double.t",
+        "t/type_float.t",
+        "t/type_opaque.t",
+        "t/type_record.t",
+        "t/type_record_value.t",
+        "t/type_sint16.t",
+        "t/type_sint32.t",
+        "t/type_sint64.t",
+        "t/type_sint8.t",
+        "t/type_string.t",
+        "t/type_uint16.t",
+        "t/type_uint32.t",
+        "t/type_uint64.t",
+        "t/type_uint8.t",
+    ],
+    patches = ["//patches:FFI-Platypus-skip-verify.patch"],
 )
 use_repo(cpan, "cpan")
