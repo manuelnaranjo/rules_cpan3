@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -n "${CPAN_SHIM_TOOL_LOG:-}" ]]; then
+  printf '{"tool":"pkg-config","args":%s}\n' "$(printf '%s\n' "$@" | python3 -c 'import json,sys; print(json.dumps([l.rstrip("\n") for l in sys.stdin]))' 2>/dev/null || echo '[]')" >> "${CPAN_SHIM_TOOL_LOG}"
+fi
+
+for arg in "$@"; do
+  case "$arg" in
+    --modversion)
+      echo "1.0.0"
+      exit 0
+      ;;
+    --cflags|--cflags-only-I|--cflags-only-other)
+      echo "-I/shim/include"
+      exit 0
+      ;;
+    --libs|--libs-only-l|--libs-only-L|--libs-only-other)
+      echo "-L/shim/lib"
+      exit 0
+      ;;
+    --exists|--atleast-version=*|--exact-version=*|--max-version=*)
+      exit 0
+      ;;
+  esac
+done
+
+exit 0

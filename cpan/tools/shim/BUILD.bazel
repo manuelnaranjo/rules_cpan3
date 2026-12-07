@@ -1,0 +1,17 @@
+load("@aspect_rules_py//py:defs.bzl", "py_test")
+
+filegroup(
+    name = "shim_files",
+    srcs = glob([
+        "lib/**",
+        "bin/**",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+py_test(
+    name = "shim_test",
+    srcs = ["shim_test.py"],
+    data = [":shim_files"],
+    main = "shim_test.py",
+)
