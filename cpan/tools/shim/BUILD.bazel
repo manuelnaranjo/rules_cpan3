@@ -1,4 +1,4 @@
-load("@aspect_rules_py//py:defs.bzl", "py_library", "py_test")
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library", "py_test")
 
 filegroup(
     name = "shim_files",
@@ -29,6 +29,27 @@ py_test(
         ":config_snapshots_lib",
         ":select_emitter_lib",
     ],
+)
+
+py_library(
+    name = "generate_build_lib",
+    srcs = ["generate_build.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_binary(
+    name = "generate_build",
+    srcs = ["generate_build.py"],
+    main = "generate_build.py",
+    visibility = ["//visibility:public"],
+    deps = [":generate_build_lib"],
+)
+
+py_test(
+    name = "generate_build_test",
+    srcs = ["generate_build_test.py"],
+    main = "generate_build_test.py",
+    deps = [":generate_build_lib"],
 )
 
 py_test(
