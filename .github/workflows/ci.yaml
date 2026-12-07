@@ -65,13 +65,6 @@ jobs:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}
           repository-cache: true
-      - name: Resolve e2e/deps-with-index/deps.txt
-        run: |
-          INVOCATION_ID=$(uuidgen)
-          echo "Invocation ID: ${INVOCATION_ID}"
-          bazel run --invocation_id="${INVOCATION_ID}" //cpan/tools/resolver:resolver -- \
-            --input e2e/deps-with-index/deps.txt \
-            --output e2e/deps-with-index/cpan.lock.json
       - name: Seed e2e/deps-with-index/cpan-index
         run: |
           INVOCATION_ID=$(uuidgen)
@@ -85,7 +78,11 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          bazel run --invocation_id="${INVOCATION_ID}" --override_module=rules_cpan=../.. //:update_all
+          bazel run --invocation_id="${INVOCATION_ID}" \
+            --registry="file://${{ github.workspace }}/registry" \
+            --registry="https://bcr.bazel.build" \
+            --override_module=rules_cpan=../../.. \
+            //:update_all
           common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
           common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
           common:rbe --build_metadata=ROLE=CI
