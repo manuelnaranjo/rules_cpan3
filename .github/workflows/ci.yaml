@@ -58,6 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       USE_BAZEL_VERSION: "9.x"
+      BB_ENDPOINT: ${{ vars.BB_ENDPOINT || secrets.BB_ENDPOINT }}
+      BB_TOKEN: ${{ secrets.BB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: bazel-contrib/setup-bazel@0.19.2
@@ -65,6 +67,22 @@ jobs:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}
           repository-cache: true
+      - name: Configure BuildBuddy RBE credentials
+        if: ${{ env.BB_TOKEN != '' }}
+        run: |
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          HOST="${ENDPOINT#*://}"
+          RESULTS_URL="https://${HOST}/invocation/"
+          cat >> ~/.bazelrc <<EOF
+          common:rbe --remote_executor=${ENDPOINT}
+          common:rbe --remote_cache=${ENDPOINT}
+          common:rbe --bes_backend=${ENDPOINT}
+          common:rbe --bes_results_url=${RESULTS_URL}
+          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
+          EOF
       - name: Seed e2e/deps-with-index/cpan-index
         run: |
           INVOCATION_ID=$(uuidgen)
