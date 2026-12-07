@@ -22,7 +22,6 @@ jobs:
           - e2e/smoke
           - e2e/pakket
           - e2e/deps_txt
-          - e2e/deps-with-index
     defaults:
       run:
         working-directory: ${{ matrix.folder }}
@@ -53,6 +52,40 @@ jobs:
           common:rbe --remote_cache=${ENDPOINT}
           common:rbe --bes_backend=${ENDPOINT}
           common:rbe --bes_results_url=${RESULTS_URL}
+          EOF
+
+  bootstrap-cpan-index:
+    runs-on: ubuntu-latest
+    env:
+      USE_BAZEL_VERSION: "9.x"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
+      - name: Resolve e2e/deps-with-index/deps.txt
+        run: |
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          bazel run --invocation_id="${INVOCATION_ID}" //cpan/tools/resolver:resolver -- \
+            --input e2e/deps-with-index/deps.txt \
+            --output e2e/deps-with-index/cpan.lock.json
+      - name: Seed e2e/deps-with-index/cpan-index
+        run: |
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
+            --lockfile e2e/deps-with-index/cpan.lock.json \
+            --deps e2e/deps-with-index/deps.txt \
+            --output-dir e2e/deps-with-index/cpan-index
+      - name: Bootstrap cpan-index Stage 2 (update_all)
+        working-directory: e2e/deps-with-index/cpan-index
+        run: |
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          bazel run --invocation_id="${INVOCATION_ID}" --override_module=rules_cpan=../.. //:update_all
           common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
           common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
           common:rbe --build_metadata=ROLE=CI
