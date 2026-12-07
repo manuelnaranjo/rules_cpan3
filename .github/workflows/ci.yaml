@@ -101,23 +101,6 @@ jobs:
             --registry="https://bcr.bazel.build" \
             --override_module=rules_cpan=../../.. \
             //:update_all
-          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --build_metadata=ROLE=CI
-          EOF
-          cat >> .bazelrc.user <<EOF
-          common:rbe --remote_executor=${ENDPOINT}
-          common:rbe --remote_cache=${ENDPOINT}
-          common:rbe --bes_backend=${ENDPOINT}
-          common:rbe --bes_results_url=${RESULTS_URL}
-          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --build_metadata=ROLE=CI
-          EOF
-      - name: Run Bazel tests
-        run: |
-          CONFIG_FLAGS=""
-          RESULTS_BASE=""
           if [ -n "${BB_TOKEN}" ]; then
             CONFIG_FLAGS="--config=rbe"
             ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
