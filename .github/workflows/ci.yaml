@@ -85,6 +85,10 @@ jobs:
           EOF
       - name: Seed e2e/deps-with-index/cpan-index
         run: |
+          cat >> ~/.bazelrc <<EOF
+          common --registry=file://${{ github.workspace }}/registry
+          common --registry=https://bcr.bazel.build
+          EOF
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
           bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
