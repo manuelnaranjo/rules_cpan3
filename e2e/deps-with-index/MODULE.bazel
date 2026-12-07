@@ -1,0 +1,12 @@
+"""E2E workspace exercising the fat cpan-index Bzlmod module."""
+
+module(
+    name = "e2e_deps_with_index",
+    version = "0.0.0",
+)
+
+bazel_dep(name = "rules_cpan", version = "0.0.0")
+local_path_override(
+    module_name = "rules_cpan",
+    path = "../..",
+)
