@@ -22,6 +22,7 @@ jobs:
           - e2e/smoke
           - e2e/pakket
           - e2e/deps_txt
+          - e2e/deps-with-index
     defaults:
       run:
         working-directory: ${{ matrix.folder }}
