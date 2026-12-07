@@ -52,23 +52,60 @@ jobs:
           common:rbe --remote_cache=${ENDPOINT}
           common:rbe --bes_backend=${ENDPOINT}
           common:rbe --bes_results_url=${RESULTS_URL}
-          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --build_metadata=ROLE=CI
           EOF
-          cat >> .bazelrc.user <<EOF
+
+  bootstrap-cpan-index:
+    runs-on: ubuntu-latest
+    env:
+      USE_BAZEL_VERSION: "9.x"
+      BB_ENDPOINT: ${{ vars.BB_ENDPOINT || secrets.BB_ENDPOINT }}
+      BB_TOKEN: ${{ secrets.BB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
+      - name: Configure BuildBuddy RBE credentials
+        if: ${{ env.BB_TOKEN != '' }}
+        run: |
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          HOST="${ENDPOINT#*://}"
+          RESULTS_URL="https://${HOST}/invocation/"
+          cat >> ~/.bazelrc <<EOF
           common:rbe --remote_executor=${ENDPOINT}
           common:rbe --remote_cache=${ENDPOINT}
           common:rbe --bes_backend=${ENDPOINT}
           common:rbe --bes_results_url=${RESULTS_URL}
           common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
-          common:rbe --build_metadata=ROLE=CI
           EOF
-      - name: Run Bazel tests
+      - name: Seed e2e/deps-with-index/cpan-index
         run: |
-          CONFIG_FLAGS=""
-          RESULTS_BASE=""
+          cat >> ~/.bazelrc <<EOF
+          common --registry=file://${{ github.workspace }}/registry
+          common --registry=https://bcr.bazel.build
+          EOF
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
+            --lockfile e2e/deps-with-index/cpan.lock.json \
+            --deps e2e/deps-with-index/deps.txt \
+            --rules-cpan-path=../../.. \
+            --output-dir e2e/deps-with-index/cpan-index
+      - name: Bootstrap cpan-index Stage 2 (update_all)
+        working-directory: e2e/deps-with-index/cpan-index
+        run: |
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          bazel run --invocation_id="${INVOCATION_ID}" \
+            --registry="file://${{ github.workspace }}/registry" \
+            --registry="https://bcr.bazel.build" \
+            --override_module=rules_cpan=../../.. \
+            //:update_all
           if [ -n "${BB_TOKEN}" ]; then
             CONFIG_FLAGS="--config=rbe"
             ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"

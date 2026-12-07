@@ -1,4 +1,5 @@
 load("@aspect_gazelle_prebuilt//:def.bzl", "aspect_gazelle")
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library", "py_test")
 load("@bazelrc-preset.bzl", "bazelrc_preset")
 
 bazelrc_preset(
@@ -31,6 +32,27 @@ alias(
     name = "cpan_resolver",
     actual = "//cpan/tools/resolver:resolver",
     visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "seed_index_lib",
+    srcs = ["seed_index.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_binary(
+    name = "seed_index",
+    srcs = ["seed_index.py"],
+    main = "seed_index.py",
+    visibility = ["//visibility:public"],
+    deps = [":seed_index_lib"],
+)
+
+py_test(
+    name = "seed_index_test",
+    srcs = ["seed_index_test.py"],
+    main = "seed_index_test.py",
+    deps = [":seed_index_lib"],
 )
 
 exports_files(["setup_rbe.sh"])

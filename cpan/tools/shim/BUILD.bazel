@@ -1,0 +1,60 @@
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library", "py_test")
+
+filegroup(
+    name = "shim_files",
+    srcs = glob([
+        "lib/**",
+        "bin/**",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "config_snapshots_lib",
+    srcs = ["config_snapshots.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "select_emitter_lib",
+    srcs = ["select_emitter.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_test(
+    name = "select_emitter_test",
+    srcs = ["select_emitter_test.py"],
+    main = "select_emitter_test.py",
+    deps = [
+        ":config_snapshots_lib",
+        ":select_emitter_lib",
+    ],
+)
+
+py_library(
+    name = "generate_build_lib",
+    srcs = ["generate_build.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_binary(
+    name = "generate_build",
+    srcs = ["generate_build.py"],
+    main = "generate_build.py",
+    visibility = ["//visibility:public"],
+    deps = [":generate_build_lib"],
+)
+
+py_test(
+    name = "generate_build_test",
+    srcs = ["generate_build_test.py"],
+    main = "generate_build_test.py",
+    deps = [":generate_build_lib"],
+)
+
+py_test(
+    name = "shim_test",
+    srcs = ["shim_test.py"],
+    data = [":shim_files"],
+    main = "shim_test.py",
+)
