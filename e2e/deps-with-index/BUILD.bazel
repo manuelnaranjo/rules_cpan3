@@ -1,3 +1,14 @@
 """E2E targets for e2e/deps-with-index."""
 
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
 exports_files(["deps.txt"])
+
+sh_test(
+    name = "e2e_seeder_shim_test",
+    srcs = ["e2e_seeder_shim_test.sh"],
+    data = [
+        "@rules_cpan//cpan/tools/shim:generate_build",
+        "@rules_cpan//cpan/tools/shim:shim_files",
+    ],
+)
