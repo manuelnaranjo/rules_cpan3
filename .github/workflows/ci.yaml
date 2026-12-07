@@ -90,6 +90,7 @@ jobs:
           bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
             --lockfile e2e/deps-with-index/cpan.lock.json \
             --deps e2e/deps-with-index/deps.txt \
+            --rules-cpan-path=../../.. \
             --output-dir e2e/deps-with-index/cpan-index
       - name: Bootstrap cpan-index Stage 2 (update_all)
         working-directory: e2e/deps-with-index/cpan-index

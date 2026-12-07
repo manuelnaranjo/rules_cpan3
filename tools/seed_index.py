@@ -71,6 +71,7 @@ def render_module_bazel(
     module_name: str,
     distributions: dict[str, dict[str, Any]],
     overrides: dict[str, dict[str, Any]],
+    rules_cpan_path: str | None = None,
 ) -> str:
     """Render the MODULE.bazel file for the fat cpan-index module."""
     lines = [
@@ -88,9 +89,19 @@ def render_module_bazel(
         'bazel_dep(name = "rules_multirun", version = "0.13.0")',
         'bazel_dep(name = "rules_perl", version = "2.1.0")',
         "",
+    ]
+    if rules_cpan_path:
+        lines.extend([
+            "local_path_override(",
+            '    module_name = "rules_cpan",',
+            f'    path = "{rules_cpan_path}",',
+            ")",
+            "",
+        ])
+    lines.extend([
         'http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")',
         "",
-    ]
+    ])
 
     for dist_name in sorted(distributions):
         meta = distributions[dist_name]
@@ -194,6 +205,7 @@ def seed_index(
     overrides_path: Path | None,
     output_dir: Path,
     module_name: str = "cpan-index",
+    rules_cpan_path: str | None = None,
 ) -> None:
     """Generate MODULE.bazel, BUILD.bazel, and dists/<Dist>/BUILD.bazel stubs."""
     distributions, root_deps = load_lockfiles(lockfile_paths)
@@ -208,7 +220,7 @@ def seed_index(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "MODULE.bazel").write_text(
-        render_module_bazel(module_name, distributions, overrides),
+        render_module_bazel(module_name, distributions, overrides, rules_cpan_path),
         encoding="utf-8",
     )
     (output_dir / "BUILD.bazel").write_text(
@@ -261,6 +273,11 @@ def main() -> None:
         default="cpan-index",
         help="Bzlmod module name (default: cpan-index).",
     )
+    parser.add_argument(
+        "--rules-cpan-path",
+        default=None,
+        help="Optional local_path_override path for rules_cpan in MODULE.bazel.",
+    )
     args = parser.parse_args()
 
     ws = os.environ.get("BUILD_WORKSPACE_DIRECTORY")
@@ -275,6 +292,7 @@ def main() -> None:
         overrides_path=overrides,
         output_dir=output_dir,
         module_name=args.module_name,
+        rules_cpan_path=args.rules_cpan_path,
     )
 
 
