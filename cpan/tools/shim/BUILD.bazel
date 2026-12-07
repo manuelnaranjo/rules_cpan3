@@ -1,4 +1,4 @@
-load("@aspect_rules_py//py:defs.bzl", "py_test")
+load("@aspect_rules_py//py:defs.bzl", "py_library", "py_test")
 
 filegroup(
     name = "shim_files",
@@ -7,6 +7,28 @@ filegroup(
         "bin/**",
     ]),
     visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "config_snapshots_lib",
+    srcs = ["config_snapshots.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "select_emitter_lib",
+    srcs = ["select_emitter.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_test(
+    name = "select_emitter_test",
+    srcs = ["select_emitter_test.py"],
+    main = "select_emitter_test.py",
+    deps = [
+        ":config_snapshots_lib",
+        ":select_emitter_lib",
+    ],
 )
 
 py_test(
