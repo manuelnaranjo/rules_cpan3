@@ -84,7 +84,7 @@ class SeedIndexTest(unittest.TestCase):
             self.assertIn('name = "cpan-index"', module_bazel)
             self.assertIn('name = "Algorithm-Diff"', module_bazel)
             self.assertIn('patches = [\n        "//patches:alg-diff.patch",\n    ]', module_bazel)
-            self.assertIn('strip_prefix = "ExtUtils-MakeMaker-7.70"', module_bazel)
+            self.assertIn('name = "ExtUtils-MakeMaker"', module_bazel)
 
             top_build = (out_dir / "BUILD.bazel").read_text(encoding="utf-8")
             self.assertIn('"//dists/Algorithm-Diff:update"', top_build)

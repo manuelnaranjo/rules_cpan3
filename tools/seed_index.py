@@ -109,7 +109,8 @@ def render_module_bazel(
                 lines.append(f'        "{patch}",')
             lines.append("    ],")
         lines.append(f'    sha256 = "{meta["sha256"]}",')
-        lines.append(f'    strip_prefix = "{strip_prefix}",')
+        if dist_override.get("strip_prefix"):
+            lines.append(f'    strip_prefix = "{dist_override["strip_prefix"]}",')
         lines.append(f'    urls = ["{meta["url"]}"],')
         lines.append(")")
         lines.append("")
