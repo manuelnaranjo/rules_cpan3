@@ -141,7 +141,7 @@ jobs:
           EOF
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
           bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} //tools:seed_index -- \
             --lockfile e2e/deps-with-index/cpan.lock.json \
             --deps e2e/deps-with-index/deps.txt \
@@ -152,7 +152,7 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
           bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
             --registry="file://${{ github.workspace }}/registry" \
             --registry="https://bcr.bazel.build" \
@@ -163,7 +163,7 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
           bazel build --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
             --registry="file://${{ github.workspace }}/registry" \
             --registry="https://bcr.bazel.build" \
@@ -174,7 +174,7 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
           bazel test --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
             --registry="file://${{ github.workspace }}/registry" \
             --registry="https://bcr.bazel.build" \
