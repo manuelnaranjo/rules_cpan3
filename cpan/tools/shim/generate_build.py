@@ -26,21 +26,49 @@ def compute_shard_count(
     return min(math.ceil(num_tests / per_shard), max_shards)
 
 
-def discover_test_files(src_dir: Path | None) -> list[str]:
-    """Return sorted relative POSIX paths for *.t files under src_dir/t (or **/t)."""
+def find_repo_src_dir(repo_name: str, explicit_src_dir: str | None = None) -> Path | None:
+    """Locate the unpacked external repo directory in the Bazel execroot."""
+    if explicit_src_dir:
+        p = Path(explicit_src_dir)
+        return p if p.exists() else None
+    external = Path("external")
+    if not external.is_dir():
+        return None
+    for candidate in (external / f"+http_archive+{repo_name}", external / repo_name):
+        if candidate.is_dir():
+            return candidate
+    for entry in sorted(external.iterdir()):
+        if entry.is_dir() and entry.name.endswith(f"+{repo_name}"):
+            return entry
+    return None
+
+
+def discover_test_files(src_dir: Path | None) -> tuple[str | None, list[str]]:
+    """Return (dist_root_rel, sorted relative *.t paths) under src_dir."""
     if src_dir is None or not src_dir.exists():
-        return []
-    found: set[str] = set()
+        return None, []
     t_dir = src_dir / "t"
     if t_dir.is_dir():
-        for path in t_dir.rglob("*.t"):
-            if path.is_file():
-                found.add(path.relative_to(src_dir).as_posix())
-    else:
-        for path in src_dir.rglob("t/*.t"):
-            if path.is_file():
-                found.add(path.relative_to(src_dir).as_posix())
-    return sorted(found)
+        found = sorted(
+            p.relative_to(src_dir).as_posix()
+            for p in t_dir.rglob("*.t")
+            if p.is_file()
+        )
+        return None, found
+
+    # Handle tarballs extracted without strip_prefix (single top-level dir).
+    subdirs = [d for d in sorted(src_dir.iterdir()) if d.is_dir() and not d.name.startswith(".")]
+    for sub in subdirs:
+        sub_t = sub / "t"
+        if sub_t.is_dir():
+            found = sorted(
+                p.relative_to(sub).as_posix()
+                for p in sub_t.rglob("*.t")
+                if p.is_file()
+            )
+            if found:
+                return sub.name, found
+    return None, []
 
 
 def render_dist_build_bazel(
@@ -49,6 +77,7 @@ def render_dist_build_bazel(
     is_requested: bool,
     has_xs: bool = False,
     test_files: list[str] | None = None,
+    dist_root: str | None = None,
 ) -> str:
     """Render the Stage 2 BUILD.bazel for a CPAN distribution."""
     lines = [
@@ -84,8 +113,10 @@ def render_dist_build_bazel(
             f'        "@{repo_name}//:all_files",',
             "    ],",
             '    args = [',
-            '        "--",',
         ])
+        if dist_root:
+            lines.append(f'        "--dist-root={dist_root}",')
+        lines.append('        "--",')
         for t_file in sorted_tests:
             lines.append(f'        "{t_file}",')
         lines.extend([
@@ -151,19 +182,20 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    dist_root: str | None = None
     test_files: list[str]
     if args.test_file:
         test_files = list(args.test_file)
-    elif args.src_dir:
-        test_files = discover_test_files(Path(args.src_dir))
     else:
-        test_files = []
+        src_dir = find_repo_src_dir(args.dist, args.src_dir)
+        dist_root, test_files = discover_test_files(src_dir)
 
     content = render_dist_build_bazel(
         dist_name=args.dist,
         repo_name=args.dist,
         is_requested=args.requested,
         test_files=test_files,
+        dist_root=dist_root,
     )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
