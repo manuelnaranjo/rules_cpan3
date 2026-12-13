@@ -105,9 +105,11 @@ def render_dist_build_bazel(
         '    visibility = ["//visibility:public"],',
         ")",
         "",
+        f'_SRC_FILES = [":all_files"] if package_name() == "" else ["@{repo_name}//:all_files"]',
+        "",
         "perl_library(",
         '    name = "dist",',
-        '    srcs = glob(["lib/**/*.pm", "*/lib/**/*.pm"], allow_empty = True),',
+        "    srcs = _SRC_FILES,",
         '    visibility = ["//visibility:public"],',
     ]
     if lib_dep_labels:
