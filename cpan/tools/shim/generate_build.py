@@ -16,6 +16,7 @@ def render_dist_build_bazel(
     repo_name: str,
     is_requested: bool,
     has_xs: bool = False,
+    test_files: list[str] | None = None,
 ) -> str:
     """Render the Stage 2 BUILD.bazel for a CPAN distribution."""
     lines = [
@@ -33,18 +34,30 @@ def render_dist_build_bazel(
         "",
         "perl_library(",
         '    name = "dist",',
-        f'    srcs = glob(["lib/**/*.pm"], allow_empty = True),',
+        '    srcs = glob(["lib/**/*.pm"], allow_empty = True),',
         '    visibility = ["//visibility:public"],',
         ")",
         "",
     ]
 
-    if is_requested:
+    if is_requested and test_files:
+        test_targets = []
+        for idx, t_file in enumerate(sorted(test_files)):
+            t_name = f"test_{idx}"
+            test_targets.append(f'":{t_name}"')
+            lines.extend([
+                "perl_test(",
+                f'    name = "{t_name}",',
+                f'    srcs = ["{t_file}"],',
+                f'    main = "{t_file}",',
+                '    deps = [":dist"],',
+                ")",
+                "",
+            ])
         lines.extend([
-            "perl_test(",
+            "test_suite(",
             '    name = "test",',
-            '    srcs = glob(["t/*.t"], allow_empty = True),',
-            '    deps = [":dist"],',
+            f'    tests = [{", ".join(test_targets)}],',
             ")",
             "",
         ])
