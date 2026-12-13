@@ -92,6 +92,47 @@ if (!@tests) {
 }
 
 my @inc_args = map { "-I$_" } grep { -d $_ } ('lib', 'blib/lib', 'blib/arch');
+
+# Also add lib/, blib/lib/, and blib/arch/ from all Bazel runfiles dependency repos.
+if (my $srcdir = $ENV{TEST_SRCDIR}) {
+    my %seen_inc;
+    for my $existing (grep { -d $_ } ('lib', 'blib/lib', 'blib/arch')) {
+        $seen_inc{$existing} = 1;
+    }
+    if (opendir(my $dh, $srcdir)) {
+        for my $entry (sort readdir($dh)) {
+            next if $entry =~ /^\./;
+            my $repo_dir = "$srcdir/$entry";
+            next unless -d $repo_dir;
+
+            # Direct layout (with strip_prefix): <repo>/lib
+            for my $sub ('lib', 'blib/lib', 'blib/arch') {
+                my $cand = "$repo_dir/$sub";
+                if (-d $cand && !$seen_inc{$cand}++) {
+                    push @inc_args, "-I$cand";
+                }
+            }
+
+            # Nested tarball layout (without strip_prefix): <repo>/<Dist-ver>/lib
+            if (opendir(my $sdh, $repo_dir)) {
+                for my $subentry (sort readdir($sdh)) {
+                    next if $subentry =~ /^\./;
+                    my $sub_dir = "$repo_dir/$subentry";
+                    next unless -d $sub_dir;
+                    for my $sub ('lib', 'blib/lib', 'blib/arch') {
+                        my $cand = "$sub_dir/$sub";
+                        if (-d $cand && !$seen_inc{$cand}++) {
+                            push @inc_args, "-I$cand";
+                        }
+                    }
+                }
+                closedir($sdh);
+            }
+        }
+        closedir($dh);
+    }
+}
+
 my @args = (@inc_args, @prove_args, @tests);
 
 if (eval { require App::Prove; 1 }) {
