@@ -52,7 +52,55 @@ jobs:
           common:rbe --remote_cache=${ENDPOINT}
           common:rbe --bes_backend=${ENDPOINT}
           common:rbe --bes_results_url=${RESULTS_URL}
+          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --build_metadata=ROLE=CI
           EOF
+          cat >> .bazelrc.user <<EOF
+          common:rbe --remote_executor=${ENDPOINT}
+          common:rbe --remote_cache=${ENDPOINT}
+          common:rbe --bes_backend=${ENDPOINT}
+          common:rbe --bes_results_url=${RESULTS_URL}
+          common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --build_metadata=ROLE=CI
+          EOF
+      - name: Run Bazel tests
+        run: |
+          CONFIG_FLAGS=""
+          RESULTS_BASE=""
+          if [ -n "${BB_TOKEN}" ]; then
+            CONFIG_FLAGS="--config=rbe"
+            ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+            if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+              ENDPOINT="grpcs://${ENDPOINT}"
+            fi
+            RESULTS_BASE="https://${ENDPOINT#*://}/invocation/"
+          fi
+          run_bazel() {
+            local cmd="$1"
+            shift
+            local inv_id
+            inv_id=$(uuidgen)
+            if [ -n "${RESULTS_BASE}" ]; then
+              echo "BuildBuddy Invocation: ${RESULTS_BASE}${inv_id}"
+              echo "::group::bazel ${cmd} $*"
+              local rc=0
+              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@" >/dev/null 2>&1 || rc=$?
+              echo "::endgroup::"
+              return "${rc}"
+            else
+              echo "Invocation ID: ${inv_id}"
+              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@"
+            fi
+          }
+          if [ "${{ matrix.folder }}" = "." ]; then
+            run_bazel build //...
+          else
+            run_bazel build @cpan//... //...
+          fi
+          run_bazel test @cpan//...
+          run_bazel test //...
 
   bootstrap-cpan-index:
     runs-on: ubuntu-latest
@@ -83,6 +131,7 @@ jobs:
           common:rbe --bes_results_url=${RESULTS_URL}
           common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
           common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --build_metadata=ROLE=CI
           EOF
       - name: Seed e2e/deps-with-index/cpan-index
         run: |
@@ -120,38 +169,6 @@ jobs:
             --registry="https://bcr.bazel.build" \
             --override_module=rules_cpan=../../.. \
             //dists/...
-          if [ -n "${BB_TOKEN}" ]; then
-            CONFIG_FLAGS="--config=rbe"
-            ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
-            if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
-              ENDPOINT="grpcs://${ENDPOINT}"
-            fi
-            RESULTS_BASE="https://${ENDPOINT#*://}/invocation/"
-          fi
-          run_bazel() {
-            local cmd="$1"
-            shift
-            local inv_id
-            inv_id=$(uuidgen)
-            if [ -n "${RESULTS_BASE}" ]; then
-              echo "BuildBuddy Invocation: ${RESULTS_BASE}${inv_id}"
-              echo "::group::bazel ${cmd} $*"
-              local rc=0
-              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@" >/dev/null 2>&1 || rc=$?
-              echo "::endgroup::"
-              return "${rc}"
-            else
-              echo "Invocation ID: ${inv_id}"
-              bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@"
-            fi
-          }
-          if [ "${{ matrix.folder }}" = "." ]; then
-            run_bazel build //...
-          else
-            run_bazel build @cpan//... //...
-          fi
-          run_bazel test @cpan//...
-          run_bazel test //...
 
   pre-commit:
     runs-on: ubuntu-latest
@@ -160,7 +177,7 @@ jobs:
       - uses: pre-commit/action@v3.0.1
 
   conclusion:
-    needs: [test, pre-commit]
+    needs: [test, bootstrap-cpan-index, pre-commit]
     runs-on: ubuntu-latest
     if: always()
     steps:
