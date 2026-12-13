@@ -8,7 +8,39 @@ self-updating `run_binary` + `write_source_files` targets.
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
+
+TESTS_PER_SHARD = 10
+MAX_BAZEL_SHARDS = 50
+
+
+def compute_shard_count(
+    num_tests: int,
+    per_shard: int = TESTS_PER_SHARD,
+    max_shards: int = MAX_BAZEL_SHARDS,
+) -> int:
+    """Compute Bazel shard_count: 1 for <= 10 tests, else ceil(n / 10) capped at 50."""
+    if num_tests <= per_shard:
+        return 1
+    return min(math.ceil(num_tests / per_shard), max_shards)
+
+
+def discover_test_files(src_dir: Path | None) -> list[str]:
+    """Return sorted relative POSIX paths for *.t files under src_dir/t (or **/t)."""
+    if src_dir is None or not src_dir.exists():
+        return []
+    found: set[str] = set()
+    t_dir = src_dir / "t"
+    if t_dir.is_dir():
+        for path in t_dir.rglob("*.t"):
+            if path.is_file():
+                found.add(path.relative_to(src_dir).as_posix())
+    else:
+        for path in src_dir.rglob("t/*.t"):
+            if path.is_file():
+                found.add(path.relative_to(src_dir).as_posix())
+    return sorted(found)
 
 
 def render_dist_build_bazel(
@@ -41,23 +73,28 @@ def render_dist_build_bazel(
     ]
 
     if is_requested and test_files:
-        test_targets = []
-        for idx, t_file in enumerate(sorted(test_files)):
-            t_name = f"test_{idx}"
-            test_targets.append(f'":{t_name}"')
-            lines.extend([
-                "perl_test(",
-                f'    name = "{t_name}",',
-                f'    srcs = ["{t_file}"],',
-                f'    main = "{t_file}",',
-                '    deps = [":dist"],',
-                ")",
-                "",
-            ])
+        sorted_tests = sorted(test_files)
+        shard_count = compute_shard_count(len(sorted_tests))
         lines.extend([
-            "test_suite(",
+            "perl_test(",
             '    name = "test",',
-            f'    tests = [{", ".join(test_targets)}],',
+            '    srcs = ["@rules_cpan//cpan/tools/shim:prove_runner.pl"],',
+            '    main = "@rules_cpan//cpan/tools/shim:prove_runner.pl",',
+            '    data = [',
+            f'        "@{repo_name}//:all_files",',
+            "    ],",
+            '    args = [',
+            '        "--",',
+        ])
+        for t_file in sorted_tests:
+            lines.append(f'        "{t_file}",')
+        lines.extend([
+            "    ],",
+        ])
+        if shard_count > 1:
+            lines.append(f"    shard_count = {shard_count},")
+        lines.extend([
+            '    deps = [":dist"],',
             ")",
             "",
         ])
@@ -101,12 +138,32 @@ def main() -> None:
         action="store_true",
         help="Whether this distribution is requested in deps.txt (emit tests).",
     )
+    parser.add_argument(
+        "--src-dir",
+        default=None,
+        help="Optional unpacked distribution source directory to scan for t/**/*.t files.",
+    )
+    parser.add_argument(
+        "--test-file",
+        action="append",
+        default=[],
+        help="Explicit .t test file path (can be repeated; overrides --src-dir scan).",
+    )
     args = parser.parse_args()
+
+    test_files: list[str]
+    if args.test_file:
+        test_files = list(args.test_file)
+    elif args.src_dir:
+        test_files = discover_test_files(Path(args.src_dir))
+    else:
+        test_files = []
 
     content = render_dist_build_bazel(
         dist_name=args.dist,
         repo_name=args.dist,
         is_requested=args.requested,
+        test_files=test_files,
     )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

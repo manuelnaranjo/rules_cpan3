@@ -1,0 +1,76 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+use File::Find;
+
+# Signal sharding support to Bazel if requested.
+if (my $status_file = $ENV{TEST_SHARD_STATUS_FILE}) {
+    if (open my $fh, '>', $status_file) {
+        close $fh;
+    }
+}
+
+my @tests;
+my @prove_args;
+my $parsing_opts = 1;
+
+for my $arg (@ARGV) {
+    if ($parsing_opts && $arg eq '--') {
+        $parsing_opts = 0;
+        next;
+    }
+    if ($parsing_opts && $arg =~ /^-/) {
+        push @prove_args, $arg;
+    } else {
+        push @tests, $arg;
+    }
+}
+
+# If no explicit test files were passed, discover *.t under t/.
+if (!@tests && -d 't') {
+    find(
+        sub {
+            return unless -f $_ && /\.t$/;
+            push @tests, $File::Find::name;
+        },
+        't'
+    );
+}
+
+@tests = sort @tests;
+
+if (!@tests) {
+    print "No .t test files found; nothing to run.\n";
+    exit 0;
+}
+
+# Apply Bazel test sharding if enabled.
+my $total_shards = defined $ENV{TEST_TOTAL_SHARDS} ? int($ENV{TEST_TOTAL_SHARDS}) : 1;
+my $shard_index  = defined $ENV{TEST_SHARD_INDEX}  ? int($ENV{TEST_SHARD_INDEX})  : 0;
+
+if ($total_shards > 1) {
+    my @sharded;
+    for my $i (0 .. $#tests) {
+        if (($i % $total_shards) == $shard_index) {
+            push @sharded, $tests[$i];
+        }
+    }
+    @tests = @sharded;
+    print "Bazel shard $shard_index/$total_shards: running " . scalar(@tests) . " test file(s)\n";
+}
+
+if (!@tests) {
+    exit 0;
+}
+
+my @inc_args = map { "-I$_" } grep { -d $_ } ('lib', 'blib/lib', 'blib/arch');
+my @args = (@inc_args, @prove_args, @tests);
+
+if (eval { require App::Prove; 1 }) {
+    my $app = App::Prove->new;
+    $app->process_args(@args);
+    exit($app->run ? 0 : 1);
+}
+
+my @cmd = ('prove', @args);
+exec @cmd or die "Failed to exec prove: $!";
