@@ -82,6 +82,7 @@ jobs:
           common:rbe --bes_backend=${ENDPOINT}
           common:rbe --bes_results_url=${RESULTS_URL}
           common:rbe --remote_header=x-buildbuddy-api-key=${BB_TOKEN}
+          common:rbe --bes_header=x-buildbuddy-api-key=${BB_TOKEN}
           EOF
       - name: Seed e2e/deps-with-index/cpan-index
         run: |
@@ -91,7 +92,8 @@ jobs:
           EOF
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
+          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} //tools:seed_index -- \
             --lockfile e2e/deps-with-index/cpan.lock.json \
             --deps e2e/deps-with-index/deps.txt \
             --rules-cpan-path=../../.. \
@@ -101,7 +103,8 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          bazel run --invocation_id="${INVOCATION_ID}" \
+          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
             --registry="file://${{ github.workspace }}/registry" \
             --registry="https://bcr.bazel.build" \
             --override_module=rules_cpan=../../.. \
@@ -111,7 +114,8 @@ jobs:
         run: |
           INVOCATION_ID=$(uuidgen)
           echo "Invocation ID: ${INVOCATION_ID}"
-          bazel build --invocation_id="${INVOCATION_ID}" \
+          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          bazel build --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
             --registry="file://${{ github.workspace }}/registry" \
             --registry="https://bcr.bazel.build" \
             --override_module=rules_cpan=../../.. \
