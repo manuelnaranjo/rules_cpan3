@@ -169,6 +169,17 @@ jobs:
             --registry="https://bcr.bazel.build" \
             --override_module=rules_cpan=../../.. \
             //dists/...
+      - name: Test all cpan-index packages
+        working-directory: e2e/deps-with-index/cpan-index
+        run: |
+          INVOCATION_ID=$(uuidgen)
+          echo "Invocation ID: ${INVOCATION_ID}"
+          RBE_FLAG="${BB_TOKEN:+--config=rbe}"
+          bazel test --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
+            --registry="file://${{ github.workspace }}/registry" \
+            --registry="https://bcr.bazel.build" \
+            --override_module=rules_cpan=../../.. \
+            //dists/...
 
   pre-commit:
     runs-on: ubuntu-latest
