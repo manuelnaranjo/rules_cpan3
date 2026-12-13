@@ -154,10 +154,11 @@ def render_top_build_bazel(distributions: dict[str, dict[str, Any]]) -> str:
 def render_dist_stub_build_bazel(
     dist_name: str,
     is_requested: bool,
+    runtime_deps: list[str] | None = None,
+    test_deps: list[str] | None = None,
 ) -> str:
     """Render a stub dists/<Dist>/BUILD.bazel with Stage 2 update targets."""
     repo_name = sanitize_repo_name(dist_name)
-    requested_flag = " --requested" if is_requested else ""
     lines = [
         f'"""Stub BUILD.bazel for {dist_name} (Stage 1 seed)."""',
         "",
@@ -180,8 +181,12 @@ def render_dist_stub_build_bazel(
         f'        "--dist={dist_name}",',
         '        "--out=$(location BUILD.bazel.generated)",',
     ]
-    if requested_flag:
+    if is_requested:
         lines.append('        "--requested",')
+    for dep in sorted(set(runtime_deps or [])):
+        lines.append(f'        "--dep={dep}",')
+    for dep in sorted(set(test_deps or [])):
+        lines.append(f'        "--test-dep={dep}",')
     lines.extend([
         "    ],",
         '    tool = "@rules_cpan//cpan/tools/shim:generate_build",',
@@ -228,11 +233,31 @@ def seed_index(
         encoding="utf-8",
     )
 
+    known_dists = set(distributions.keys())
     for dist_name in sorted(distributions):
         dist_dir = output_dir / "dists" / dist_name
         dist_dir.mkdir(parents=True, exist_ok=True)
+        dep_map = distributions[dist_name].get("dependencies", {})
+        runtime_deps = [
+            d
+            for phase in ("configure", "runtime")
+            for d in dep_map.get(phase, [])
+            if d in known_dists and d != dist_name
+        ]
+        runtime_set = set(runtime_deps)
+        test_deps = [
+            d
+            for phase in ("build", "test")
+            for d in dep_map.get(phase, [])
+            if d in known_dists and d != dist_name and d not in runtime_set
+        ]
         (dist_dir / "BUILD.bazel").write_text(
-            render_dist_stub_build_bazel(dist_name, dist_name in requested),
+            render_dist_stub_build_bazel(
+                dist_name,
+                dist_name in requested,
+                runtime_deps=runtime_deps,
+                test_deps=test_deps,
+            ),
             encoding="utf-8",
         )
 

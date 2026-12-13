@@ -78,8 +78,20 @@ def render_dist_build_bazel(
     has_xs: bool = False,
     test_files: list[str] | None = None,
     dist_root: str | None = None,
+    runtime_deps: list[str] | None = None,
+    test_deps: list[str] | None = None,
 ) -> str:
     """Render the Stage 2 BUILD.bazel for a CPAN distribution."""
+    sorted_runtime = sorted(set(d for d in (runtime_deps or []) if d != dist_name))
+    runtime_set = set(sorted_runtime)
+    sorted_test = sorted(
+        set(d for d in (test_deps or []) if d != dist_name and d not in runtime_set)
+    )
+    all_test_dep_labels = [":dist"] + [
+        f"//dists/{d}:dist" for d in sorted(runtime_set | set(sorted_test))
+    ]
+    lib_dep_labels = [f"//dists/{d}:dist" for d in sorted_runtime]
+
     lines = [
         f'"""Generated BUILD.bazel for {dist_name}."""',
         "",
@@ -95,11 +107,18 @@ def render_dist_build_bazel(
         "",
         "perl_library(",
         '    name = "dist",',
-        '    srcs = glob(["lib/**/*.pm"], allow_empty = True),',
+        '    srcs = glob(["lib/**/*.pm", "*/lib/**/*.pm"], allow_empty = True),',
         '    visibility = ["//visibility:public"],',
+    ]
+    if lib_dep_labels:
+        lines.append("    deps = [")
+        for label in lib_dep_labels:
+            lines.append(f'        "{label}",')
+        lines.append("    ],")
+    lines.extend([
         ")",
         "",
-    ]
+    ])
 
     if is_requested and test_files:
         sorted_tests = sorted(test_files)
@@ -124,8 +143,11 @@ def render_dist_build_bazel(
         ])
         if shard_count > 1:
             lines.append(f"    shard_count = {shard_count},")
+        lines.append("    deps = [")
+        for label in all_test_dep_labels:
+            lines.append(f'        "{label}",')
         lines.extend([
-            '    deps = [":dist"],',
+            "    ],",
             ")",
             "",
         ])
@@ -143,6 +165,10 @@ def render_dist_build_bazel(
     ])
     if is_requested:
         lines.append('        "--requested",')
+    for dep in sorted_runtime:
+        lines.append(f'        "--dep={dep}",')
+    for dep in sorted_test:
+        lines.append(f'        "--test-dep={dep}",')
     lines.extend([
         "    ],",
         '    tool = "@rules_cpan//cpan/tools/shim:generate_build",',
@@ -180,6 +206,18 @@ def main() -> None:
         default=[],
         help="Explicit .t test file path (can be repeated; overrides --src-dir scan).",
     )
+    parser.add_argument(
+        "--dep",
+        action="append",
+        default=[],
+        help="Runtime/configure CPAN distribution dependency (repeatable).",
+    )
+    parser.add_argument(
+        "--test-dep",
+        action="append",
+        default=[],
+        help="Build/test-only CPAN distribution dependency (repeatable).",
+    )
     args = parser.parse_args()
 
     dist_root: str | None = None
@@ -196,6 +234,8 @@ def main() -> None:
         is_requested=args.requested,
         test_files=test_files,
         dist_root=dist_root,
+        runtime_deps=args.dep,
+        test_deps=args.test_dep,
     )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

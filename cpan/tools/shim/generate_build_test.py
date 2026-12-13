@@ -38,12 +38,18 @@ class GenerateBuildTest(unittest.TestCase):
             is_requested=True,
             test_files=["t/00-basic.t", "t/01-more.t"],
             dist_root="Algorithm-Diff-1.201",
+            runtime_deps=["Exporter"],
+            test_deps=["Test-Simple"],
         )
         self.assertIn('name = "dist"', out)
         self.assertIn('name = "test"', out)
         self.assertIn('main = "@rules_cpan//cpan/tools/shim:prove_runner.pl"', out)
         self.assertIn('"--dist-root=Algorithm-Diff-1.201"', out)
         self.assertIn('"t/00-basic.t"', out)
+        self.assertIn('"//dists/Exporter:dist"', out)
+        self.assertIn('"//dists/Test-Simple:dist"', out)
+        self.assertIn('"--dep=Exporter"', out)
+        self.assertIn('"--test-dep=Test-Simple"', out)
         self.assertNotIn("shard_count", out)
         self.assertIn('name = "generate_build"', out)
         self.assertIn('name = "update"', out)
