@@ -12,6 +12,7 @@ if (my $status_file = $ENV{TEST_SHARD_STATUS_FILE}) {
 
 my @tests;
 my @prove_args;
+my $dist_root;
 my $parsing_opts = 1;
 
 for my $arg (@ARGV) {
@@ -19,10 +20,37 @@ for my $arg (@ARGV) {
         $parsing_opts = 0;
         next;
     }
+    if ($parsing_opts && $arg =~ /^--dist-root=(.+)$/) {
+        $dist_root = $1;
+        next;
+    }
     if ($parsing_opts && $arg =~ /^-/) {
         push @prove_args, $arg;
     } else {
         push @tests, $arg;
+    }
+}
+
+# If running in Bazel runfiles and --dist-root was given, chdir into it.
+if ($dist_root && !-d 't') {
+    my @bases = grep { defined && -d $_ } ($ENV{TEST_SRCDIR}, '.');
+    ROOT_SEARCH:
+    for my $base (@bases) {
+        if (-d "$base/$dist_root") {
+            chdir "$base/$dist_root" or die "Cannot chdir to $base/$dist_root: $!";
+            last ROOT_SEARCH;
+        }
+        opendir(my $dh, $base) or next;
+        while (my $entry = readdir($dh)) {
+            next if $entry =~ /^\./;
+            my $cand = "$base/$entry/$dist_root";
+            if (-d $cand) {
+                chdir $cand or die "Cannot chdir to $cand: $!";
+                closedir($dh);
+                last ROOT_SEARCH;
+            }
+        }
+        closedir($dh);
     }
 }
 
