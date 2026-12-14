@@ -25,8 +25,12 @@ sub main {
     my $xs_dir = dirname($xs_file);
 
     my @cleanup;
+    my $driver_xst;
     for my $inc (@includes) {
         my $base = basename($inc);
+        if ($base eq 'Driver.xst') {
+            $driver_xst = $inc;
+        }
         my $dest = File::Spec->catfile($xs_dir, $base);
         if (! -e $dest) {
             my $abs_src = File::Spec->rel2abs($inc);
@@ -39,6 +43,26 @@ sub main {
             }
             if (-e $dest) {
                 push @cleanup, $dest;
+            }
+        }
+    }
+
+    if ($driver_xst && open my $xfh, '<', $xs_file) {
+        local $/;
+        my $xs_body = <$xfh>;
+        close $xfh;
+        while ($xs_body =~ /^\s*INCLUDE:\s*([A-Za-z0-9_]+)\.xsi\b/mg) {
+            my $drv = $1;
+            my $xsi_dest = File::Spec->catfile($xs_dir, "$drv.xsi");
+            if (! -e $xsi_dest && open my $tfh, '<', $driver_xst) {
+                my $tmpl = <$tfh>;
+                close $tfh;
+                $tmpl =~ s/~DRIVER~/$drv/g;
+                if (open my $ofh, '>', $xsi_dest) {
+                    print {$ofh} $tmpl;
+                    close $ofh;
+                    push @cleanup, $xsi_dest;
+                }
             }
         }
     }

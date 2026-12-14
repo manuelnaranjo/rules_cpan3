@@ -139,47 +139,119 @@ jobs:
           common --registry=file://${{ github.workspace }}/registry
           common --registry=https://bcr.bazel.build
           EOF
-          INVOCATION_ID=$(uuidgen)
-          echo "Invocation ID: ${INVOCATION_ID}"
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          RESULTS_BASE="${BB_TOKEN:+https://${ENDPOINT#*://}/invocation/}"
           RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
-          bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} //tools:seed_index -- \
-            --lockfile e2e/deps-with-index/cpan.lock.json \
-            --deps e2e/deps-with-index/deps.txt \
-            --rules-cpan-path=../../.. \
-            --output-dir e2e/deps-with-index/cpan-index
+          INVOCATION_ID=$(uuidgen)
+          if [ -n "${RESULTS_BASE}" ]; then
+            echo "BuildBuddy Invocation: ${RESULTS_BASE}${INVOCATION_ID}"
+            echo "::group::bazel run //tools:seed_index"
+            rc=0
+            bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} //tools:seed_index -- \
+              --lockfile e2e/deps-with-index/cpan.lock.json \
+              --deps e2e/deps-with-index/deps.txt \
+              --rules-cpan-path=../../.. \
+              --output-dir e2e/deps-with-index/cpan-index >/dev/null 2>&1 || rc=$?
+            echo "::endgroup::"
+            exit "${rc}"
+          else
+            echo "Invocation ID: ${INVOCATION_ID}"
+            bazel run --invocation_id="${INVOCATION_ID}" //tools:seed_index -- \
+              --lockfile e2e/deps-with-index/cpan.lock.json \
+              --deps e2e/deps-with-index/deps.txt \
+              --rules-cpan-path=../../.. \
+              --output-dir e2e/deps-with-index/cpan-index
+          fi
       - name: Bootstrap cpan-index Stage 2 (update_all)
         working-directory: e2e/deps-with-index/cpan-index
         run: |
-          INVOCATION_ID=$(uuidgen)
-          echo "Invocation ID: ${INVOCATION_ID}"
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          RESULTS_BASE="${BB_TOKEN:+https://${ENDPOINT#*://}/invocation/}"
           RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
-          bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
-            --registry="file://${{ github.workspace }}/registry" \
-            --registry="https://bcr.bazel.build" \
-            --override_module=rules_cpan=../../.. \
-            //:update_all
+          INVOCATION_ID=$(uuidgen)
+          if [ -n "${RESULTS_BASE}" ]; then
+            echo "BuildBuddy Invocation: ${RESULTS_BASE}${INVOCATION_ID}"
+            echo "::group::bazel run //:update_all"
+            rc=0
+            bazel run --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //:update_all >/dev/null 2>&1 || rc=$?
+            echo "::endgroup::"
+            exit "${rc}"
+          else
+            echo "Invocation ID: ${INVOCATION_ID}"
+            bazel run --invocation_id="${INVOCATION_ID}" \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //:update_all
+          fi
       - name: Build all cpan-index packages
         working-directory: e2e/deps-with-index/cpan-index
         run: |
-          INVOCATION_ID=$(uuidgen)
-          echo "Invocation ID: ${INVOCATION_ID}"
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          RESULTS_BASE="${BB_TOKEN:+https://${ENDPOINT#*://}/invocation/}"
           RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
-          bazel build --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
-            --registry="file://${{ github.workspace }}/registry" \
-            --registry="https://bcr.bazel.build" \
-            --override_module=rules_cpan=../../.. \
-            //dists/...
+          INVOCATION_ID=$(uuidgen)
+          if [ -n "${RESULTS_BASE}" ]; then
+            echo "BuildBuddy Invocation: ${RESULTS_BASE}${INVOCATION_ID}"
+            echo "::group::bazel build //dists/..."
+            rc=0
+            bazel build --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //dists/... >/dev/null 2>&1 || rc=$?
+            echo "::endgroup::"
+            exit "${rc}"
+          else
+            echo "Invocation ID: ${INVOCATION_ID}"
+            bazel build --invocation_id="${INVOCATION_ID}" \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //dists/...
+          fi
       - name: Test all cpan-index packages
         working-directory: e2e/deps-with-index/cpan-index
         run: |
-          INVOCATION_ID=$(uuidgen)
-          echo "Invocation ID: ${INVOCATION_ID}"
+          ENDPOINT="${BB_ENDPOINT:-grpcs://remote.buildbuddy.io}"
+          if [[ ! "${ENDPOINT}" =~ ^grpcs?:// ]]; then
+            ENDPOINT="grpcs://${ENDPOINT}"
+          fi
+          RESULTS_BASE="${BB_TOKEN:+https://${ENDPOINT#*://}/invocation/}"
           RBE_FLAG="${BB_TOKEN:+--config=rbe --jobs=40}"
-          bazel test --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
-            --registry="file://${{ github.workspace }}/registry" \
-            --registry="https://bcr.bazel.build" \
-            --override_module=rules_cpan=../../.. \
-            //dists/...
+          INVOCATION_ID=$(uuidgen)
+          if [ -n "${RESULTS_BASE}" ]; then
+            echo "BuildBuddy Invocation: ${RESULTS_BASE}${INVOCATION_ID}"
+            echo "::group::bazel test //dists/..."
+            rc=0
+            bazel test --invocation_id="${INVOCATION_ID}" ${RBE_FLAG} \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //dists/... >/dev/null 2>&1 || rc=$?
+            echo "::endgroup::"
+            exit "${rc}"
+          else
+            echo "Invocation ID: ${INVOCATION_ID}"
+            bazel test --invocation_id="${INVOCATION_ID}" \
+              --registry="file://${{ github.workspace }}/registry" \
+              --registry="https://bcr.bazel.build" \
+              --override_module=rules_cpan=../../.. \
+              //dists/...
+          fi
 
   pre-commit:
     runs-on: ubuntu-latest

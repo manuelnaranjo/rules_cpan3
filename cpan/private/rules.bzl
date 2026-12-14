@@ -132,14 +132,27 @@ def _cpan_xs_cc_lib(ctx, toolchain, srcs, is_windows, is_macos):
     sub_includes = sets.to_list(sets.make(sub_includes))
 
     extra_cflags = []
-    if ctx.label.workspace_root:
-        extra_cflags.append("-I" + ctx.label.workspace_root)
-        for s in sub_includes:
-            extra_cflags.append("-I" + paths.join(ctx.label.workspace_root, s))
-    else:
-        for s in sub_includes:
-            extra_cflags.append("-I" + s)
+    for s in sub_includes:
+        extra_cflags.append("-I" + (paths.join(ctx.label.workspace_root, s) if ctx.label.workspace_root else s))
+    seen_dirs = {}
+    for f in textual_hdrs + ctx.files.srcs:
+        if f.dirname and f.dirname not in seen_dirs:
+            seen_dirs[f.dirname] = True
+            extra_cflags.append("-I" + f.dirname)
+        if f.dirname and "/include/" in f.dirname:
+            inc_root = f.dirname.split("/include/", 1)[0] + "/include"
+            if inc_root not in seen_dirs:
+                seen_dirs[inc_root] = True
+                extra_cflags.append("-I" + inc_root)
+        for inc in ctx.attr.includes:
+            marker = "/" + inc + "/"
+            if f.dirname and marker in f.dirname:
+                inc_root = f.dirname.split(marker, 1)[0] + "/" + inc
+                if inc_root not in seen_dirs:
+                    seen_dirs[inc_root] = True
+                    extra_cflags.append("-I" + inc_root)
 
+    extra_hdrs = []
     for dep in ctx.attr.deps:
         if CcInfo in dep:
             cc_ctx = dep[CcInfo].compilation_context
@@ -148,6 +161,20 @@ def _cpan_xs_cc_lib(ctx, toolchain, srcs, is_windows, is_macos):
                     extra_cflags.append("-I" + paths.join(dep.label.workspace_root, inc))
                 else:
                     extra_cflags.append("-I" + inc)
+        else:
+            dep_files = dep[DefaultInfo].files.to_list()
+            if dep[DefaultInfo].default_runfiles:
+                dep_files = dep_files + dep[DefaultInfo].default_runfiles.files.to_list()
+            for f in dep_files:
+                if f.extension in ["h", "hpp", "inc", "xsi"]:
+                    extra_hdrs.append(f)
+                    if f.dirname and f.dirname not in seen_dirs:
+                        seen_dirs[f.dirname] = True
+                        extra_cflags.append("-I" + f.dirname)
+                    parent_dir = paths.dirname(f.dirname)
+                    if parent_dir and parent_dir != "." and parent_dir not in seen_dirs and not parent_dir.endswith("/external"):
+                        seen_dirs[parent_dir] = True
+                        extra_cflags.append("-I" + parent_dir)
 
     feature_configuration = cc_common.configure_features(
         ctx = ctx,
@@ -167,11 +194,11 @@ def _cpan_xs_cc_lib(ctx, toolchain, srcs, is_windows, is_macos):
         srcs = srcs + ctx.files.cc_srcs,
         defines = ctx.attr.defines,
         public_hdrs = hdrs,
-        additional_inputs = textual_hdrs,
-        private_hdrs = xs_headers.to_list(),
+        additional_inputs = textual_hdrs + extra_hdrs,
+        private_hdrs = xs_headers.to_list() + extra_hdrs,
         includes = pkg_includes,
         user_compile_flags = _compile_flags(toolchain, cc_toolchain, is_windows) + extra_cflags + ctx.attr.copts,
-        compilation_contexts = [dep[CcInfo].compilation_context for dep in ctx.attr.deps],
+        compilation_contexts = [dep[CcInfo].compilation_context for dep in ctx.attr.deps if CcInfo in dep],
     )
 
     linkopts = list(ctx.attr.linkopts)
@@ -198,7 +225,7 @@ def _cpan_xs_cc_lib(ctx, toolchain, srcs, is_windows, is_macos):
         cc_toolchain = cc_toolchain,
         compilation_outputs = compilation_outputs,
         user_link_flags = linkopts,
-        linking_contexts = [dep[CcInfo].linking_context for dep in ctx.attr.deps],
+        linking_contexts = [dep[CcInfo].linking_context for dep in ctx.attr.deps if CcInfo in dep],
         additional_inputs = additional_inputs,
         variables_extension = variables_extension,
         output_type = "dynamic_library",
@@ -233,14 +260,28 @@ def _cpan_xs_implementation(ctx):
     exec_reqs = {"supports-path-mapping": "1"}
     exec_reqs.update(ctx.attr.execution_requirements)
 
+    dep_typemaps = []
+    dep_includes = []
+    for dep in ctx.attr.deps:
+        if CcInfo in dep:
+            continue
+        if DefaultInfo in dep:
+            for f in dep[DefaultInfo].default_runfiles.files.to_list():
+                if f.basename == "typemap":
+                    dep_typemaps.append(f)
+                elif f.extension in ("xsi", "xs") or f.basename == "Driver.xst":
+                    dep_includes.append(f)
+
+    is_cxx = "-x" in ctx.attr.copts and "c++" in ctx.attr.copts
+    c_ext = ".cpp" if is_cxx else ".c"
     for src in ctx.files.srcs:
-        c_execpath = paths.replace_extension(src.path, ".c")
+        c_execpath = paths.replace_extension(src.path, c_ext)
         out = ctx.actions.declare_file(paths.join("_xs", c_execpath))
 
         args = ctx.actions.args()
         args.add(ctx.file._xsubpp_runner)
-        args.add_all(ctx.files.typemaps, before_each = "--typemap")
-        args.add_all(ctx.files.textual_hdrs, before_each = "--include")
+        args.add_all(ctx.files.typemaps + dep_typemaps, before_each = "--typemap")
+        args.add_all(ctx.files.textual_hdrs + dep_includes, before_each = "--include")
         args.add("--output", out)
         args.add(src)
 
@@ -248,7 +289,7 @@ def _cpan_xs_implementation(ctx):
         ctx.actions.run(
             mnemonic = "PerlTranslitterate",
             outputs = [out],
-            inputs = [src, ctx.file._xsubpp_runner] + ctx.files.typemaps + ctx.files.textual_hdrs,
+            inputs = [src, ctx.file._xsubpp_runner] + ctx.files.typemaps + dep_typemaps + ctx.files.textual_hdrs + dep_includes,
             arguments = [args],
             progress_message = "Translitterating %s to %s" % (src.short_path, out.short_path),
             executable = xsubpp.interpreter,
@@ -325,8 +366,7 @@ cpan_xs = rule(
             doc = "Preprocessor defines (e.g. -DNAME or -DNAME=value) for compilation.",
         ),
         "deps": attr.label_list(
-            doc = "Targets providing CcInfo (e.g. cc_library) to link with the extension.",
-            providers = [CcInfo],
+            doc = "Targets providing CcInfo (e.g. cc_library) or Perl headers to link/compile with the extension.",
         ),
         "execution_requirements": attr.string_dict(
             doc = "Execution requirements for Perl actions spawned by this rule (e.g. {'no-remote': '1'}).",

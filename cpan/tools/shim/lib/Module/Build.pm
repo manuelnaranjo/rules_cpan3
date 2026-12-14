@@ -19,11 +19,28 @@ sub subclass {
     return $sub;
 }
 
+sub _sanitize_for_json {
+    my ($val) = @_;
+    my $ref = ref $val;
+    return $val unless $ref;
+    if ($ref eq 'ARRAY') {
+        return [ map { _sanitize_for_json($_) } @{$val} ];
+    }
+    if ($ref eq 'HASH') {
+        my %out;
+        for my $k (keys %{$val}) {
+            $out{$k} = _sanitize_for_json($val->{$k});
+        }
+        return \%out;
+    }
+    return "$val";
+}
+
 sub create_build_script {
     my ($self) = @_;
     my $captured = {
         builder => 'Module::Build',
-        writes  => [ { %{$self} } ],
+        writes  => [ _sanitize_for_json({ %{$self} }) ],
     };
 
     if (my $out = $ENV{CPAN_SHIM_OUT}) {

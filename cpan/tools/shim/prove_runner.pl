@@ -92,13 +92,55 @@ if (!@tests) {
 }
 
 my @inc_args = map { "-I$_" } grep { -d $_ } ('lib', 'blib/lib', 'blib/arch');
+if (glob('*.pm')) {
+    push @inc_args, '-I.';
+}
 
-# Also add lib/, blib/lib/, and blib/arch/ from all Bazel runfiles dependency repos.
+# Add compiled cpan_dist build/lib/perl5 (and arch subdirs) plus raw lib/ dirs from Bazel runfiles.
 if (my $srcdir = $ENV{TEST_SRCDIR}) {
     my %seen_inc;
     for my $existing (grep { -d $_ } ('lib', 'blib/lib', 'blib/arch')) {
         $seen_inc{$existing} = 1;
     }
+
+    my @built_inc;
+    my @built_lib_dirs;
+    if (opendir(my $mdh, "$srcdir/_main/dists")) {
+        for my $dist (sort readdir($mdh)) {
+            next if $dist =~ /^\./;
+            my $dist_dir = "$srcdir/_main/dists/$dist";
+            if (-d "$dist_dir/auto" && !$seen_inc{$dist_dir}++) {
+                push @built_inc, "-I$dist_dir";
+            }
+            my $native_lib = "$dist_dir/build/lib";
+            if (-d $native_lib) {
+                push @built_lib_dirs, $native_lib;
+            }
+            my $perl5_dir = "$dist_dir/build/lib/perl5";
+            next unless -d $perl5_dir;
+            if (!$seen_inc{$perl5_dir}++) {
+                push @built_inc, "-I$perl5_dir";
+            }
+            if (opendir(my $adh, $perl5_dir)) {
+                for my $arch (sort readdir($adh)) {
+                    next if $arch =~ /^\./;
+                    my $arch_dir = "$perl5_dir/$arch";
+                    if (-d $arch_dir && -d "$arch_dir/auto" && !$seen_inc{$arch_dir}++) {
+                        push @built_inc, "-I$arch_dir";
+                    }
+                }
+                closedir($adh);
+            }
+        }
+        closedir($mdh);
+    }
+    unshift @inc_args, @built_inc;
+    if (@built_lib_dirs) {
+        my $joined = join(':', @built_lib_dirs);
+        $ENV{LD_LIBRARY_PATH}   = $ENV{LD_LIBRARY_PATH}   ? "$joined:$ENV{LD_LIBRARY_PATH}"   : $joined;
+        $ENV{DYLD_LIBRARY_PATH} = $ENV{DYLD_LIBRARY_PATH} ? "$joined:$ENV{DYLD_LIBRARY_PATH}" : $joined;
+    }
+
     if (opendir(my $dh, $srcdir)) {
         for my $entry (sort readdir($dh)) {
             next if $entry =~ /^\./;

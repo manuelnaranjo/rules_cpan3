@@ -8,7 +8,7 @@ fi
 for arg in "$@"; do
   case "$arg" in
     --modversion)
-      echo "1.0.0"
+      echo "2.3.3"
       exit 0
       ;;
     --cflags|--cflags-only-I|--cflags-only-other)

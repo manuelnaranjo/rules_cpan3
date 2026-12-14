@@ -7,6 +7,8 @@ from pathlib import Path
 from cpan.tools.shim.generate_build import (
     compute_shard_count,
     discover_test_files,
+    discover_xs_files,
+    extract_xs_heuristics,
     render_dist_build_bazel,
 )
 
@@ -64,6 +66,56 @@ class GenerateBuildTest(unittest.TestCase):
             test_files=tests,
         )
         self.assertIn("shard_count = 2", out)
+
+    def test_render_xs_dist_with_external_mapping(self) -> None:
+        heuristics = extract_xs_heuristics(
+            "Compress-Raw-Zlib",
+            {
+                "builder": "ExtUtils::MakeMaker",
+                "writes": [
+                    {
+                        "NAME": "Compress::Raw::Zlib",
+                        "DEFINE": "-DNO_VIZ -DUSE_PPPORT_H",
+                    }
+                ],
+            },
+        )
+        self.assertEqual(heuristics["output_loc"], "auto/Compress/Raw/Zlib/Zlib")
+        self.assertEqual(heuristics["defines"], ["NO_VIZ", "USE_PPPORT_H"])
+
+        out = render_dist_build_bazel(
+            "Compress-Raw-Zlib",
+            "Compress-Raw-Zlib",
+            is_requested=True,
+            has_xs=True,
+            test_files=["t/01version.t"],
+            dist_root="Compress-Raw-Zlib-2.226",
+            xs_files={"xs": ["Zlib.xs"], "hdrs": ["ppport.h"], "typemaps": ["typemap"]},
+            xs_heuristics=heuristics,
+        )
+        self.assertIn('load("@rules_cpan//cpan:defs.bzl", "cpan_xs")', out)
+        self.assertIn("cpan_xs(", out)
+        self.assertIn('name = "xs"', out)
+        self.assertIn('"@Compress-Raw-Zlib//:Compress-Raw-Zlib-2.226/Zlib.xs"', out)
+        self.assertIn('output_loc = "auto/Compress/Raw/Zlib/Zlib"', out)
+        self.assertIn('defines = ["NO_VIZ", "USE_PPPORT_H"]', out)
+        self.assertIn('"@zlib"', out)
+        self.assertIn('":xs"', out)
+        self.assertIn('"--is-xs"', out)
+
+    def test_discover_xs_files_excludes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Zlib.xs").write_text("", encoding="utf-8")
+            (root / "ppport.h").write_text("", encoding="utf-8")
+            (root / "typemap").write_text("", encoding="utf-8")
+            (root / "zlib-src").mkdir()
+            (root / "zlib-src" / "zlib.h").write_text("", encoding="utf-8")
+
+            found = discover_xs_files(root, exclude_patterns=["zlib-src/**"])
+            self.assertEqual(found["xs"], ["Zlib.xs"])
+            self.assertEqual(found["hdrs"], ["ppport.h"])
+            self.assertEqual(found["typemaps"], ["typemap"])
 
     def test_render_transitive_dist(self) -> None:
         out = render_dist_build_bazel("Exporter", "Exporter", is_requested=False)
