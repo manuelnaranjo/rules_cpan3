@@ -29,6 +29,8 @@ Whenever invoking Bazel commands (`build`, `test`, `run`, `cquery`, `query`, etc
 
 ## Branching & Pull Requests
 - All PRs started from the `main-rules-foreign-cc` branch should aim to be merged into `main-rules-foreign-cc`.
+- Whenever pushing new commits to an existing PR, always update the PR description so it stays accurate and up to date.
+- Keep PR commit history clean; rewriting/squashing commits and force-pushing (`--force-with-lease`) to an existing PR branch is encouraged.
 
 ## Bzlmod & Dependencies
 - Strictly use Bzlmod (`MODULE.bazel`). No legacy `WORKSPACE` files.
@@ -58,3 +60,6 @@ Whenever invoking Bazel commands (`build`, `test`, `run`, `cquery`, `query`, etc
 
 ## Pre-commit Verification
 - Always run `pre-commit run --all-files` before each commit to verify and enforce formatting (Buildifier), script executable permissions, trailing whitespace, and file endings.
+
+## Target Platforms
+- Windows is not a target platform. Target Linux and macOS only.

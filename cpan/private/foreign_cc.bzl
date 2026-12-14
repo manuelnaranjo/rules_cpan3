@@ -145,6 +145,13 @@ def _cpan_dist_impl(ctx):
             if f.is_directory or f.basename == "build":
                 dep_include_paths.append(f.path + "/lib/perl5")
                 transitive_inputs.append(depset([f]))
+            elif f.extension == "pm":
+                transitive_inputs.append(depset([f]))
+                idx = f.path.find("/lib/")
+                if idx != -1:
+                    dep_include_paths.append(f.path[:idx + 4])
+                elif f.dirname and f.dirname.count("/") <= 3:
+                    dep_include_paths.append(f.dirname)
 
     all_artifacts = depset(transitive = dep_artifacts)
     for art in all_artifacts.to_list():

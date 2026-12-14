@@ -38,6 +38,7 @@ py_library(
     name = "seed_index_lib",
     srcs = ["seed_index.py"],
     visibility = ["//visibility:public"],
+    deps = ["//cpan/tools/shim:external_mapping_lib"],
 )
 
 py_binary(

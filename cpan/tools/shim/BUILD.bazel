@@ -44,14 +44,41 @@ py_test(
 )
 
 py_library(
+    name = "external_mapping_lib",
+    srcs = ["external_mapping.py"],
+    visibility = ["//visibility:public"],
+)
+
+py_library(
+    name = "codegen_lib",
+    srcs = ["codegen.py"],
+    visibility = ["//visibility:public"],
+    deps = [":external_mapping_lib"],
+)
+
+py_binary(
+    name = "codegen",
+    srcs = ["codegen.py"],
+    data = [":shim_files"],
+    main = "codegen.py",
+    visibility = ["//visibility:public"],
+    deps = [":codegen_lib"],
+)
+
+py_library(
     name = "generate_build_lib",
     srcs = ["generate_build.py"],
     visibility = ["//visibility:public"],
+    deps = [
+        ":codegen_lib",
+        ":external_mapping_lib",
+    ],
 )
 
 py_binary(
     name = "generate_build",
     srcs = ["generate_build.py"],
+    data = [":shim_files"],
     main = "generate_build.py",
     visibility = ["//visibility:public"],
     deps = [":generate_build_lib"],
@@ -60,6 +87,7 @@ py_binary(
 py_test(
     name = "generate_build_test",
     srcs = ["generate_build_test.py"],
+    data = [":shim_files"],
     main = "generate_build_test.py",
     deps = [":generate_build_lib"],
 )

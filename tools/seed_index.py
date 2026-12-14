@@ -13,8 +13,11 @@ import argparse
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 from typing import Any
+
+from cpan.tools.shim.external_mapping import BCR_MODULES, EXTERNAL_DEPS
 
 
 def strip_prefix_from_url(url: str) -> str:
@@ -88,8 +91,15 @@ def render_module_bazel(
         'bazel_dep(name = "rules_cpan", version = "0.0.0")',
         'bazel_dep(name = "rules_multirun", version = "0.13.0")',
         'bazel_dep(name = "rules_perl", version = "2.1.0")',
-        "",
     ]
+    for bcr_name, bcr_version in BCR_MODULES:
+        lines.append(f'bazel_dep(name = "{bcr_name}", version = "{bcr_version}")')
+    lines.extend([
+        'bazel_dep(name = "llvm", version = "0.8.27")',
+        "",
+        'register_toolchains("@llvm//toolchain:all")',
+        "",
+    ])
     if rules_cpan_path:
         lines.extend([
             "local_path_override(",
@@ -98,6 +108,74 @@ def render_module_bazel(
             ")",
             "",
         ])
+    lines.extend([
+        "single_version_override(",
+        '    module_name = "audit-userspace",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:audit-userspace-fix-kernel-headers.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "libsodium",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:libsodium-full-build.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "linux-pam",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:linux-pam-disable-close-range.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "libgd",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:libgd-gdlib-config.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "libxml2",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:libxml2-xml2-config.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "curl",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:curl-curl-config.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "grpc",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:grpc-shared.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "gmp",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:gmp-shared.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "zstd",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:zstd-shared.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "libssh2",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:libssh2-shared.patch"],',
+        ")",
+        "",
+        "single_version_override(",
+        '    module_name = "librdkafka",',
+        "    patch_strip = 1,",
+        '    patches = ["//patches:librdkafka-shared.patch"],',
+        ")",
+        "",
+    ])
     lines.extend([
         'http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")',
         "",
@@ -112,14 +190,23 @@ def render_module_bazel(
         lines.append("http_archive(")
         lines.append(f'    name = "{repo_name}",')
         lines.append(f'    build_file = "//dists/{dist_name}:BUILD.bazel",')
-        if dist_override.get("patches"):
+        ext_patches = EXTERNAL_DEPS.get(dist_name, {}).get("patches", [])
+        patches = dist_override.get("patches") or ext_patches
+        if patches:
             patch_strip = dist_override.get("patch_strip", 1)
-            lines.append(f"    patch_strip = {patch_strip},")
+            patch_dir = EXTERNAL_DEPS.get(dist_name, {}).get("strip_prefix") or strip_prefix
+            lines.append(f'    patch_args = ["-d", "{patch_dir}", "-p{patch_strip}"],')
             lines.append("    patches = [")
-            for patch in dist_override["patches"]:
+            for patch in patches:
                 lines.append(f'        "{patch}",')
             lines.append("    ],")
         lines.append(f'    sha256 = "{meta["sha256"]}",')
+        patch_cmds = dist_override.get("patch_cmds") or EXTERNAL_DEPS.get(dist_name, {}).get("patch_cmds")
+        if patch_cmds:
+            lines.append("    patch_cmds = [")
+            for cmd in patch_cmds:
+                lines.append(f"        {json.dumps(cmd)},")
+            lines.append("    ],")
         if dist_override.get("strip_prefix"):
             lines.append(f'    strip_prefix = "{dist_override["strip_prefix"]}",')
         lines.append(f'    urls = ["{meta["url"]}"],')
@@ -156,6 +243,7 @@ def render_dist_stub_build_bazel(
     is_requested: bool,
     runtime_deps: list[str] | None = None,
     test_deps: list[str] | None = None,
+    is_xs: bool = False,
 ) -> str:
     """Render a stub dists/<Dist>/BUILD.bazel with Stage 2 update targets."""
     repo_name = sanitize_repo_name(dist_name)
@@ -183,6 +271,8 @@ def render_dist_stub_build_bazel(
     ]
     if is_requested:
         lines.append('        "--requested",')
+    if is_xs:
+        lines.append('        "--is-xs",')
     for dep in sorted(set(runtime_deps or [])):
         lines.append(f'        "--dep={dep}",')
     for dep in sorted(set(test_deps or [])):
@@ -224,8 +314,61 @@ def seed_index(
     overrides = load_overrides(overrides_path)
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    patches_src_dir = Path(__file__).resolve().parent.parent / "bazel" / "patches"
+    if patches_src_dir.is_dir():
+        patches_dst_dir = output_dir / "patches"
+        patches_dst_dir.mkdir(parents=True, exist_ok=True)
+        (patches_dst_dir / "BUILD.bazel").write_text(
+            'exports_files(glob(["*.patch"]))\n',
+            encoding="utf-8",
+        )
+        for patch_name in (
+            "audit-userspace-fix-kernel-headers.patch",
+            "libsodium-full-build.patch",
+            "linux-pam-disable-close-range.patch",
+            "libgd-gdlib-config.patch",
+            "libxml2-xml2-config.patch",
+            "curl-curl-config.patch",
+            "grpc-shared.patch",
+            "gmp-shared.patch",
+            "zstd-shared.patch",
+            "libssh2-shared.patch",
+            "librdkafka-shared.patch",
+            "Authen-PAM-bcr.patch",
+        ):
+            src_patch = patches_src_dir / patch_name
+            if src_patch.is_file():
+                shutil.copy2(src_patch, patches_dst_dir / patch_name)
+    e2e_patches_dir = Path(__file__).resolve().parent.parent / "e2e" / "patches"
+    if e2e_patches_dir.is_dir():
+        patches_dst_dir = output_dir / "patches"
+        patches_dst_dir.mkdir(parents=True, exist_ok=True)
+        (patches_dst_dir / "BUILD.bazel").write_text(
+            'exports_files(glob(["*.patch"]))\n',
+            encoding="utf-8",
+        )
+        for src_patch in e2e_patches_dir.glob("*.patch"):
+            shutil.copy2(src_patch, patches_dst_dir / src_patch.name)
     (output_dir / "MODULE.bazel").write_text(
         render_module_bazel(module_name, distributions, overrides, rules_cpan_path),
+        encoding="utf-8",
+    )
+    bazelrc_lines = [
+        "common --@rules_perl//perl/settings:xs=true",
+        "build --@curl//:ssl_lib=openssl",
+    ]
+    if rules_cpan_path:
+        bazelrc_lines.append(f"import %workspace%/{rules_cpan_path}/shared.bazelrc")
+    else:
+        bazelrc_lines.extend([
+            "common:rbe --remote_default_exec_properties=container-image=docker://oraclelinux:10-slim",
+            "common:rbe --remote_default_exec_properties=OSFamily=Linux",
+            "common:rbe --extra_execution_platforms=@rules_cpan//platforms:rbe_linux_x86_64",
+            "common:rbe --platforms=@rules_cpan//platforms:linux_x86_64",
+            "common:rbe --host_platform=@rules_cpan//platforms:linux_x86_64",
+        ])
+    (output_dir / ".bazelrc").write_text(
+        "\n".join(bazelrc_lines) + "\n",
         encoding="utf-8",
     )
     (output_dir / "BUILD.bazel").write_text(
@@ -257,6 +400,7 @@ def seed_index(
                 dist_name in requested,
                 runtime_deps=runtime_deps,
                 test_deps=test_deps,
+                is_xs=bool(distributions[dist_name].get("is_xs", False)),
             ),
             encoding="utf-8",
         )
