@@ -46,11 +46,11 @@ Whenever invoking Bazel commands (`build`, `test`, `run`, `cquery`, `query`, etc
   echo "Invocation ID: ${INVOCATION_ID}"
   bazel run --invocation_id=${INVOCATION_ID} //cpan/tools/resolver:resolver -- --input <path/to/deps.txt> --output <path/to/cpan.lock.json>
   ```
-- **Regenerate All Lockfiles on Generator Changes**: When changes are made to the lock generators (`cpan/tools/resolver`), **all** `cpan.lock.json` files in the repository (`tests/cpan.lock.json`, `e2e/smoke/cpan.lock.json`, `e2e/pakket/cpan.lock.json`, `e2e/deps_txt/cpan.lock.json`) must be regenerated.
+- **Regenerate All Lockfiles on Generator Changes**: When changes are made to the lock generators (`cpan/tools/resolver`), **all** `cpan.lock.json` files in the repository (`tests/cpan.lock.json`, `e2e/deps-with-index/cpan.lock.json`) must be regenerated.
 
 ## Test Patches & Manual Tests
 - **Prefer Patches Over Manual Tests**: If there's an easy fix for a test, a patch is preferred over marking tests as manual.
-- **Shared E2E Patches**: Place patch files in `e2e/patches` and symlink them into the needed e2e workspace (`e2e/<workspace>/patches -> ../patches`). Configure them via the module extension's `cpan.override(distribution = "...", patches = ["//patches:..."])`.
+- **Shared E2E Patches**: Place patch files in `e2e/patches` (copied into `cpan-index` by `tools/seed_index.py`) and configure them in `cpan/tools/shim/external_mapping.py`.
 
 ## Coding Conventions
 - **Early Termination & Control Flow**: Always prefer methods and functions structured with early termination (guard clauses, early `return`, `continue`, or `break`) instead of deeply nested conditionals (`if/else`). Factor complex loop bodies or multi-step inspection logic into dedicated helper functions.

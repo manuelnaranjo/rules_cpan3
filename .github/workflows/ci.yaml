@@ -20,8 +20,6 @@ jobs:
         folder:
           - .
           - e2e/smoke
-          - e2e/pakket
-          - e2e/deps_txt
     defaults:
       run:
         working-directory: ${{ matrix.folder }}
@@ -94,12 +92,7 @@ jobs:
               bazel "${cmd}" --invocation_id="${inv_id}" ${CONFIG_FLAGS} "$@"
             fi
           }
-          if [ "${{ matrix.folder }}" = "." ]; then
-            run_bazel build //...
-          else
-            run_bazel build @cpan//... //...
-          fi
-          run_bazel test @cpan//...
+          run_bazel build //...
           run_bazel test //...
 
   bootstrap-cpan-index:
