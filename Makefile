@@ -35,12 +35,12 @@ BAZEL_UUID_GEN := uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev
 .DEFAULT_GOAL := all
 
 .PHONY: all ci build test pre-commit lint format clean help \
-	build-root build-smoke build-pakket build-deps-txt \
-	test-root test-smoke test-pakket test-deps-txt \
-	clean-root clean-smoke clean-pakket clean-deps-txt \
+	build-root build-smoke \
+	test-root test-smoke \
+	clean-root clean-smoke \
 	check-cpan-index update-cpan-index \
 	update-lockfiles update-cpan-lockfiles \
-	update-lockfiles-tests update-lockfiles-smoke update-lockfiles-pakket update-lockfiles-deps-txt
+	update-lockfiles-tests update-lockfiles-deps-with-index
 
 ## ----------------------------------------------------------------------
 ## Top-Level Targets
@@ -53,10 +53,10 @@ all: pre-commit build test
 ci: pre-commit build test
 
 # Build all workspaces: root and end-to-end suites
-build: clean build-root build-smoke build-pakket build-deps-txt
+build: clean build-root build-smoke
 
 # Test all workspaces: root and end-to-end suites
-test: test-root test-smoke test-pakket test-deps-txt
+test: test-root test-smoke
 
 # Pre-commit checks (formatting, buildifier, linting, git hygiene)
 pre-commit:
@@ -80,75 +80,43 @@ clean-root:
 	$(call run_bazel,.,clean,,)
 
 check-cpan-index:
-	$(call run_bazel,.,run,$(ROOT_FLAGS),//:cpan_indexer -- --check --all --lockfile e2e/deps_txt/cpan.lock.json --lockfile e2e/pakket/cpan.lock.json --lockfile tests/cpan.lock.json)
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//:cpan_indexer -- --check --all --lockfile e2e/deps-with-index/cpan.lock.json --lockfile tests/cpan.lock.json)
 
 update-cpan-index:
-	$(call run_bazel,.,run,$(ROOT_FLAGS),//:cpan_indexer -- --regenerate --all --lockfile e2e/deps_txt/cpan.lock.json --lockfile e2e/pakket/cpan.lock.json --lockfile tests/cpan.lock.json)
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//:cpan_indexer -- --regenerate --all --lockfile e2e/deps-with-index/cpan.lock.json --lockfile tests/cpan.lock.json)
 
 ## ----------------------------------------------------------------------
 ## CPAN Lockfiles
 ## ----------------------------------------------------------------------
 
-update-lockfiles: update-lockfiles-tests update-lockfiles-smoke update-lockfiles-pakket update-lockfiles-deps-txt
+update-lockfiles: update-lockfiles-tests update-lockfiles-deps-with-index
 
 update-cpan-lockfiles: update-lockfiles
 
 update-lockfiles-tests:
 	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input tests/deps.txt --output tests/cpan.lock.json)
 
-update-lockfiles-smoke:
-	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/smoke/deps.txt --output e2e/smoke/cpan.lock.json)
-
-update-lockfiles-pakket:
-	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/pakket/deps.txt --output e2e/pakket/cpan.lock.json)
-
-update-lockfiles-deps-txt:
-	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/deps_txt/deps.txt --output e2e/deps_txt/cpan.lock.json)
+update-lockfiles-deps-with-index:
+	$(call run_bazel,.,run,$(ROOT_FLAGS),//cpan/tools/resolver:resolver -- --input e2e/deps-with-index/deps.txt --output e2e/deps-with-index/cpan.lock.json)
 
 ## ----------------------------------------------------------------------
 ## End-to-End: Smoke Test Workspace (e2e/smoke)
 ## ----------------------------------------------------------------------
 
 build-smoke:
-	$(call run_bazel,e2e/smoke,build,,@cpan//... //...)
+	$(call run_bazel,e2e/smoke,build,,//...)
 
 test-smoke:
-	$(call run_bazel,e2e/smoke,test,,@cpan//... //...)
+	$(call run_bazel,e2e/smoke,test,,//...)
 
 clean-smoke:
 	$(call run_bazel,e2e/smoke,clean,,)
 
 ## ----------------------------------------------------------------------
-## End-to-End: Pakket Test Workspace (e2e/pakket)
-## ----------------------------------------------------------------------
-
-build-pakket:
-	$(call run_bazel,e2e/pakket,build,,@cpan//... //...)
-
-test-pakket:
-	$(call run_bazel,e2e/pakket,test,,@cpan//... //...)
-
-clean-pakket:
-	$(call run_bazel,e2e/pakket,clean,,)
-
-## ----------------------------------------------------------------------
-## End-to-End: Deps Txt Test Workspace (e2e/deps_txt)
-## ----------------------------------------------------------------------
-
-build-deps-txt:
-	$(call run_bazel,e2e/deps_txt,build,,@cpan//... //...)
-
-test-deps-txt:
-	$(call run_bazel,e2e/deps_txt,test,,@cpan//... //...)
-
-clean-deps-txt:
-	$(call run_bazel,e2e/deps_txt,clean,,)
-
-## ----------------------------------------------------------------------
 ## Cleanup
 ## ----------------------------------------------------------------------
 
-clean: clean-root clean-smoke clean-pakket clean-deps-txt
+clean: clean-root clean-smoke
 
 ## ----------------------------------------------------------------------
 ## Help
@@ -158,7 +126,7 @@ help:
 	@echo "Available targets in rules_cpan3 Makefile:"
 	@echo "  all              Run pre-commit checks, full build, and test across all workspaces"
 	@echo "  ci               Reproduce CI pipeline (pre-commit, build, test)"
-	@echo "  build            Build all workspaces (root, smoke, pakket, deps_txt)"
+	@echo "  build            Build all workspaces (root, smoke)"
 	@echo "  test             Run all tests across all workspaces"
 	@echo "  pre-commit       Run pre-commit hooks (buildifier, lint, formatting)"
 	@echo "  clean            Clean build outputs across all workspaces"
@@ -169,15 +137,11 @@ help:
 	@echo ""
 	@echo "Workspace-specific build targets:"
 	@echo "  build-root       Build root workspace (//...)"
-	@echo "  build-smoke      Build e2e/smoke workspace (@cpan//... //...)"
-	@echo "  build-pakket     Build e2e/pakket workspace (@cpan//... //...)"
-	@echo "  build-deps-txt   Build e2e/deps_txt workspace (@cpan//... //...)"
+	@echo "  build-smoke      Build e2e/smoke workspace (//...)"
 	@echo ""
 	@echo "Workspace-specific test targets:"
 	@echo "  test-root        Test root workspace (//...)"
-	@echo "  test-smoke       Test e2e/smoke workspace (@cpan//... //...)"
-	@echo "  test-pakket      Test e2e/pakket workspace (@cpan//... //...)"
-	@echo "  test-deps-txt    Test e2e/deps_txt workspace (@cpan//... //...)"
+	@echo "  test-smoke       Test e2e/smoke workspace (//...)"
 	@echo ""
 	@echo "Variables:"
 	@echo "  BAZEL            Bazel executable (default: bazel)"
@@ -189,5 +153,4 @@ help:
 mod-tidy:
 	$(call run_bazel,.,mod tidy,$(ROOT_FLAGS),)
 	$(call run_bazel,e2e/smoke,mod tidy,,)
-	$(call run_bazel,e2e/pakket,mod tidy,,)
-	$(call run_bazel,e2e/deps_txt,mod tidy,,)
+	$(call run_bazel,e2e/deps-with-index,mod tidy,,)
